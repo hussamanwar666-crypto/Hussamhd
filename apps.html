@@ -48,6 +48,22 @@
             gap: 14px;
         }
 
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .profile-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            flex-shrink: 0;
+            background: #0f172a;
+        }
+
         .brand h1 {
             font-size: 1.45rem;
             font-weight: 800;
@@ -84,7 +100,7 @@
         }
 
         .code-box input {
-            width: 130px;
+            width: 140px;
             padding: 9px 12px;
             border-radius: 10px;
             border: 1px solid var(--border);
@@ -274,8 +290,11 @@
     <div class="container">
         <header>
             <div class="brand">
-                <h1>حسام شبكتي</h1>
-                <p>مكتبة تطبيقات الأندرويد والشاشات — الموبايل والتلفاز</p>
+                <img src="./FB_IMG_1790162292059.jpg" alt="حسام شبكتي" class="profile-img">
+                <div>
+                    <h1>حسام شبكتي</h1>
+                    <p>مكتبة تطبيقات الأندرويد والشاشات — الموبايل والتلفاز</p>
+                </div>
             </div>
             <div class="top-actions">
                 <div class="clock-box" id="liveClock">--:--:--</div>
