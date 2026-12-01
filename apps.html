@@ -3,398 +3,302 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حسام شبكتي</title>
+    <title>حسام شبكتي — مكتبة التطبيقات</title>
     <style>
         :root {
-            --bg-main: #0b0f14;
-            --bg-card: #121821;
-            --bg-input: #141b24;
-            --border-color: #242f3d;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-            --accent-green: #16a34a;
-            --accent-green-hover: #15803d;
-            --accent-blue: #2563eb;
-            --accent-blue-hover: #1d4ed8;
-            --accent-orange: #ea580c;
-            --accent-orange-hover: #c2410c;
+            --bg: #0b1120;
+            --card: #111827;
+            --card-hover: #172033;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --accent-2: #8b5cf6;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: Tahoma, Arial, system-ui, -apple-system, sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;
         }
 
         body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
+            background: linear-gradient(180deg, #090e1a 0%, var(--bg) 100%);
+            color: var(--text);
             min-height: 100vh;
-            padding: 16px;
+            padding: 20px 14px 48px;
         }
 
         .container {
-            max-width: 960px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
-        /* الترويسة: الصورة + الاسم + العبارة والرابط + الساعة */
-        .top-header {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 16px;
+        header {
+            background: rgba(17, 24, 39, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 18px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
         }
 
-        .profile-box {
+        .brand h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .top-actions {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 12px;
-        }
-
-        .profile-img {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #38bdf8;
-            background-color: #1f2937;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-        }
-
-        .site-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #38bdf8;
-        }
-
-        .site-subtitle {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 3px;
-        }
-
-        .header-note {
-            flex: 1;
-            text-align: center;
-            padding: 6px 10px;
-            min-width: 220px;
-        }
-
-        .header-note-text {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #e5e7eb;
-        }
-
-        .channel-link {
-            display: inline-block;
-            margin-top: 6px;
-            color: #38bdf8;
-            text-decoration: none;
-            font-size: 0.86rem;
-            font-weight: 700;
-            direction: ltr;
-        }
-
-        .channel-link:hover {
-            text-decoration: underline;
+            gap: 10px;
         }
 
         .clock-box {
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border);
             border-radius: 12px;
             padding: 8px 14px;
-            text-align: center;
-            min-width: 125px;
-        }
-
-        #live-clock {
-            font-size: 1rem;
+            font-size: 0.9rem;
+            color: var(--accent);
             font-weight: 700;
-            color: #4ade80;
-            direction: ltr;
-        }
-
-        #live-date {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* البحث وحقل كود الداونلودر */
-        .search-box {
-            margin-bottom: 12px;
-        }
-
-        .search-input {
-            width: 100%;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            border-radius: 12px;
-            padding: 13px 16px;
-            font-size: 1rem;
-            outline: none;
-        }
-
-        .search-input:focus {
-            border-color: var(--accent-green);
-        }
-
-        .code-panel {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 12px;
-            margin-bottom: 14px;
-        }
-
-        .code-label {
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #fb923c;
-            margin-bottom: 8px;
         }
 
         .code-box {
             display: flex;
             gap: 8px;
+            align-items: center;
         }
 
-        .code-input {
-            flex: 1;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
+        .code-box input {
+            width: 130px;
+            padding: 9px 12px;
             border-radius: 10px;
-            padding: 11px 14px;
-            font-size: 0.96rem;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: #fff;
+            font-size: 0.9rem;
             outline: none;
         }
 
-        .code-input:focus {
-            border-color: var(--accent-orange);
-        }
-
-        .code-btn {
-            background-color: var(--accent-orange);
-            color: #ffffff;
+        .code-box button,
+        .filter-btn,
+        .dl-btn {
+            cursor: pointer;
             border: none;
             border-radius: 10px;
-            padding: 11px 18px;
-            font-size: 0.94rem;
             font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
+            transition: 0.2s ease;
         }
 
-        .code-btn:hover {
-            background-color: var(--accent-orange-hover);
+        .code-box button {
+            padding: 9px 14px;
+            background: var(--accent);
+            color: #06101d;
+            font-size: 0.88rem;
         }
 
-        /* الفلاتر */
-        .filters-bar {
+        .code-box button:hover {
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: #fff;
+            font-size: 0.98rem;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .filters {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 18px;
         }
 
         .filter-btn {
-            background-color: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            border-radius: 999px;
-            padding: 7px 14px;
+            padding: 8px 15px;
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
             font-size: 0.88rem;
-            cursor: pointer;
         }
 
         .filter-btn.active {
-            background-color: var(--accent-green);
-            border-color: var(--accent-green);
-            color: #ffffff;
-            font-weight: 700;
+            background: var(--accent);
+            color: #06101d;
+            border-color: var(--accent);
         }
 
-        /* شبكة البطاقات */
-        .apps-grid {
+        .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
         }
 
         .app-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 16px;
             padding: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            gap: 12px;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .app-card:hover {
+            transform: translateY(-2px);
+            background: var(--card-hover);
+            border-color: rgba(56, 189, 248, 0.35);
         }
 
         .app-top {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .app-main {
-            display: flex;
-            align-items: center;
             gap: 12px;
-            min-width: 0;
         }
 
-        .app-badge-icon {
-            width: 54px;
-            height: 54px;
-            border-radius: 50%;
+        .app-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-size: 0.9rem;
-            line-height: 1;
-            letter-spacing: 0.5px;
-            color: #ffffff;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
             flex-shrink: 0;
-            text-align: center;
-            padding: 4px;
             overflow: hidden;
-            border: 2px solid rgba(255, 255, 255, 0.16);
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
         }
 
-        .app-badge-icon img {
+        .app-badge img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border-radius: 50%;
-            display: block;
         }
 
         .app-name {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
         }
 
-        .app-category {
-            font-size: 0.82rem;
-            color: var(--text-muted);
+        .app-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
             margin-top: 3px;
         }
 
-        .app-version {
-            background-color: rgba(22, 163, 74, 0.15);
-            color: #4ade80;
-            border: 1px solid rgba(22, 163, 74, 0.35);
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            white-space: nowrap;
+        .app-note {
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            line-height: 1.5;
         }
 
-        .btn-group {
+        .app-actions {
             display: flex;
             gap: 8px;
+            margin-top: auto;
         }
 
-        .download-btn, .player-btn {
+        .dl-btn {
             flex: 1;
-            display: block;
             text-align: center;
             text-decoration: none;
-            color: #ffffff;
-            font-weight: 700;
-            padding: 11px;
-            border-radius: 10px;
-            font-size: 0.92rem;
+            padding: 10px 12px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 0.88rem;
         }
 
-        .download-btn {
-            background-color: var(--accent-green);
+        .dl-btn:hover {
+            background: var(--accent);
+            color: #06101d;
         }
 
-        .download-btn:hover {
-            background-color: var(--accent-green-hover);
+        .dl-btn.player {
+            flex: 0 0 auto;
+            background: rgba(139, 92, 246, 0.15);
+            color: #c4b5fd;
+            border-color: rgba(139, 92, 246, 0.35);
         }
 
-        .player-btn {
-            background-color: var(--accent-blue);
-        }
-
-        .player-btn:hover {
-            background-color: var(--accent-blue-hover);
+        .dl-btn.player:hover {
+            background: var(--accent-2);
+            color: #fff;
         }
 
         .empty-state {
             text-align: center;
-            color: var(--text-muted);
-            padding: 32px 16px;
-            display: none;
+            padding: 40px 16px;
+            color: var(--muted);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-top: 14px;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <header class="top-header">
-            <div class="profile-box">
-                <img src="FB_IMG_1790162292059.jpg" alt="صورة حسام" class="profile-img">
-                <div>
-                    <div class="site-title">حسام شبكتي</div>
-                    <div class="site-subtitle">تطبيقات التلفاز والاندرويد</div>
+        <header>
+            <div class="brand">
+                <h1>حسام شبكتي</h1>
+                <p>مكتبة تطبيقات الأندرويد والشاشات — الموبايل والتلفاز</p>
+            </div>
+            <div class="top-actions">
+                <div class="clock-box" id="liveClock">--:--:--</div>
+                <div class="code-box">
+                    <input type="text" id="codeInput" placeholder="كود Downloader">
+                    <button type="button" id="openCodeBtn">فتح</button>
                 </div>
-            </div>
-
-            <div class="header-note">
-                <div class="header-note-text">جميع التطبيقات والبرامج مجانية للاندرويد فقط</div>
-                <a href="https://t.me/hussam_mohamad2000" target="_blank" rel="noopener noreferrer" class="channel-link">https://t.me/hussam_mohamad2000</a>
-            </div>
-
-            <div class="clock-box">
-                <div id="live-clock">--:--:--</div>
-                <div id="live-date">---</div>
             </div>
         </header>
 
-        <div class="search-box">
-            <input type="text" id="search-input" class="search-input" placeholder="ابحث عن تطبيق...">
-        </div>
-
-        <div class="code-panel">
-            <div class="code-label">تشغيل أي كود Downloader مباشر</div>
-            <div class="code-box">
-                <input type="text" id="downloader-code-input" class="code-input" inputmode="numeric" placeholder="اكتب رقم الكود هنا (مثال: 6911210)">
-                <button type="button" id="open-code-btn" class="code-btn">فتح الكود</button>
+        <section class="controls">
+            <input type="search" id="searchInput" class="search-input" placeholder="ابحث عن اسم التطبيق أو الإصدار أو الوصف...">
+            <div class="filters">
+                <button type="button" class="filter-btn active" data-filter="الكل">الكل</button>
+                <button type="button" class="filter-btn" data-filter="سينما">سينما</button>
+                <button type="button" class="filter-btn" data-filter="بث ومشاهدة">بث ومشاهدة</button>
+                <button type="button" class="filter-btn" data-filter="أدوات">أدوات</button>
+                <button type="button" class="filter-btn" data-filter="مشغلات">مشغلات</button>
             </div>
-        </div>
+        </section>
 
-        <div class="filters-bar" id="filters-bar">
-            <button class="filter-btn active" data-filter="الكل">الكل</button>
-            <button class="filter-btn" data-filter="سينما">سينما</button>
-            <button class="filter-btn" data-filter="بث ومشاهدة">بث ومشاهدة</button>
-            <button class="filter-btn" data-filter="مشغلات">مشغلات</button>
-            <button class="filter-btn" data-filter="أدوات">أدوات</button>
-        </div>
-
-        <main class="apps-grid" id="apps-grid"></main>
-        <div class="empty-state" id="empty-state">لا توجد تطبيقات مطابقة للبحث.</div>
+        <main id="appsGrid" class="grid"></main>
+        <div id="emptyState" class="empty-state" style="display: none;">لا توجد تطبيقات مطابقة لبحثك حالياً.</div>
     </div>
 
     <script>
@@ -559,7 +463,7 @@
                 note: "مدير الملفات",
                 version: "v9.0.1.2",
                 color: "#475569",
-                url: "http://www.mediafire.com/file/8yukhh04er7x5jv/FX+File+Explorer+Pro_9.0.1.2+%25281%2529+%25281%2529.apk/file"
+                url: "https://www.mediafire.com/file/8yukhh04er7x5jv/FX+File+Explorer+Pro_9.0.1.2+%25281%2529+%25281%2529.apk/file"
             },
             {
                 name: "SportzX",
@@ -802,7 +706,7 @@
                 color: "#0ea5e9",
                 url: "https://www.mediafire.com/file/o1373l6k0ixe0uj/HiTV_3.13.2+(1).apk/file"
             },
-                  {
+            {
                 name: "Riyo TV",
                 category: "بث ومشاهدة",
                 note: "تطبيق بث ومشاهدة",
@@ -818,111 +722,94 @@
                 color: "#2563eb",
                 url: "https://www.mediafire.com/file/ftkjfdkqi4tatvs/Go+Tv+Max+v3.9.apk/file"
             },
-  ];
+            {
+                name: "FLASH TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "v2.0",
+                color: "#ef4444",
+                url: "https://www.mediafire.com/file/306lp6amgril5tc/FLASH+TV_2.0.apk/file"
+            },
+            {
+                name: "بغداديون TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "v6.3.1",
+                color: "#0284c7",
+                url: "https://www.mediafire.com/file/huq1t7e9xk6mbtx/%25D8%25A8%25D8%25BA%25D8%25AF%25D8%25A7%25D8%25AF%25D9%258A%25D9%2588%25D9%2586-tv-6-3-1.apk/file"
+            }
+        ];
 
-        const appsGridEl = document.getElementById("apps-grid");
-        const searchInputEl = document.getElementById("search-input");
+        const appsGridEl = document.getElementById("appsGrid");
+        const searchInputEl = document.getElementById("searchInput");
         const filterButtons = document.querySelectorAll(".filter-btn");
-        const emptyStateEl = document.getElementById("empty-state");
-        const codeInputEl = document.getElementById("downloader-code-input");
-        const openCodeBtnEl = document.getElementById("open-code-btn");
+        const emptyStateEl = document.getElementById("emptyState");
+        const codeInputEl = document.getElementById("codeInput");
+        const openCodeBtnEl = document.getElementById("openCodeBtn");
+        const liveClockEl = document.getElementById("liveClock");
 
         let currentFilter = "الكل";
 
-        function getShortBadge(name) {
-            if (!name) return "APP";
-            const cleaned = name
-                .replace(/\(.*?\)/g, "")
-                .replace(/تطبيق|مشغل|متجر/g, "")
-                .trim();
-            const parts = cleaned.split(/\s+/).filter(Boolean);
-            if (parts.length === 0) return "APP";
-
-            const first = parts[0];
-            if (/^[a-zA-Z0-9]+$/.test(first)) {
-                return first.slice(0, 2).toUpperCase();
-            }
-            if (parts.length > 1) {
-                return (first.slice(0, 1) + parts[1].slice(0, 1));
-            }
-            return first.slice(0, 2);
-        }
-
-        function openDownloaderCode() {
-            if (!codeInputEl) return;
-            const cleanCode = codeInputEl.value.trim().replace(/\D/g, "");
-            if (!cleanCode) {
-                codeInputEl.focus();
-                return;
-            }
-            window.location.href = "https://aftv.news/" + cleanCode;
-        }
-
-        if (openCodeBtnEl) {
-            openCodeBtnEl.addEventListener("click", openDownloaderCode);
-        }
-
-        if (codeInputEl) {
-            codeInputEl.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") {
-                    openDownloaderCode();
-                }
+        function updateClock() {
+            const now = new Date();
+            liveClockEl.textContent = now.toLocaleTimeString("ar-IQ", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
             });
+        }
+
+        function getInitials(name) {
+            return name.trim().slice(0, 2).toUpperCase();
         }
 
         function renderApps() {
-            const query = (searchInputEl ? searchInputEl.value : "").trim().toLowerCase();
-            if (!appsGridEl) return;
+            const query = searchInputEl.value.trim().toLowerCase();
+
+            const filtered = appsData.filter((app) => {
+                const matchesCategory = currentFilter === "الكل" || app.category === currentFilter;
+                const matchesQuery =
+                    !query ||
+                    app.name.toLowerCase().includes(query) ||
+                    app.note.toLowerCase().includes(query) ||
+                    app.version.toLowerCase().includes(query) ||
+                    app.category.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
 
             appsGridEl.innerHTML = "";
 
-            const filtered = appsData.filter(app => {
-                const matchesCategory = currentFilter === "الكل" || app.category === currentFilter;
-                const matchesSearch =
-                    !query ||
-                    (app.name && app.name.toLowerCase().includes(query)) ||
-                    (app.category && app.category.toLowerCase().includes(query)) ||
-                    (app.note && app.note.toLowerCase().includes(query)) ||
-                    (app.version && app.version.toLowerCase().includes(query));
-                return matchesCategory && matchesSearch;
-            });
-
             if (filtered.length === 0) {
-                if (emptyStateEl) emptyStateEl.style.display = "block";
+                emptyStateEl.style.display = "block";
                 return;
             }
 
-            if (emptyStateEl) emptyStateEl.style.display = "none";
+            emptyStateEl.style.display = "none";
 
-            filtered.forEach(app => {
-                const card = document.createElement("div");
+            filtered.forEach((app) => {
+                const card = document.createElement("article");
                 card.className = "app-card";
 
-                const shortText = getShortBadge(app.name);
-                const iconContent = app.iconImg
-                    ? `<img src="${app.iconImg}" alt="${app.name}" onerror="this.remove(); this.parentElement.textContent='${shortText}';">`
-                    : shortText;
+                const badgeContent = app.iconImg
+                    ? `<img src="${app.iconImg}" alt="${app.name}">`
+                    : getInitials(app.name);
 
-                const playerBtnHtml = app.playerUrl
-                    ? `<a href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" class="player-btn">المشغل</a>`
+                const playerButton = app.playerUrl
+                    ? `<a href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" class="dl-btn player">المشغل</a>`
                     : "";
 
                 card.innerHTML = `
                     <div class="app-top">
-                        <div class="app-main">
-                            <div class="app-badge-icon" style="background-color: ${app.color || "#2563eb"};">
-                                ${iconContent}
-                            </div>
-                            <div>
-                                <div class="app-name">${app.name}</div>
-                                <div class="app-category">${app.category} • ${app.note || ""}</div>
-                            </div>
+                        <div class="app-badge" style="background: ${app.color || "#2563eb"}">${badgeContent}</div>
+                        <div>
+                            <div class="app-name">${app.name}</div>
+                            <div class="app-meta">${app.category} • ${app.version}</div>
                         </div>
-                        <span class="app-version">${app.version || "APK"}</span>
                     </div>
-                    <div class="btn-group">
-                        <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="download-btn">تحميل</a>
-                        ${playerBtnHtml}
+                    <div class="app-note">${app.note}</div>
+                    <div class="app-actions">
+                        <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="dl-btn">تحميل</a>
+                        ${playerButton}
                     </div>
                 `;
 
@@ -930,44 +817,32 @@
             });
         }
 
-        if (searchInputEl) {
-            searchInputEl.addEventListener("input", renderApps);
-        }
-
-        filterButtons.forEach(btn => {
+        filterButtons.forEach((btn) => {
             btn.addEventListener("click", () => {
-                filterButtons.forEach(b => b.classList.remove("active"));
+                filterButtons.forEach((b) => b.classList.remove("active"));
                 btn.classList.add("active");
-                currentFilter = btn.dataset.filter || "الكل";
+                currentFilter = btn.dataset.filter;
                 renderApps();
             });
         });
 
-        function updateClock() {
-            const now = new Date();
-            const clockEl = document.getElementById("live-clock");
-            const dateEl = document.getElementById("live-date");
+        searchInputEl.addEventListener("input", renderApps);
 
-            if (clockEl) {
-                clockEl.textContent = now.toLocaleTimeString("ar-IQ", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    second: "2-digit"
-                });
+        openCodeBtnEl.addEventListener("click", () => {
+            const code = codeInputEl.value.trim();
+            if (!code) return;
+            window.open(`https://aftvnews.com/${encodeURIComponent(code)}`, "_blank", "noopener,noreferrer");
+        });
+
+        codeInputEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                openCodeBtnEl.click();
             }
+        });
 
-            if (dateEl) {
-                dateEl.textContent = now.toLocaleDateString("ar-IQ", {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short"
-                });
-            }
-        }
-
-        renderApps();
         updateClock();
         setInterval(updateClock, 1000);
+        renderApps();
     </script>
 </body>
 </html>
