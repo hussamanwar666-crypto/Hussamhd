@@ -501,5 +501,14 @@
         document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', {
             hour: '2-digit',
             minute: '2-digit',
-            second: '2-
-    
+            second: '2-digit'
+        });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    renderApps();
+</script>
+
+</body>
+</html>
