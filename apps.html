@@ -3,512 +3,869 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حسام شبكتي - مكتبة التطبيقات</title>
+    <title>حسام شبكتي — مكتبة التطبيقات</title>
     <style>
+        :root {
+            --bg: #0b1120;
+            --card: #111827;
+            --card-hover: #172033;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --accent-2: #8b5cf6;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;
         }
 
         body {
-            background-color: #0f172a;
-            color: #f8fafc;
+            background: linear-gradient(180deg, #090e1a 0%, var(--bg) 100%);
+            color: var(--text);
             min-height: 100vh;
-            padding: 20px;
+            padding: 20px 14px 48px;
         }
 
         .container {
-            max-width: 1120px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
         header {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid #334155;
-            border-radius: 16px;
+            background: rgba(17, 24, 39, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 18px;
             padding: 20px;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            gap: 14px;
         }
 
-        .profile-section {
+        .brand {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 14px;
         }
 
         .profile-img {
-            width: 68px;
-            height: 68px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid #38bdf8;
-            background-color: #1e293b;
+            border: 2px solid var(--accent);
+            flex-shrink: 0;
+            background: #0f172a;
         }
 
-        .title-box h1 {
-            font-size: 1.55rem;
-            color: #38bdf8;
-            margin-bottom: 4px;
+        .brand h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
         }
 
-        .title-box p {
-            font-size: 0.92rem;
-            color: #94a3b8;
+        .brand p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
         }
 
         .clock-box {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            padding: 10px 18px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            text-align: center;
-            font-size: 1.15rem;
-            font-weight: bold;
-            color: #38bdf8;
-            direction: ltr;
-            min-width: 135px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .code-box {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .code-box input {
+            width: 140px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .code-box button,
+        .filter-btn,
+        .dl-btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        .code-box button {
+            padding: 9px 14px;
+            background: var(--accent);
+            color: #06101d;
+            font-size: 0.88rem;
+        }
+
+        .code-box button:hover {
+            opacity: 0.9;
         }
 
         .controls {
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            margin-bottom: 24px;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
-        .search-wrapper {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .search-wrapper input {
-            flex: 1;
-            padding: 14px 18px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-            background-color: #1e293b;
-            color: #f8fafc;
-            font-size: 1rem;
+        .search-input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: #fff;
+            font-size: 0.98rem;
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        .search-wrapper input:focus,
-        .search-wrapper input:focus-visible {
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-        }
-
-        .clear-btn {
-            background-color: #1e293b;
-            color: #cbd5e1;
-            border: 1px solid #334155;
-            padding: 14px 16px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-weight: bold;
-            transition: all 0.2s;
-        }
-
-        .clear-btn:hover,
-        .clear-btn:focus-visible {
-            background-color: #334155;
-            color: #ffffff;
-            border-color: #38bdf8;
-            outline: none;
+        .search-input:focus {
+            border-color: var(--accent);
         }
 
         .filters {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .filter-btn {
-            background-color: #1e293b;
-            color: #cbd5e1;
-            border: 1px solid #334155;
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.2s;
+.filter-btn {
+            padding: 8px 15px;
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
         }
 
-        .filter-btn.active,
-        .filter-btn:hover,
-        .filter-btn:focus-visible {
-            background-color: #38bdf8;
-            color: #0f172a;
-            border-color: #38bdf8;
-            font-weight: bold;
-            outline: none;
+        .filter-btn.active {
+            background: var(--accent);
+            color: #06101d;
+            border-color: var(--accent);
         }
 
-        .apps-grid {
+        .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 18px;
+            gap: 14px;
         }
 
         .app-card {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 14px;
-            padding: 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.2s, border-color 0.2s;
+            gap: 12px;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
         }
 
         .app-card:hover {
-            transform: translateY(-4px);
-            border-color: #38bdf8;
+            transform: translateY(-2px);
+            background: var(--card-hover);
+            border-color: rgba(56, 189, 248, 0.35);
         }
 
-        .app-header {
+        .app-top {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
+            gap: 12px;
         }
 
-        .app-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
+        .app-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            font-size: 1.2rem;
             color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            overflow: hidden;
         }
 
-        .app-version {
-            background-color: #0f172a;
-            color: #94a3b8;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            direction: ltr;
+        .app-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .app-name {
-            font-size: 1.15rem;
-            font-weight: bold;
-            margin-bottom: 6px;
-            color: #f8fafc;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .app-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 3px;
         }
 
         .app-note {
             font-size: 0.88rem;
-            color: #94a3b8;
-            margin-bottom: 14px;
-            line-height: 1.45;
+            color: #cbd5e1;
+            line-height: 1.5;
         }
 
-        .app-footer {
+        .app-actions {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             margin-top: auto;
         }
 
-        .app-category {
-            font-size: 0.8rem;
-            color: #38bdf8;
-            background-color: rgba(56, 189, 248, 0.12);
-            padding: 4px 10px;
-            border-radius: 6px;
-        }
-
-        .download-btn {
-            background-color: #0284c7;
-            color: #ffffff;
+        .dl-btn {
+            flex: 1;
+            text-align: center;
             text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            transition: background-color 0.2s, box-shadow 0.2s;
+            padding: 10px 12px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 0.88rem;
         }
 
-        .download-btn:hover,
-        .download-btn:focus-visible {
-            background-color: #0369a1;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
-            outline: none;
+        .dl-btn:hover {
+            background: var(--accent);
+            color: #06101d;
+        }
+
+        .dl-btn.player {
+            flex: 0 0 auto;
+            background: rgba(139, 92, 246, 0.15);
+            color: #c4b5fd;
+            border-color: rgba(139, 92, 246, 0.35);
+        }
+
+        .dl-btn.player:hover {
+            background: var(--accent-2);
+            color: #fff;
         }
 
         .empty-state {
             text-align: center;
-            padding: 40px;
-            color: #94a3b8;
-            grid-column: 1 / -1;
-            display: none;
-            background-color: #1e293b;
-            border: 1px dashed #334155;
-            border-radius: 14px;
+            padding: 40px 16px;
+            color: var(--muted);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-top: 14px;
         }
     </style>
 </head>
 <body>
-
-<div class="container">
-    <header>
-        <div class="profile-section">
-            <img src="profile.jpg" alt="حسام شبكتي" class="profile-img" onerror="this.style.display='none'">
-            <div class="title-box">
-                <h1>حسام شبكتي</h1>
-                <p>مكتبة تطبيقات الأندرويد والشاشات الذكية</p>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <img src="./FB_IMG_1790162292059.jpg" alt="حسام شبكتي" class="profile-img">
+                <div>
+                    <h1>حسام شبكتي</h1>
+                    <p>مكتبة تطبيقات الأندرويد والشاشات — الموبايل والتلفاز</p>
+                </div>
             </div>
-        </div>
-        <div class="clock-box" id="liveClock">--:--:--</div>
-    </header>
+            <div class="top-actions">
+                <div class="clock-box" id="liveClock">--:--:--</div>
+                <div class="code-box">
+                    <input type="text" id="codeInput" placeholder="كود Downloader">
+                    <button type="button" id="openCodeBtn">فتح</button>
+                </div>
+            </div>
+        </header>
 
-    <div class="controls">
-        <div class="search-wrapper">
-            <input type="text" id="downloaderSearch" placeholder="بحث الداونلودر: اكتب اسم التطبيق أو الوصف..." autocomplete="off" autofocus>
-            <button type="button" class="clear-btn" id="clearSearchBtn">مسح</button>
-        </div>
-        <div class="filters" id="filterButtons">
-            <button type="button" class="filter-btn active" data-category="all">الكل</button>
-            <button type="button" class="filter-btn" data-category="بث ومشاهدة">بث ومشاهدة</button>
-            <button type="button" class="filter-btn" data-category="سينما">سينما</button>
-            <button type="button" class="filter-btn" data-category="أدوات">أدوات</button>
-        </div>
+<section class="controls">
+            <input type="search" id="searchInput" class="search-input" placeholder="ابحث عن اسم التطبيق أو الإصدار أو الوصف...">
+            <div class="filters">
+                <button type="button" class="filter-btn active" data-filter="الكل">الكل</button>
+                <button type="button" class="filter-btn" data-filter="سينما">سينما</button>
+                <button type="button" class="filter-btn" data-filter="بث ومشاهدة">بث ومشاهدة</button>
+                <button type="button" class="filter-btn" data-filter="أدوات">أدوات</button>
+                <button type="button" class="filter-btn" data-filter="مشغلات">مشغلات</button>
+            </div>
+        </section>
+
+        <main id="appsGrid" class="grid"></main>
+        <div id="emptyState" class="empty-state" style="display: none;">لا توجد تطبيقات مطابقة لبحثك حالياً.</div>
     </div>
 
-    <div class="apps-grid" id="appsGrid">
-        <div class="empty-state" id="emptyState">لا توجد تطبيقات مطابقة لبحثك.</div>
-    </div>
-</div>
+    <script>
+        const appsData = [
+            {
+                name: "SmartTube",
+                category: "بث ومشاهدة",
+                note: "يوتيوب للشاشات V32.68",
+                version: "V32.68",
+                color: "#dc2626",
+                url: "https://www.mediafire.com/file/38fktdjaksvmkgz/SmartTube_32.68.apk/file"
+            },
+            {
+                name: "Otf TV",
+                category: "بث ومشاهدة",
+                note: "للموبايل والشاشة V3.2",
+                version: "V3.2",
+                color: "#0284c7",
+                url: "https://drive.google.com/uc?export=download&id=1DjXmXiGYJrJN5oS0dTiEKQahcJWMOvuO"
+            },
+            {
+                name: "Reezn",
+                category: "بث ومشاهدة",
+                note: "تطبيق مميز",
+                version: "APK",
+                color: "#7c3aed",
+                url: "https://www.mediafire.com/file/6br3ty884v6x30g/Reezn+(1)+(1).apk/file"
+            },
+            {
+                name: "Yacine TV Black",
+                category: "بث ومشاهدة",
+                note: "الإصدار الأسود الجديد",
+                version: "Black",
+                color: "#111111",
+                url: "https://www.mediafire.com/file/6wed9djo82gm5w7/Yacine+TV+Black.apk/file"
+            },
+            {
+                name: "CEE TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق شاشات Android TV",
+                version: "Leanback",
+                color: "#2e7d32",
+                url: "https://www.mediafire.com/file/asowblwa119g3ft/CEE%252BLeanback_Last%25282%2529.apk/file"
+            },
+            {
+                name: "سينمانا الأصلية",
+                category: "سينما",
+                note: "الإصدار 5.3.3 الأصلي",
+                version: "v5.3.3",
+                color: "#0d47a1",
+                url: "https://www.mediafire.com/file/7cnmatdqx37odh4/cinemana_5.3.3.apk/file"
+            },
+            {
+                name: "أوسكار تيفي",
+                category: "بث ومشاهدة",
+                note: "الإصدار v1.1.6",
+                version: "v1.1.6",
+                color: "#e65100",
+                url: "https://www.mediafire.com/file/5tgyoe57osnddd8/OscarTV_v1.1.6.apk/file"
+            },
+            {
+                name: "MovieBox",
+                category: "سينما",
+                note: "الإصدار الجديد V4.0.03",
+                version: "V4.0.03",
+                color: "#3b82f6",
+                url: "https://www.mediafire.com/file/74jy5goeahs439x/MovieBox+_4.0.03.1020.03.apk/file"
+            },
+            {
+                name: "Drama Live",
+                category: "بث ومشاهدة",
+                note: "الإصدار 13.0.3",
+                version: "v13.0.3",
+                color: "#00838f",
+                url: "https://www.mediafire.com/file/4a5r37eeyzcscaj/Drama_Live_13.0.3.apk/file"
+            },
+            {
+                name: "تركي مود",
 
-<script>
-    const appsData = [
-        {
-            name: "ياسين الأسود",
-            category: "بث ومشاهدة",
-            note: "تطبيق بث ومشاهدة",
-            version: "2026",
-            color: "#1e293b",
-            url: "https://www.mediafire.com/file/1esijoazsu2iuqm/Yacine-TV-2026.apk/file"
-        },
-        {
-            name: "ياسين الأزرق",
-            category: "بث ومشاهدة",
-            note: "تطبيق بث ومشاهدة",
-            version: "Blue",
-            color: "#0284c7",
-            url: "https://www.mediafire.com/file/gzlvph5dn7yi8ij/Yacine_TV_blue.apk/file"
-        },
-        {
-            name: "See Drama",
-            category: "سينما",
-            note: "دراما ومسلسلات",
-            version: "v5.46",
-            color: "#e11d48",
-            url: "https://www.mediafire.com/file/guvrpo3akry132p/SEE+DRAMA_5.46.apk/file"
-        },
-        {
-            name: "MovieBox",
-            category: "سينما",
-            note: "أفلام ومسلسلات مترجمة",
-            version: "v2.1",
-            color: "#7c3aed",
-            url: "https://www.mediafire.com/file/moviebox_placeholder/MovieBox.apk/file"
-        },
-        {
-            name: "Aflami",
-            category: "سينما",
-            note: "مكتبة أفلام متنوعة",
-            version: "v1.5",
-            color: "#d97706",
-            url: "https://www.mediafire.com/file/aflami_placeholder/Aflami.apk/file"
-        },
-        {
-            name: "Rayan TV",
-            category: "بث ومشاهدة",
-            note: "قنوات رياضية وترفيهية",
-            version: "v3.2",
-            color: "#059669",
-            url: "https://www.mediafire.com/file/rayantv_placeholder/Rayan_TV.apk/file"
-        },
-        {
-            name: "AL Sahm TV",
-            category: "بث ومشاهدة",
-            note: "بث مباشر للقنوات",
-            version: "v2.4",
-            color: "#dc2626",
-            url: "https://www.mediafire.com/file/alsahm_placeholder/AL_Sahm_TV.apk/file"
-        },
-        {
-            name: "Ako TV",
-            category: "بث ومشاهدة",
-            note: "قنوات ومباريات",
-            version: "v4.0",
-            color: "#2563eb",
-            url: "https://www.mediafire.com/file/akotv_placeholder/Ako_TV.apk/file"
-        },
-        {
-            name: "Abood TV",
-            category: "بث ومشاهدة",
-            note: "تطبيق بث مباشر",
-            version: "v1.8",
-            color: "#0891b2",
-            url: "https://www.mediafire.com/file/aboodtv_placeholder/Abood_TV.apk/file"
-        },
-        {
-            name: "VENUS TV",
-            category: "بث ومشاهدة",
-            note: "قنوات متنوعة",
-            version: "v2.0",
-            color: "#db2777",
-            url: "https://www.mediafire.com/file/venustv_placeholder/VENUS_TV.apk/file"
-        },
-        {
-            name: "FEDIFLIX",
-            category: "سينما",
-            note: "أفلام ومسلسلات",
-            version: "New",
-            color: "#9333ea",
-            url: "https://www.mediafire.com/file/fediflix_placeholder/FEDIFLIX.apk/file"
-        },
-        {
-            name: "Alnojoom TV",
-            category: "بث ومشاهدة",
-            note: "تطبيق النجوم للبث المباشر",
-            version: "v3.1",
-            color: "#ca8a04",
-            url: "https://www.mediafire.com/file/alnojoom_placeholder/Alnojoom.apk/file"
-        },
-        {
-            name: "بغداديون TV",
-            category: "بث ومشاهدة",
-            note: "تطبيق بث ومشاهدة",
-            version: "v6.3.1",
-            color: "#0284c7",
-            url: "https://www.mediafire.com/file/baghdadyoon_placeholder/Baghdadyoon_TV.apk/file"
-        },
-        {
-            name: "Movie VIP",
-            category: "سينما",
-            note: "أفلام ومسلسلات V4.0.6",
-            version: "V4.0.6",
-            color: "#9333ea",
-            url: "https://www.mediafire.com/file/fzuqoycn57u9no2/Movie+VIP_V4.0.6+(2).apk/file"
-        },
-        {
-            name: "الباشا TV",
-            category: "بث ومشاهدة",
-            note: "تطبيق بث ومشاهدة V6.0.5",
-            version: "V6.0.5",
-            color: "#0ea5e9",
-            url: "https://www.mediafire.com/file/2jnryo3gkby27dc/ALBASHA_TV_V6.0.5.apk/file"
+category: "سينما",
+                note: "الإصدار 1.0.13",
+                version: "v1.0.13",
+                color: "#ad1457",
+                url: "https://www.mediafire.com/file/o5o90fmqn3fof2o/%25D8%25AA%25D8%25B1%25D9%2583%25D9%258A+%25D9%2588%25D8%25AF_1.0.13.apk/file"
+            },
+            {
+                name: "باب المشاهد",
+                category: "سينما",
+                note: "الإصدار 2.0.0",
+                version: "v2.0.0",
+                color: "#0284c7",
+                url: "https://www.mediafire.com/file/8uasfex3h4vfau8/باب+المشاهد_2.0.0.apk/file"
+            },
+            {
+                name: "MBC Shahid",
+                category: "سينما",
+                note: "الإصدار 8.11.0",
+                version: "v8.11.0",
+                color: "#10b981",
+                url: "https://www.mediafire.com/file/65nubsb5qpnc1lb/MBC+Shahid_8.11.0.apk/file"
+            },
+            {
+                name: "تطبيق AKO TV",
+                category: "بث ومشاهدة",
+                note: "مع المشغل الخاص V2.4.7",
+                version: "V2.4.7",
+                color: "#f43f5e",
+                url: "https://www.mediafire.com/file/vbissahmueuy9io/ako_tv_2.4.7.apk/file",
+                playerUrl: "https://www.mediafire.com/file/jnaxqpisrmlggyc/akoplayer_8.3.18.apk/file"
+            },
+            {
+                name: "سينمانا لينباك",
+                category: "سينما",
+                note: "الإصدار 4.5.9",
+                version: "v4.5.9",
+                color: "#f59e0b",
+                url: "https://www.mediafire.com/file/c38xoqw4dsu9l5z/سينمانا+لينباك_4.5.9+%282%29.apk/file"
+            },
+            {
+                name: "Cinema Box Android TV",
+                category: "سينما",
+                note: "للابلاغ والكيبل الضوئي V4.2.20",
+                version: "V4.2.20",
+                color: "#3b82f6",
+                url: "https://www.mediafire.com/file/ilgmihcor76c231/Cinema+Box+Android+TV_4.2.20.apk/file"
+            },
+            {
+                name: "Max TV Pro",
+                category: "بث ومشاهدة",
+                note: "اشتراك رسمي V3.6",
+                version: "V3.6",
+                color: "#10b981",
+                url: "https://www.mediafire.com/file/g0vxdi79clnyryj/Max+tv+pro_3.6.apk/file"
+            },
+            {
+                name: "متجر تطبيقات Bazaar",
+                category: "أدوات",
+                note: "الإصدار 30.1.0",
+                version: "v30.1.0",
+                color: "#ef4444",
+                url: "https://www.mediafire.com/file/jq2sbuodcggfd6n/Bazaar_30.1.0.apk/file"
+            },
+            {
+                name: "تطبيق MixFlix",
+                category: "سينما",
+                note: "مع مشغل صن بلس الرسمي",
+                version: "v2.23",
+                color: "#6366f1",
+                url: "https://www.mediafire.com/file/ugqowdtgsjfrp1m/MixFlix_2.23.apk/file",
+                playerUrl: "https://play.google.com/store/apps/details?id=com.noda.SunplusPlayer"
+            },
+            {
+                name: "Send Files To TV",
+                category: "أدوات",
+                note: "إرسال ملفات من الموبايل للشاشة",
+                version: "v1.3.8",
+                color: "#0ea5e9",
+                url: "https://www.mediafire.com/file/sytdo962f1pj4l3/Send+Files+To+TV_1.3.8+%25281%2529.apk/file"
+            },
+            {
+                name: "FX File Explorer Pro",
+                category: "أدوات",
+                note: "مدير الملفات",
+                version: "v9.0.1.2",
+                color: "#475569",
+                url: "https://www.mediafire.com/file/8yukhh04er7x5jv/FX+File+Explorer+Pro_9.0.1.2+%25281%2529+%25281%2529.apk/file"
+            },
+            {
+                name: "SportzX",
+                category: "بث ومشاهدة",
+
+note: "سبورتز اكس رياضة",
+                version: "v3.2",
+                color: "#16a34a",
+                url: "https://www.mediafire.com/file/bqpvz1pqxe2c121/SportzX_3.2.apk/file"
+            },
+            {
+                name: "Remo TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق تلفاز",
+                version: "v 5.1",
+                color: "#7c3aed",
+                url: "https://www.mediafire.com/file/kzczf1dgqa7h4ug/remo+TV_5.1.apk/file"
+            },
+            {
+                name: "كايدن TV",
+                category: "بث ومشاهدة",
+                note: "كود التفعيل: 23",
+                version: "v 7.5.2",
+                color: "#c62828",
+                url: "https://www.mediafire.com/file/006pxixgrq3v53f/%25D9%2583%25D8%25A7%25D9%258A%25D8%25AF%25D9%2586+tv_7.5.2.apk/file"
+            },
+            {
+                name: "Lookr",
+                category: "بث ومشاهدة",
+                note: "تطبيق مشاهدة",
+                version: "v 3.0.16",
+                color: "#2563eb",
+                url: "https://www.mediafire.com/file/8labyn85koyuk23/Lookr_3.0.16.0706.03+%281%29.apk/file"
+            },
+            {
+                name: "EGYBEST TV",
+                category: "سينما",
+                note: "للشاشات",
+                version: "v 3.0.0",
+                color: "#b91c1c",
+                url: "https://www.mediafire.com/file/zkhi8xew6gug9rh/EgybestTV_v3.0.0_TV.apk/file"
+            },
+            {
+                name: "Cinema VIP",
+                category: "سينما",
+                note: "أفلام ومسلسلات",
+                version: "v 1.8.1",
+                color: "#9333ea",
+                url: "https://www.mediafire.com/file/pzk2q8y3qikpc68/Cinema+VIP_1.8.1.apk/file"
+            },
+            {
+                name: "See Drama",
+                category: "سينما",
+                note: "دراما ومسلسلات",
+                version: "v 5.46",
+                color: "#db2777",
+                url: "https://www.mediafire.com/file/guvrpo3akry132p/SEE+DRAMA_5.46.apk/file"
+            },
+            {
+                name: "OZtv",
+                category: "بث ومشاهدة",
+                note: "تطبيق تلفاز",
+                version: "v 4.0.5",
+                color: "#0284c7",
+                url: "https://www.mediafire.com/file/aizszj9gsminibh/oztv-v4.0.5-by-amirtek.apk/file"
+            },
+            {
+                name: "Clipbox",
+                category: "أدوات",
+                note: "إدارة وتحميل الملفات",
+                version: "v 1.6.3.1",
+                color: "#0d9488",
+                url: "https://www.mediafire.com/file/n81ibzzhh08pfhd/ClipBox_1.6.3.1.apk/file"
+            },
+            {
+                name: "Max+plus",
+                category: "بث ومشاهدة",
+                note: "تطبيق مشاهدة",
+                version: "v 1.1",
+                color: "#d97706",
+                url: "https://www.mediafire.com/file/85r03qpu29f6y6b/MAX+Plus_1.1.apk/file"
+            },
+            {
+                name: "1 IRAQ TV",
+                category: "بث ومشاهدة",
+                note: "قنوات وبث مباشر",
+                version: "v 6.0",
+                color: "#15803d",
+                url: "https://www.mediafire.com/file/lzmms4xr0klg1zw/1+IRAQ+TV_6.0.apk/file"
+            },
+            {
+                name: "ATV Launcher",
+                category: "أدوات",
+                note: "واجهة شاشات التلفاز",
+                version: "v 0.0.11",
+                color: "#4f46e5",
+                url: "https://www.mediafire.com/file/kbthwcgp97e6htw/ATV+Launcher_0.0.11-free.apk/file"
+            },
+            {
+                name: "سينمانا (إيرثلنك للشاشات)",
+                category: "سينما",
+                note: "شاشات إيرثلنك",
+                version: "v 4.5.9",
+
+color: "#0369a1",
+                url: "https://www.mediafire.com/file/rjqjnzigkcs5hyw/سينمانا+لينباك_4.5.9+(3)+(1).apk/file"
+            },
+            {
+                name: "Aptoide (شاشات)",
+                category: "أدوات",
+                note: "متجر تطبيقات للشاشات",
+                version: "v 4.3.0",
+                color: "#ea580c",
+                url: "https://www.mediafire.com/file/32hrj42xo1p4kwg/Aptoide_4.3.0.apk/file"
+            },
+            {
+                name: "Cinemana ( CBOX )",
+                category: "سينما",
+                note: "نسخة CBOX",
+                version: "v 4.5.9",
+                color: "#b91c1c",
+                iconImg: "https://shabakaty.com/wp-content/uploads/2021/04/cinemana-icon.png",
+                url: "https://www.mediafire.com/file/rjqjnzigkcs5hyw/سينمانا+لينباك_4.5.9+(3)+(1).apk/file"
+            },
+            {
+                name: "أفلامي",
+                category: "سينما",
+                note: "يعمل فقط على شبكة نور البداية",
+                version: "TV v1",
+                color: "#16a34a",
+                url: "https://www.mediafire.com/file/4pfqvxbov6zj3op/aflaame-tv-1.apk/file"
+            },
+            {
+                name: "4u",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "TV++",
+                color: "#2563eb",
+                url: "https://www.mediafire.com/file/qwa7zrsi9n38uhj/4U-TV++.apk/file"
+            },
+            {
+                name: "الريان",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "TV",
+                color: "#0d9488",
+                url: "https://www.mediafire.com/file/nu5gfhsargnc4tx/%D8%B1%D9%8A%D8%A7%D9%86Rayan-tv.apk/file"
+            },
+            {
+                name: "الشام",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "TV",
+                color: "#7c3aed",
+                url: "https://www.mediafire.com/file/kln5tdwox96bmah/AL_Sahm_TV.apk/file"
+            },
+            {
+                name: "ياسين الأسود",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "2026",
+                color: "#1f2937",
+                url: "https://www.mediafire.com/file/1esijoazsu2iuqm/Yacine-TV-2026.apk/file"
+            },
+            {
+                name: "ياسين الأزرق",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "Blue",
+                color: "#0284c7",
+                url: "https://www.mediafire.com/file/gzlvph5dn7yi8ij/Yacine_TV_blue.apk/file"
+            },
+            {
+                name: "Ako",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "v2.4.37",
+                color: "#dc2626",
+                url: "https://www.mediafire.com/file/21lam3ye7ig4gmk/ako_tv_2.4.37.apk/file"
+            },
+            {
+                name: "مشغل Ako",
+                category: "مشغلات",
+                note: "مشغل وسائط للتلفاز",
+                version: "v8.3.38",
+                color: "#d97706",
+                url: "https://www.mediafire.com/file/2st3kg39zz7s0jo/AKO_PLAYER_8.3.38_72.apk/file"
+            },
+            {
+                name: "عبود تيفي",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "APK",
+                color: "#0284c7",
+                url: "https://www.mediafire.com/file/f3z76ao465htbdb/Abood-TV.apk/file"
+            },
+            {
+                name: "النجوم",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "APK",
+
+color: "#7c3aed",
+                url: "https://www.mediafire.com/file/90s4lvcis6c9jnn/Alnojoom.apk/file"
+            },
+            {
+                name: "فينوس",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "APK",
+                color: "#0ea5e9",
+                url: "https://www.mediafire.com/file/tgw89la95tmw8qr/VENUS-TV.apk/file"
+            },
+            {
+                name: "Zetflix",
+                category: "سينما",
+                note: "أفلام ومسلسلات",
+                version: "v1.6.53",
+                color: "#dc2626",
+                url: "https://www.mediafire.com/file/8kmf1ldszv9dlbg/Zetflix_1.6.53+(1).apk/file"
+            },
+            {
+                name: "Play Store",
+                category: "أدوات",
+                note: "متجر التطبيقات",
+                version: "v1.0",
+                color: "#2563eb",
+                url: "https://www.mediafire.com/file/iwl82caovzl9psu/Play+Store_1.0.apk/file"
+            },
+            {
+                name: "سينمانا",
+                category: "سينما",
+                note: "تطبيق سينمانا",
+                version: "v5.3.3",
+                color: "#0d47a1",
+                url: "https://www.mediafire.com/file/729xuq7jb53n3v5/سينمانا_5.3.3+(1).apk/file"
+            },
+            {
+                name: "HiTV",
+                category: "سينما",
+                note: "أفلام ومسلسلات آسيوية وعالمية",
+                version: "v3.13.2",
+                color: "#0ea5e9",
+                url: "https://www.mediafire.com/file/o1373l6k0ixe0uj/HiTV_3.13.2+(1).apk/file"
+            },
+            {
+                name: "Riyo TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "v2.0.0",
+                color: "#7c3aed",
+                url: "https://www.mediafire.com/file/6358c9439shdufl/Riyo+TV_2.0.0.apk/file"
+            },
+            {
+                name: "Go tv max",
+                category: "سينما",
+                note: "أفلام مسلسلات مباريات",
+                version: "v3.9",
+                color: "#2563eb",
+                url: "https://www.mediafire.com/file/ftkjfdkqi4tatvs/Go+Tv+Max+v3.9.apk/file"
+            },
+            {
+                name: "FLASH TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "v2.0",
+                color: "#ef4444",
+                url: "https://www.mediafire.com/file/306lp6amgril5tc/FLASH+TV_2.0.apk/file"
+            },
+            {
+                name: "بغداديون TV",
+                category: "بث ومشاهدة",
+                note: "تطبيق بث ومشاهدة",
+                version: "v6.3.1",
+                color: "#0284c7",
+                url: "https://www.mediafire.com/file/huq1t7e9xk6mbtx/%25D8%25A8%25D8%25BA%25D8%25AF%25D8%25A7%25D8%25AF%25D9%258A%25D9%2588%25D9%2586-tv-6-3-1.apk/file"
+            }
+        ];
+
+        const appsGridEl = document.getElementById("appsGrid");
+        const searchInputEl = document.getElementById("searchInput");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const emptyStateEl = document.getElementById("emptyState");
+        const codeInputEl = document.getElementById("codeInput");
+        const openCodeBtnEl = document.getElementById("openCodeBtn");
+        const liveClockEl = document.getElementById("liveClock");
+
+        let currentFilter = "الكل";
+
+        function updateClock() {
+            const now = new Date();
+            liveClockEl.textContent = now.toLocaleTimeString("ar-IQ", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
         }
-    ];
-    const appsGridEl = document.getElementById('appsGrid');
-    const searchInputEl = document.getElementById('downloaderSearch');
-    const clearSearchBtnEl = document.getElementById('clearSearchBtn');
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const emptyStateEl = document.getElementById('emptyState');
 
-    let currentCategory = 'all';
+        function getInitials(name) {
+            return name.trim().slice(0, 2).toUpperCase();
+        }
 
-    function renderApps() {
-        const query = searchInputEl.value.trim().toLowerCase();
-        const cards = appsGridEl.querySelectorAll('.app-card');
-        cards.forEach(card => card.remove());
+        function renderApps() {
+            const query = searchInputEl.value.trim().toLowerCase();
 
-        const filtered = appsData.filter(app => {
-            const matchesCategory = currentCategory === 'all' || app.category === currentCategory;
-            const matchesQuery =
-                app.name.toLowerCase().includes(query) ||
-                app.note.toLowerCase().includes(query) ||
-                app.category.toLowerCase().includes(query);
-            return matchesCategory && matchesQuery;
-        });
+const filtered = appsData.filter((app) => {
+                const matchesCategory = currentFilter === "الكل" || app.category === currentFilter;
+                const matchesQuery =
+                    !query ||
+                    app.name.toLowerCase().includes(query) ||
+                    app.note.toLowerCase().includes(query) ||
+                    app.version.toLowerCase().includes(query) ||
+                    app.category.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
 
-        if (filtered.length === 0) {
-            emptyStateEl.style.display = 'block';
-        } else {
-            emptyStateEl.style.display = 'none';
-            filtered.forEach(app => {
-                const card = document.createElement('div');
-                card.className = 'app-card';
-                const initial = app.name.charAt(0).toUpperCase();
+            appsGridEl.innerHTML = "";
 
-                card.innerHTML = `
-                    <div>
-                        <div class="app-header">
-                            <div class="app-icon" style="background-color: ${app.color};">${initial}</div>
-                            <span class="app-version">${app.version}</span>
+            if (filtered.length === 0) {
+                emptyStateEl.style.display = "block";
+                return;
+            }
+
+            emptyStateEl.style.display = "none";
+
+            filtered.forEach((app) => {
+                const card = document.createElement("article");
+                card.className = "app-card";
+
+                const badgeContent = app.iconImg
+                    ? <img src="${app.iconImg}" alt="${app.name}">
+                    : getInitials(app.name);
+
+                const playerButton = app.playerUrl
+                    ? <a href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" class="dl-btn player">المشغل</a>
+                    : "";
+
+                card.innerHTML = 
+                    <div class="app-top">
+                        <div class="app-badge" style="background: ${app.color || "#2563eb"}">${badgeContent}</div>
+                        <div>
+                            <div class="app-name">${app.name}</div>
+                            <div class="app-meta">${app.category} • ${app.version}</div>
                         </div>
-                        <div class="app-name">${app.name}</div>
-                        <div class="app-note">${app.note}</div>
                     </div>
-                    <div class="app-footer">
-                        <span class="app-category">${app.category}</span>
-                        <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="download-btn">تحميل</a>
+                    <div class="app-note">${app.note}</div>
+                    <div class="app-actions">
+                        <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="dl-btn">تحميل</a>
+                        ${playerButton}
                     </div>
-                `;
+                ;
+
                 appsGridEl.appendChild(card);
             });
         }
-    }
 
-    searchInputEl.addEventListener('input', renderApps);
+        filterButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                filterButtons.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+                renderApps();
+            });
+        });
 
-    searchInputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            const firstDownloadBtn = appsGridEl.querySelector('.download-btn');
-            if (firstDownloadBtn) {
-                firstDownloadBtn.focus();
+        searchInputEl.addEventListener("input", renderApps);
+
+        openCodeBtnEl.addEventListener("click", () => {
+            const code = codeInputEl.value.trim();
+            if (!code) return;
+            window.open(https://aftvnews.com/${encodeURIComponent(code)}, "_blank", "noopener,noreferrer");
+        });
+
+        codeInputEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                openCodeBtnEl.click();
             }
-        }
-    });
+        });
 
-    clearSearchBtnEl.addEventListener('click', () => {
-        searchInputEl.value = '';
+        updateClock();
+        setInterval(updateClock, 1000);
         renderApps();
-        searchInputEl.focus();
-    });
-
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            filterButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentCategory = btn.getAttribute('data-category');
-            renderApps();
-        });
-    });
-
-    function updateClock() {
-        const now = new Date();
-        document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-        });
-    }
-
-    setInterval(updateClock, 1000);
-    updateClock();
-    renderApps();
-</script>
-
+    </script>
 </body>
 </html>
