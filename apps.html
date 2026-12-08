@@ -700,7 +700,7 @@
                 color: "#e11d48",
                 url: "https://www.mediafire.com/file/qwnr65iiupcbgk2/Anime+Lore_1.1.13.apk/file"
             },
-                   {
+            {
                 name: "ALBASHA TV",
                 category: "بث ومشاهدة",
                 note: "تطبيق بث ومشاهدة V6.0.5",
@@ -723,6 +723,16 @@
                 version: "APK",
                 color: "#0ea5e9",
                 url: "https://www.mediafire.com/file/rix24x1chkas2tg/Plusar-tv.apk/file"
+            },
+            {
+                name: "عالم الدراما",
+                category: "سينما",
+                note: "دراما ومسلسلات مع مشغل DW Player",
+                version: "V4.2",
+                color: "#db2777",
+                url: "https://www.mediafire.com/file/ixrjy0c7plrig7r/عالم+الدراما_V4.2.apk/file",
+                playerUrl: "https://play.google.com/store/apps/details?id=com.dwplayer.app",
+                playerLabel: "DW Player"
             }
         ];
 
@@ -781,7 +791,7 @@
                     : getInitials(app.name);
 
                 const playerButton = app.playerUrl
-                    ? `<a href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" class="dl-btn player">المشغل</a>`
+                    ? `<a href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" class="dl-btn player">${app.playerLabel || "المشغل"}</a>`
                     : "";
 
                 card.innerHTML = `
