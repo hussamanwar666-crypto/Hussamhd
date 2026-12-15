@@ -101,7 +101,7 @@
         }
 
         .code-box input {
-            width: 150px;
+            width: 165px;
             padding: 9px 12px;
             border-radius: 10px;
             border: 1px solid var(--border);
@@ -109,6 +109,10 @@
             color: #fff;
             font-size: 0.9rem;
             outline: none;
+        }
+
+        .code-box input:focus {
+            border-color: var(--accent);
         }
 
         .code-box button,
@@ -213,15 +217,23 @@
             justify-content: center;
             color: #fff;
             font-weight: 800;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             flex-shrink: 0;
             overflow: hidden;
+            position: relative;
         }
 
         .app-badge img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+
+        .app-badge span {
+            position: relative;
+            z-index: 1;
         }
 
         .app-name {
@@ -330,7 +342,6 @@
                 version: "V32.68",
                 color: "#dc2626",
                 iconImg: "./smarttube.jpg",
-                
                 url: "https://www.mediafire.com/file/38fktdjaksvmkgz/SmartTube_32.68.apk/file"
             },
             {
@@ -340,7 +351,6 @@
                 version: "V3.2",
                 color: "#0284c7",
                 iconImg: "./otf-tv.webp",
-        
                 url: "https://drive.google.com/uc?export=download&id=1DjXmXiGYJrJN5oS0dTiEKQahcJWMOvuO"
             },
             {
@@ -350,21 +360,17 @@
                 version: "APK",
                 color: "#7c3aed",
                 iconImg: "./reezn.webp",
-                
                 url: "https://www.mediafire.com/file/6br3ty884v6x30g/Reezn+(1)+(1).apk/file"
             },
-            
-                  
-    name: "ياسين الأسود",
-    category: "بث ومشاهدة",
-    note: "الإصدار 3.4",
-    version: "v3.4",
-    color: "#0284c7",
-    iconImg: "./yacine.jpg",
-    url: "https://www.mediafire.com/file/koagsnikp6ds7kw/Yacine_TV_Black_3.4.apk/file"
-  },
-            
-            
+            {
+                name: "ياسين الأسود",
+                category: "بث ومشاهدة",
+                note: "الإصدار 3.4",
+                version: "v3.4",
+                color: "#0284c7",
+                iconImg: "./yacine.jpg",
+                url: "https://www.mediafire.com/file/koagsnikp6ds7kw/Yacine_TV_Black_3.4.apk/file"
+            },
             {
                 name: "CEE TV",
                 category: "بث ومشاهدة",
@@ -372,7 +378,6 @@
                 version: "Leanback",
                 color: "#2e7d32",
                 iconImg: "./cee.jpg",
-                
                 url: "https://www.mediafire.com/file/asowblwa119g3ft/CEE%252BLeanback_Last%25282%2529.apk/file"
             },
             {
@@ -382,7 +387,6 @@
                 version: "v5.3.3",
                 color: "#0d47a1",
                 iconImg: "./cinemana .png",
-                
                 url: "https://www.mediafire.com/file/7cnmatdqx37odh4/cinemana_5.3.3.apk/file"
             },
             {
@@ -391,7 +395,7 @@
                 note: "الإصدار v1.1.6",
                 version: "v1.1.6",
                 color: "#e65100",
-                iconImg: "./oscar tv.webp",         
+                iconImg: "./oscar tv.webp",
                 url: "https://www.mediafire.com/file/5tgyoe57osnddd8/OscarTV_v1.1.6.apk/file"
             },
             {
@@ -400,7 +404,7 @@
                 note: "الإصدار الجديد V4.0.03",
                 version: "V4.0.03",
                 color: "#3b82f6",
-                iconImg: "./movie box.jpg",     
+                iconImg: "./movie box.jpg",
                 url: "https://www.mediafire.com/file/74jy5goeahs439x/MovieBox+_4.0.03.1020.03.apk/file"
             },
             {
@@ -409,7 +413,7 @@
                 note: "الإصدار 13.0.3",
                 version: "v13.0.3",
                 color: "#00838f",
-                iconImg: "./drama live .jpg",         
+                iconImg: "./drama live .jpg",
                 url: "https://www.mediafire.com/file/4a5r37eeyzcscaj/Drama_Live_13.0.3.apk/file"
             },
             {
@@ -418,7 +422,7 @@
                 note: "الإصدار 1.0.13",
                 version: "v1.0.13",
                 color: "#ad1457",
-                iconImg: "./تركي مود.jpg",      
+                iconImg: "./تركي مود.jpg",
                 url: "https://www.mediafire.com/file/o5o90fmqn3fof2o/%25D8%25AA%25D8%25B1%25D9%2583%25D9%258A+%25D9%2588%25D8%25AF_1.0.13.apk/file"
             },
             {
@@ -427,7 +431,7 @@
                 note: "الإصدار 2.0.0",
                 version: "v2.0.0",
                 color: "#0284c7",
-                iconImg: "./باب المشاهد.jpg",          
+                iconImg: "./باب المشاهد.jpg",
                 url: "https://www.mediafire.com/file/8uasfex3h4vfau8/باب+المشاهد_2.0.0.apk/file"
             },
             {
@@ -436,7 +440,7 @@
                 note: "الإصدار 8.11.0",
                 version: "v8.11.0",
                 color: "#10b981",
-                iconImg: "./mbc Shahid .webp",     
+                iconImg: "./mbc Shahid .webp",
                 url: "https://www.mediafire.com/file/65nubsb5qpnc1lb/MBC+Shahid_8.11.0.apk/file"
             },
             {
@@ -444,7 +448,8 @@
                 category: "بث ومشاهدة",
                 note: "مع المشغل الخاص V2.4.7",
                 version: "V2.4.7",
-                color: "#f43f5e",iconImg: "./AKO.png",          
+                color: "#f43f5e",
+                iconImg: "./AKO.png",
                 url: "https://www.mediafire.com/file/vbissahmueuy9io/ako_tv_2.4.7.apk/file",
                 playerUrl: "https://www.mediafire.com/file/jnaxqpisrmlggyc/akoplayer_8.3.18.apk/file"
             },
@@ -454,7 +459,7 @@
                 note: "للابلاغ والكيبل الضوئي V4.2.20",
                 version: "V4.2.20",
                 color: "#3b82f6",
-                iconImg: "./cinema box .webp",            
+                iconImg: "./cinema box .webp",
                 url: "https://www.mediafire.com/file/ilgmihcor76c231/Cinema+Box+Android+TV_4.2.20.apk/file"
             },
             {
@@ -463,17 +468,17 @@
                 note: "الإصدار 30.1.0",
                 version: "v30.1.0",
                 color: "#ef4444",
-                iconImg: "./bazaar.jpg",        
+                iconImg: "./bazaar.jpg",
                 url: "https://www.mediafire.com/file/jq2sbuodcggfd6n/Bazaar_30.1.0.apk/file"
             },
-        {name: "Send Files To TV",
-category: "أدوات",
-note: "إرسال ملفات من الموبايل للشاشة",
-version: "v1.3.8",
-color: "#0ea5e9",
-iconImg: "./send-files-to-tv.jpg",
-url: "https://www.mediafire.com/..."
-
+            {
+                name: "Send Files To TV",
+                category: "أدوات",
+                note: "إرسال ملفات من الموبايل للشاشة",
+                version: "v1.3.8",
+                color: "#0ea5e9",
+                iconImg: "./send-files-to-tv.jpg",
+                url: "https://www.mediafire.com/..."
             },
             {
                 name: "FX File Explorer Pro",
@@ -524,7 +529,8 @@ url: "https://www.mediafire.com/..."
                 category: "سينما",
                 note: "دراما ومسلسلات",
                 version: "v 5.46",
-                color: "#db2777",iconImg: "./see drama .jpg",      
+                color: "#db2777",
+                iconImg: "./see drama .jpg",
                 url: "https://www.mediafire.com/file/guvrpo3akry132p/SEE+DRAMA_5.46.apk/file"
             },
             {
@@ -541,7 +547,7 @@ url: "https://www.mediafire.com/..."
                 note: "واجهة شاشات التلفاز",
                 version: "v 0.0.11",
                 color: "#4f46e5",
-                iconImg: "./ATV.png", 
+                iconImg: "./ATV.png",
                 url: "https://www.mediafire.com/file/kbthwcgp97e6htw/ATV+Launcher_0.0.11-free.apk/file"
             },
             {
@@ -568,7 +574,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "TV",
                 color: "#0d9488",
-                iconImg: "./الريان.png",  
+                iconImg: "./الريان.png",
                 url: "https://www.mediafire.com/file/nu5gfhsargnc4tx/%D8%B1%D9%8A%D8%A7%D9%86Rayan-tv.apk/file"
             },
             {
@@ -577,7 +583,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "TV",
                 color: "#7c3aed",
-                iconImg: "./الشام.jpg",      
+                iconImg: "./الشام.jpg",
                 url: "https://www.mediafire.com/file/kln5tdwox96bmah/AL_Sahm_TV.apk/file"
             },
             {
@@ -585,7 +591,8 @@ url: "https://www.mediafire.com/..."
                 category: "بث ومشاهدة",
                 note: "تطبيق بث ومشاهدة",
                 version: "2026",
-                color: "#1f2937",iconImg: "./yacine.jpg",  
+                color: "#1f2937",
+                iconImg: "./yacine.jpg",
                 url: "https://www.mediafire.com/file/1esijoazsu2iuqm/Yacine-TV-2026.apk/file"
             },
             {
@@ -610,7 +617,8 @@ url: "https://www.mediafire.com/..."
                 category: "مشغلات",
                 note: "مشغل وسائط للتلفاز",
                 version: "v8.3.38",
-                color: "#d97706",iconImg: "./AKO.png",    
+                color: "#d97706",
+                iconImg: "./AKO.png",
                 url: "https://www.mediafire.com/file/2st3kg39zz7s0jo/AKO_PLAYER_8.3.38_72.apk/file"
             },
             {
@@ -619,7 +627,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "APK",
                 color: "#0284c7",
-                iconImg: "./عبود تيفي.jpg",     
+                iconImg: "./عبود تيفي.jpg",
                 url: "https://www.mediafire.com/file/f3z76ao465htbdb/Abood-TV.apk/file"
             },
             {
@@ -628,7 +636,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "APK",
                 color: "#7c3aed",
-                iconImg: "./النجوم.jpg",               
+                iconImg: "./النجوم.jpg",
                 url: "https://www.mediafire.com/file/90s4lvcis6c9jnn/Alnojoom.apk/file"
             },
             {
@@ -637,7 +645,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "APK",
                 color: "#0ea5e9",
-                iconImg: "./فينوس.jpg",              
+                iconImg: "./فينوس.jpg",
                 url: "https://www.mediafire.com/file/tgw89la95tmw8qr/VENUS-TV.apk/file"
             },
             {
@@ -646,7 +654,7 @@ url: "https://www.mediafire.com/..."
                 note: "أفلام ومسلسلات",
                 version: "v1.6.53",
                 color: "#dc2626",
-                iconImg: "./Zetflix.jpg",              
+                iconImg: "./Zetflix.jpg",
                 url: "https://www.mediafire.com/file/8kmf1ldszv9dlbg/Zetflix_1.6.53+(1).apk/file"
             },
             {
@@ -655,7 +663,7 @@ url: "https://www.mediafire.com/..."
                 note: "متجر التطبيقات",
                 version: "v1.0",
                 color: "#2563eb",
-                iconImg: "./Google play.jpg",             
+                iconImg: "./Google play.jpg",
                 url: "https://www.mediafire.com/file/iwl82caovzl9psu/Play+Store_1.0.apk/file"
             },
             {
@@ -664,7 +672,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق سينمانا",
                 version: "v5.3.3",
                 color: "#0d47a1",
-                iconImg: "./Cinemana.jpg",       
+                iconImg: "./Cinemana.jpg",
                 url: "https://www.mediafire.com/file/729xuq7jb53n3v5/سينمانا_5.3.3+(1).apk/file"
             },
             {
@@ -673,7 +681,7 @@ url: "https://www.mediafire.com/..."
                 note: "أفلام ومسلسلات آسيوية وعالمية",
                 version: "v3.13.2",
                 color: "#0ea5e9",
-                iconImg: "./Hitv.jpg",        
+                iconImg: "./Hitv.jpg",
                 url: "https://www.mediafire.com/file/o1373l6k0ixe0uj/HiTV_3.13.2+(1).apk/file"
             },
             {
@@ -700,7 +708,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "v6.3.1",
                 color: "#0284c7",
-                iconImg: "./بغداديون.jpg", 
+                iconImg: "./بغداديون.jpg",
                 url: "https://www.mediafire.com/file/huq1t7e9xk6mbtx/%25D8%25A8%25D8%25BA%25D8%25AF%25D8%25A7%25D8%25AF%25D9%258A%25D9%2588%25D9%2586-tv-6-3-1.apk/file"
             },
             {
@@ -709,7 +717,7 @@ url: "https://www.mediafire.com/..."
                 note: "الإصدار الجديد V4.0.03.1112.13",
                 version: "V4.0.03.1112.13",
                 color: "#3b82f6",
-                iconImg: "./movie box.jpg", 
+                iconImg: "./movie box.jpg",
                 url: "https://www.mediafire.com/file/f3onme0amy1jvd0/MovieBox_4.0.03.1112.13.apk/file"
             },
             {
@@ -727,7 +735,7 @@ url: "https://www.mediafire.com/..."
                 note: "نسخة احتياطية V4.0.6",
                 version: "V4.0.6",
                 color: "#7c3aed",
-                iconImg: "./movie box.jpg",  
+                iconImg: "./movie box.jpg",
                 url: "https://www.mediafire.com/file/ydjio5n6f2zkqxf/Movie+VIP_V4.0.6+(2).apk/file"
             },
             {
@@ -736,7 +744,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة v2.0",
                 version: "v2.0",
                 color: "#ef4444",
-                iconImg: "./flash tv.png",  
+                iconImg: "./flash tv.png",
                 url: "https://www.mediafire.com/file/0uv951tf1kruj9p/FLASH+TV_2.0+(1).apk/file"
             },
             {
@@ -745,7 +753,7 @@ url: "https://www.mediafire.com/..."
                 note: "أنمي وأفلام ومسلسلات v1.1.13",
                 version: "v1.1.13",
                 color: "#e11d48",
-                iconImg: "./anime lore .jpg",   
+                iconImg: "./anime lore .jpg",
                 url: "https://www.mediafire.com/file/qwnr65iiupcbgk2/Anime+Lore_1.1.13.apk/file"
             },
             {
@@ -763,7 +771,7 @@ url: "https://www.mediafire.com/..."
                 note: "أنمي وأفلام ومسلسلات v1.5.0",
                 version: "v1.5.0",
                 color: "#9333ea",
-                iconImg: "./anime wicher.jpg",  
+                iconImg: "./anime wicher.jpg",
                 url: "https://www.mediafire.com/file/v6jgvz2mm4nqvor/Anime-Witcher-v1.5.0.apk/file"
             },
             {
@@ -772,7 +780,7 @@ url: "https://www.mediafire.com/..."
                 note: "تطبيق بث ومشاهدة",
                 version: "APK",
                 color: "#0ea5e9",
-                iconImg: "./plusar tv.png", 
+                iconImg: "./plusar tv.png",
                 url: "https://www.mediafire.com/file/rix24x1chkas2tg/Plusar-tv.apk/file"
             },
             {
@@ -786,75 +794,70 @@ url: "https://www.mediafire.com/..."
                 playerUrl: "https://play.google.com/store/apps/details?id=com.dwplayer.app",
                 playerLabel: "DW Player"
             },
-                    {
+            {
                 name: "Prime TV OTT",
                 category: "بث ومشاهدة",
                 note: "تطبيق بث ومشاهدة 2.6.0",
                 version: "v2.6.0",
                 color: "#0284c7",
-                 iconImg: "./prime tv.jpg",               
+                iconImg: "./prime tv.jpg",
                 url: "https://www.mediafire.com/file/23qd1ssy18srkds/PrimeTV+OTT_2.6.0.apk/file"
-        },
-                    {
+            },
+            {
                 name: "OZTV",
                 category: "بث ومشاهدة",
                 note: "تطبيق بث ومشاهدة أحدث إصدار",
                 version: "Release",
                 color: "#0284c7",
-              iconImg: "./oztv.jpg",
-  url: "https://www.mediafire.com/file/v5u0v9ecix53ci1/app-release.apk/file"
-        },
-            
-    {
-        name: "Cinemana Z",
-        category: "أفلام ومسلسلات",
-        note: "تطبيق أفلام ومسلسلات",
-        version: "5.3.3",
-        color: "#dc2626",
-        iconImg: "./cinemana z.png",
-        url: "https://www.mediafire.com/file/v9yzi7f7par0gco/Cinemana-Z-5.3.3-by-66ZONE.apk/file"
-    },
+                iconImg: "./oztv.jpg",
+                url: "https://www.mediafire.com/file/v5u0v9ecix53ci1/app-release.apk/file"
+            },
             {
-  name: "عراق ماكس برو",
-  category: "بث ومشاهدة",
-  note: "الإصدار 3.0.0",
-  version: "v3.0.0",
-  color: "#0284c7",
-  iconImg: "./عراق ماكس برو.jpg",
-  url: "https://www.mediafire.com/file/onnwbrvf2ibjz9c/%D8%B9%D8%B1%D8%A7%D9%82+%D9%85%D8%A7%D9%83%D8%B3+%D8%A8%D8%B1%D9%88_3.0.0.apk/file"
-},
-              {
-    name: "عائلتنا TV",
-    category: "بث ومشاهدة",
-    note: "الإصدار 6.7.0",
-    version: "v6.7.0",
-    color: "#0284c7",
-    iconImg: "./عائلتنا tv.jpg",
-    url: "https://www.mediafire.com/file/az6iztm5hx7z5an/عائلتنا+TV_6.7.0.apk/file"
-  },
-              {
-    name: "BEST TV",
-    category: "بث ومشاهدة",
-    note: "الإصدار 9.8",
-    version: "v9.8",
-    color: "#0284c7",
-    iconImg: "./best tv.jpg",
-    url: "https://www.mediafire.com/file/8kx4bb7fkpnwb13/BEST+TV_9.8.apk/file"
-  },
-             {
-    name: "MovieBox TV",
-    category: "بث ومشاهدة",
-    note: "للشاشات فقط • الإصدار 1.2.3.1113.03",
-    version: "v1.2.3.1113.03",
-    color: "#0284c7",
-    iconImg: "./اسم_الصورة.jpg",
-    url: "https://www.mediafire.com/file/xypragc65f29ev7/MovieBoxTV_1.2.3.1113.03_%25281%2529.apk/file"
-  },
-        
-            
-   
-];
-        
+                name: "Cinemana Z",
+                category: "أفلام ومسلسلات",
+                note: "تطبيق أفلام ومسلسلات",
+                version: "5.3.3",
+                color: "#dc2626",
+                iconImg: "./cinemana z.png",
+                url: "https://www.mediafire.com/file/v9yzi7f7par0gco/Cinemana-Z-5.3.3-by-66ZONE.apk/file"
+            },
+            {
+                name: "عراق ماكس برو",
+                category: "بث ومشاهدة",
+                note: "الإصدار 3.0.0",
+                version: "v3.0.0",
+                color: "#0284c7",
+                iconImg: "./عراق ماكس برو.jpg",
+                url: "https://www.mediafire.com/file/onnwbrvf2ibjz9c/%D8%B9%D8%B1%D8%A7%D9%82+%D9%85%D8%A7%D9%83%D8%B3+%D8%A8%D8%B1%D9%88_3.0.0.apk/file"
+            },
+            {
+                name: "عائلتنا TV",
+                category: "بث ومشاهدة",
+                note: "الإصدار 6.7.0",
+                version: "v6.7.0",
+                color: "#0284c7",
+                iconImg: "./عائلتنا tv.jpg",
+                url: "https://www.mediafire.com/file/az6iztm5hx7z5an/عائلتنا+TV_6.7.0.apk/file"
+            },
+            {
+                name: "BEST TV",
+                category: "بث ومشاهدة",
+                note: "الإصدار 9.8",
+                version: "v9.8",
+                color: "#0284c7",
+                iconImg: "./best tv.jpg",
+                url: "https://www.mediafire.com/file/8kx4bb7fkpnwb13/BEST+TV_9.8.apk/file"
+            },
+            {
+                name: "MovieBox TV",
+                category: "بث ومشاهدة",
+                note: "للشاشات فقط • الإصدار 1.2.3.1113.03",
+                version: "v1.2.3.1113.03",
+                color: "#0284c7",
+                iconImg: "./اسم_الصورة.jpg",
+                url: "https://www.mediafire.com/file/xypragc65f29ev7/MovieBoxTV_1.2.3.1113.03_%25281%2529.apk/file"
+            }
+        ];
 
         const appsGridEl = document.getElementById("appsGrid");
         const searchInputEl = document.getElementById("searchInput");
@@ -876,20 +879,30 @@ url: "https://www.mediafire.com/..."
         }
 
         function getInitials(name) {
-            return name.trim().slice(0, 2).toUpperCase();
+            return (name || "AP").trim().slice(0, 2).toUpperCase();
+        }
+
+        function escapeAttr(str) {
+            return String(str || "").replace(/"/g, "&quot;");
         }
 
         function renderApps() {
             const query = searchInputEl.value.trim().toLowerCase();
 
             const filtered = appsData.filter((app) => {
+                const name = (app.name || "").toLowerCase();
+                const note = (app.note || "").toLowerCase();
+                const version = (app.version || "").toLowerCase();
+                const category = (app.category || "").toLowerCase();
+
                 const matchesCategory = currentFilter === "الكل" || app.category === currentFilter;
                 const matchesQuery =
                     !query ||
-                    app.name.toLowerCase().includes(query) ||
-                    app.note.toLowerCase().includes(query) ||
-                    app.version.toLowerCase().includes(query) ||
-                    app.category.toLowerCase().includes(query);
+                    name.includes(query) ||
+                    note.includes(query) ||
+                    version.includes(query) ||
+                    category.includes(query);
+
                 return matchesCategory && matchesQuery;
             });
 
@@ -906,25 +919,26 @@ url: "https://www.mediafire.com/..."
                 const card = document.createElement("article");
                 card.className = "app-card";
 
+                const initials = getInitials(app.name);
                 const badgeContent = app.iconImg
-                    ? `<img src="${app.iconImg}" alt="${app.name}">`
-                    : getInitials(app.name);
+                    ? `<img src="${escapeAttr(app.iconImg)}" alt="${escapeAttr(app.name)}" onerror="this.style.display='none'"><span>${initials}</span>`
+                    : `<span>${initials}</span>`;
 
                 const playerButton = app.playerUrl
-                    ? `<a href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" class="dl-btn player">${app.playerLabel || "المشغل"}</a>`
+                    ? `<a href="${escapeAttr(app.playerUrl)}" target="_blank" rel="noopener noreferrer" class="dl-btn player">${app.playerLabel || "المشغل"}</a>`
                     : "";
 
                 card.innerHTML = `
                     <div class="app-top">
-                        <div class="app-badge" style="background: ${app.color || "#2563eb"}">${badgeContent}</div>
+                        <div class="app-badge" style="background: ${escapeAttr(app.color || "#2563eb")}">${badgeContent}</div>
                         <div>
-                            <div class="app-name">${app.name}</div>
-                            <div class="app-meta">${app.category} • ${app.version}</div>
+                            <div class="app-name">${app.name || ""}</div>
+                            <div class="app-meta">${app.category || ""} • ${app.version || ""}</div>
                         </div>
                     </div>
-                    <div class="app-note">${app.note}</div>
+                    <div class="app-note">${app.note || ""}</div>
                     <div class="app-actions">
-                        <a href="${app.url}" target="_blank" rel="noopener noreferrer" class="dl-btn">تحميل</a>
+                        <a href="${escapeAttr(app.url || "#")}" target="_blank" rel="noopener noreferrer" class="dl-btn">تحميل</a>
                         ${playerButton}
                     </div>
                 `;
@@ -937,7 +951,7 @@ url: "https://www.mediafire.com/..."
             btn.addEventListener("click", () => {
                 filterButtons.forEach((b) => b.classList.remove("active"));
                 btn.classList.add("active");
-                currentFilter = btn.dataset.filter;
+                currentFilter = btn.dataset.filter || "الكل";
                 renderApps();
             });
         });
