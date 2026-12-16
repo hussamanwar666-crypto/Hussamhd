@@ -220,20 +220,12 @@
             font-size: 1.05rem;
             flex-shrink: 0;
             overflow: hidden;
-            position: relative;
         }
 
         .app-badge img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            position: relative;
-            z-index: 2;
-        }
-
-        .app-badge span {
-            position: relative;
-            z-index: 1;
         }
 
         .app-name {
@@ -921,8 +913,8 @@
 
                 const initials = getInitials(app.name);
                 const badgeContent = app.iconImg
-                    ? `<img src="${escapeAttr(app.iconImg)}" alt="${escapeAttr(app.name)}" onerror="this.style.display='none'"><span>${initials}</span>`
-                    : `<span>${initials}</span>`;
+                    ? `<img src="${escapeAttr(app.iconImg)}" alt="${escapeAttr(app.name)}" onerror="this.parentElement.textContent='${escapeAttr(initials)}';">`
+                    : initials;
 
                 const playerButton = app.playerUrl
                     ? `<a href="${escapeAttr(app.playerUrl)}" target="_blank" rel="noopener noreferrer" class="dl-btn player">${app.playerLabel || "المشغل"}</a>`
