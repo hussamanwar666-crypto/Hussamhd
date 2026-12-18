@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسام شبكتي — متجر التطبيقات</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --bg-grad: radial-gradient(circle at top right, #e0e7ff 0%, #f3f6fb 48%, #fdf2f8 100%);
+      --card: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.08);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --soft: #eef2ff;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+      --accent-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+      --radius: 22px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at top right, #1e1b4b 0%, #0b1120 55%, #111827 100%);
+      --card: #131c31;
+      --card-border: rgba(255, 255, 255, 0.09);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --soft: #1e293b;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand { font-size: 1.15rem; font-weight: 800; }
+    .top-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      border: 1px solid var(--card-border);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clock {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      color: transparent;
+      direction: ltr;
+    }
+
+    .date-pill {
+      display: inline-block;
+      margin: 6px auto 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .verse {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #d97706;
+    }
+
+    .panel {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      gap: 8px;
+    }
+
+    .bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.96rem;
+      padding: 8px 10px;
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 8px 15px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .count-badge {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .apps-grid.compact {
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .app-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: var(--card-accent, var(--accent-grad));
+    }
+
+    .app-card:hover { transform: translateY(-3px); }
+
+    .app-icon-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--soft);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 12px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--card-accent, #2563eb);
+    }
+
+    .apps-grid.compact .app-icon-wrap { width: 62px; height: 62px; border-radius: 16px; }
+    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    .version-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    .app-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+    .apps-grid.compact .app-name { font-size: 0.95rem; }
+
+    .app-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.6em;
+    }
+
+    .apps-grid.compact .app-note { display: none; }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .card-actions .primary-btn { flex: 1; padding: 10px 12px; }
+    .copy-btn {
+      border: 1px solid var(--card-border);
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      display: none;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px 26px 20px 20px;
+      padding: 18px 18px 22px;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .sheet-handle {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.35;
+      margin: 0 auto 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">حسام شبكتي</div>
+        <div class="top-actions">
+          <button id="viewToggle" class="icon-btn" type="button">شبكة سريعة</button>
+          <button id="themeToggle" class="icon-btn" type="button">🌙 داكن</button>
+        </div>
+      </div>
+      <div id="clock" class="clock">--:--:--</div>
+      <div id="datePill" class="date-pill">...</div>
+      <div class="verse">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div>
+    </header>
+
+    <section class="panel">
+      <div class="bar">
+        <input id="codeInput" type="text" placeholder="أدخل كود أو رابط Downloader..." />
+        <button id="openCodeBtn" class="primary-btn" type="button">فتح</button>
+      </div>
+      <div class="bar">
+        <input id="searchInput" type="search" placeholder="ابحث عن تطبيق..." />
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div id="filters" class="filters"></div>
+      <div id="countBadge" class="count-badge"></div>
+    </div>
+
+    <main id="appsGrid" class="apps-grid"></main>
+    <div id="emptyState" class="empty">لا توجد تطبيقات مطابقة لبحثك حالياً.</div>
+  </div>
+
+  <div id="sheetBackdrop" class="sheet-backdrop">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div id="sheetIcon" class="app-icon-wrap" style="margin:0 auto 10px;"></div>
+      <h2 id="sheetName" class="app-name"></h2>
+      <div id="sheetMeta" class="date-pill"></div>
+      <p id="sheetNote" class="app-note" style="display:block;min-height:auto;margin-bottom:16px;"></p>
+      <div class="card-actions">
+        <a id="sheetDownload" class="primary-btn" href="#" target="_blank" rel="noopener">تحميل الآن</a>
+        <button id="sheetCopy" class="copy-btn" type="button">نسخ الرابط</button>
+        <button id="sheetClose" class="copy-btn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">تم نسخ الرابط</div>
+
+  <script>
+    const apps = [
+      {
+        name: "LightOn",
+        category: "أدوات",
+        note: "تطبيق LightOn",
+        version: "V18",
+        color: "#dc2626",
+        iconImg: "./light on.jpg",
+        url: "https://www.mediafire.com/"
+      },
+      {
+        name: "EGYBEST",
+        category: "بث ومشاهدة",
+        note: "الإصدار 28.0.0",
+        version: "v28.0.0",
+        color: "#dc2626",
+        iconImg: "./Egybest .jpg",
+        url: "https://www.mediafire.com/file/vx64e04v0jf9qpp/Egybest_28.0.0.apk/file"
+      },
+      {
+        name: "احمد ال علي",
+        category: "بث ومشاهدة",
+        note: "تطبيق احمد ال علي",
+        version: "v1.0",
+        color: "#0284c7",
+        iconImg: "./احمد ال علي.jpg",
+        url: "https://www.mediafire.com/file/rprsuut1uxeybtf/Ahmed-AL-Ali.apk/file"
+      }
+    ];
+
+    const appsGrid = document.getElementById("appsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filtersEl = document.getElementById("filters");
+    const emptyState = document.getElementById("emptyState");
+    const countBadge = document.getElementById("countBadge");
+    const toast = document.getElementById("toast");
+
+    let activeCategory = "الكل";
+    let isCompact = localStorage.getItem("hs_view") === "compact";
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", { hour12: true });
+      document.getElementById("datePill").textContent = now.toLocaleDateString("ar-IQ", {
+        weekday: "long", year: "numeric", month: "numeric", day: "numeric"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const themeToggle = document.getElementById("themeToggle");
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      themeToggle.textContent = theme === "dark" ? "☀️ فاتح" : "🌙 داكن";
+      localStorage.setItem("hs_theme", theme);
+    }
+    applyTheme(localStorage.getItem("hs_theme") || "light");
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
+
+    const viewToggle = document.getElementById("viewToggle");
+    function applyView() {
+      appsGrid.classList.toggle("compact", isCompact);
+      viewToggle.textContent = isCompact ? "بطاقات كبيرة" : "شبكة سريعة";
+      localStorage.setItem("hs_view", isCompact ? "compact" : "full");
+    }
+    applyView();
+    viewToggle.addEventListener("click", () => {
+      isCompact = !isCompact;
+      applyView();
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 1800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("تم نسخ الرابط بنجاح"));
+      } else {
+        showToast("تعذر النسخ التلقائي");
+      }
+    }
+
+    const categories = ["الكل", ...new Set(apps.map(a => a.category))];
+    function renderFilters() {
+      filtersEl.innerHTML = categories.map(cat =>
+        `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}" type="button">${cat}</button>`
+      ).join("");
+    }
+    filtersEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      renderFilters();
+      renderApps();
+    });
+
+    function getFilteredApps() {
+      const q = searchInput.value.trim().toLowerCase();
+      return apps.filter(app => {
+        const matchCat = activeCategory === "الكل" || app.category === activeCategory;
+        const matchText = !q ||
+          app.name.toLowerCase().includes(q) ||
+          app.note.toLowerCase().includes(q) ||
+          app.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+    }
+
+    function renderApps() {
+      const list = getFilteredApps();
+      countBadge.textContent = `عدد التطبيقات: ${list.length}`;
+      emptyState.style.display = list.length ? "none" : "block";
+
+      appsGrid.innerHTML = list.map((app) => `
+        <article class="app-card" data-idx="${apps.indexOf(app)}" style="--card-accent:${app.color || "#2563eb"}">
+          <span class="version-badge">${app.version || ""}</span>
+          <div class="app-icon-wrap">
+            <img src="${app.iconImg}" alt="${app.name}" loading="lazy"
+                 onerror="this.parentElement.textContent='${app.name.charAt(0)}'" />
+          </div>
+          <h3 class="app-name">${app.name}</h3>
+          <p class="app-note">${app.note || ""}</p>
+          <div class="card-actions">
+            <a class="primary-btn" href="${app.url}" target="_blank" rel="noopener" data-stop="1">تحميل</a>
+            <button class="copy-btn" type="button" data-copy="${app.url}" data-stop="1">نسخ</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", renderApps);
+
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    let currentSheetUrl = "";
+
+    function openSheet(app) {
+      currentSheetUrl = app.url;
+      document.getElementById("sheetIcon").innerHTML =
+        `<img src="${app.iconImg}" alt="${app.name}" onerror="this.parentElement.textContent='${app.name.charAt(0)}'" />`;
+      document.getElementById("sheetName").textContent = app.name;
+      document.getElementById("sheetMeta").textContent = `${app.category} • ${app.version}`;
+      document.getElementById("sheetNote").textContent = app.note || "";
+      document.getElementById("sheetDownload").href = app.url;
+      sheetBackdrop.classList.add("open");
+    }
+
+    appsGrid.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) {
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copy);
+        return;
+      }
+      if (e.target.closest("[data-stop]")) return;
+      const card = e.target.closest("[data-idx]");
+      if (card) openSheet(apps[Number(card.dataset.idx)]);
+    });
+
+    document.getElementById("sheetCopy").addEventListener("click", () => copyText(currentSheetUrl));
+    document.getElementById("sheetClose").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
+    sheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("openCodeBtn").addEventListener("click", () => {
+      const val = document.getElementById("codeInput").value.trim();
+      if (!val) return showToast("أدخل الكود أو الرابط أولاً");
+      const target = val.startsWith("http") ? val : `https://aftv.news/${encodeURIComponent(val)}`;
+      window.open(target, "_blank", "noopener");
+    });
+
+    renderFilters();
+    renderApps();
+  </script>
+</body>
+</html>
