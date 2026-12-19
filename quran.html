@@ -9,15 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --leather: #6d2828;
-      --leather-dark: #4b1818;
-      --stitch: rgba(255, 224, 204, 0.55);
-      --paper: #dfd7be;
-      --paper-light: #ece5d0;
-      --ink: #1b5e20;
-      --ink-dark: #0a2e0d;
-      --num-color: #7a1f1f;
-      --cream-btn: #e7dec6;
+      --leather: #642121;
+      --leather-dark: #3f1212;
+      --gold: #d4af6a;
+      --stitch: rgba(255, 228, 204, 0.62);
+      --paper: #e6dec6;
+      --paper-light: #f4efe0;
+      --ink: #16541d;
+      --ink-dark: #07260a;
+      --num-color: #781c1c;
+      --cream-btn: #efe6cf;
     }
 
     * { box-sizing: border-box; }
@@ -33,39 +34,50 @@
     body {
       display: flex;
       flex-direction: column;
-      padding-bottom: 92px;
+      padding-bottom: 104px;
     }
 
     .screen { display: none; flex: 1; flex-direction: column; }
     .screen.active { display: flex; }
 
     .top-bar {
-      background: linear-gradient(180deg, var(--leather), var(--leather-dark));
-      color: #f8eee8;
+      background: linear-gradient(180deg, #752828, var(--leather-dark));
+      color: #fbf2ea;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      border-bottom: 2px dashed var(--stitch);
-      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      gap: 10px;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
       position: sticky;
       top: 0;
       z-index: 20;
     }
 
-    .top-title { margin: 0; font-size: 25px; font-weight: 700; }
+    .top-title {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; }
 
     .back-btn, .top-btn {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1.5px dashed var(--stitch);
+      background: rgba(255, 244, 224, 0.14);
+      color: #fff6e6;
+      border: 1.5px solid rgba(212, 175, 106, 0.75);
       border-radius: 10px;
       padding: 6px 12px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: bold;
       cursor: pointer;
     }
+
+    .back-btn:active, .top-btn:active { transform: scale(0.97); }
 
     .white-area {
       flex: 1;
@@ -73,7 +85,7 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding: 24px 16px;
+      padding: 20px 14px 28px;
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
@@ -81,17 +93,43 @@
     }
 
     .white-area.has-surah {
+      background: #ffffff;
+    }
+
+    .mushaf-frame {
+      width: 100%;
       background-color: var(--paper);
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.28), transparent 45%),
-        repeating-linear-gradient(45deg, rgba(120,105,70,0.03) 0 2px, transparent 2px 8px);
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.45), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(110,92,58,0.035) 0 2px, transparent 2px 8px);
+      border: 2px solid var(--leather);
+      outline: 4px solid var(--paper-light);
+      border-radius: 14px;
+      padding: 18px 16px 24px;
+      box-shadow: inset 0 0 0 2px rgba(212, 175, 106, 0.55), 0 8px 22px rgba(0,0,0,0.12);
     }
+
+    .surah-banner {
+      display: none;
+      text-align: center;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(100,33,33,0.08), rgba(212,175,106,0.22), rgba(100,33,33,0.08));
+      border: 1.5px solid rgba(100,33,33,0.35);
+      color: var(--leather-dark);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .surah-banner.show { display: block; }
 
     .basmala {
       font-size: 38px;
       font-weight: 700;
       color: var(--ink);
       margin-bottom: 12px;
+      text-align: center;
       display: none;
     }
 
@@ -100,7 +138,7 @@
     .verses {
       --verse-size: 38px;
       font-size: var(--verse-size);
-      line-height: 2.35;
+      line-height: 2.38;
       text-align: center;
       color: var(--ink);
       font-weight: 700;
@@ -111,42 +149,52 @@
       display: inline;
       cursor: pointer;
       padding: 3px 6px;
-      border-radius: 8px;
+      border-radius: 9px;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .verse.active {
       color: var(--ink-dark);
-      background: rgba(109, 40, 40, 0.16);
+      background: linear-gradient(180deg, rgba(212,175,106,0.45), rgba(100,33,33,0.16));
+      box-shadow: 0 0 0 1px rgba(100,33,33,0.25);
     }
 
     .ayah-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.45em;
-      height: 1.45em;
-      padding: 0 0.35em;
+      min-width: 1.48em;
+      height: 1.48em;
+      padding: 0 0.36em;
       margin: 0 7px;
       border: 2px solid var(--num-color);
       border-radius: 999px;
-      background: #fff7e6;
+      background: linear-gradient(180deg, #fffdf7, #f4e6c4);
       color: var(--num-color);
       font-family: Tahoma, Arial, sans-serif;
       font-size: 0.56em;
       font-weight: 700;
       vertical-align: middle;
       line-height: 1;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.14);
     }
 
     .audio-status {
       margin-top: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(100, 33, 33, 0.08);
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: bold;
       color: var(--leather-dark);
-      min-height: 20px;
-      text-align: center;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
+
+    .audio-status:empty { display: none; }
 
     .settings-body {
       max-width: 660px;
@@ -160,7 +208,7 @@
 
     .field-label {
       text-align: center;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 700;
       color: var(--leather-dark);
       margin-bottom: 6px;
@@ -168,26 +216,33 @@
 
     .leather-btn {
       width: 100%;
-      background: linear-gradient(180deg, #772e2e, var(--leather-dark));
-      color: #fff6f0;
-      border: 2px solid #3c1212;
+      background: linear-gradient(180deg, #792b2b, var(--leather-dark));
+      color: #fff7ee;
+      border: 2px solid var(--gold);
       border-radius: 12px;
       padding: 13px 16px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 3px 0 rgba(0,0,0,0.22);
+      box-shadow: 0 4px 0 rgba(35, 8, 8, 0.35);
+    }
+
+    .leather-btn:hover, .leather-btn:focus { outline: none; filter: brightness(1.07); }
+
+    .start-btn {
+      background: linear-gradient(180deg, #256b2c, #133f18);
+      border-color: #f0d79c;
     }
 
     .list-page {
       max-width: 720px;
       width: 100%;
-      margin: 10px auto 24px;
-      padding: 0 10px;
+      margin: 12px auto 24px;
+      padding: 0 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .list-card {
@@ -195,18 +250,19 @@
       color: var(--leather-dark);
       border: 2px solid var(--leather);
       outline: 3px solid var(--paper);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 14px 16px;
       text-align: center;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .list-card.selected, .list-card:hover, .list-card:focus {
       outline: none;
-      background: var(--leather);
-      color: #fff7f2;
+      background: linear-gradient(180deg, #752828, var(--leather-dark));
+      color: #fff8ef;
+      border-color: var(--gold);
     }
 
     .dock {
@@ -215,22 +271,23 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: linear-gradient(180deg, var(--leather), var(--leather-dark));
-      border-top: 2px dashed var(--stitch);
-      box-shadow: 0 -3px 12px rgba(0,0,0,0.28);
+      background: linear-gradient(180deg, #702424, var(--leather-dark));
+      border-top: 2px solid var(--gold);
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.32);
     }
 
     .surah-strip {
-      color: #fff5ef;
+      color: #fff7ee;
       text-align: center;
       padding: 6px 12px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
+      border-bottom: 1px dashed var(--stitch);
     }
 
     .controls {
-      padding: 6px 12px 10px;
+      padding: 8px 12px 11px;
       display: grid;
       grid-template-columns: repeat(5, minmax(48px, 1fr));
       gap: 8px;
@@ -239,16 +296,22 @@
     }
 
     .ctrl-btn {
-      background: var(--cream-btn);
+      background: linear-gradient(180deg, #fbf5e6, var(--cream-btn));
       color: var(--leather-dark);
-      border: 2px dashed var(--leather);
-      border-radius: 10px;
-      height: 46px;
+      border: 2px solid var(--gold);
+      border-radius: 11px;
+      height: 48px;
       font-size: 20px;
       font-weight: bold;
       cursor: pointer;
       display: grid;
       place-items: center;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(180deg, #2d7d35, #17491d);
+      color: #fffdf5;
     }
 
     audio { display: none; }
@@ -258,12 +321,19 @@
   <section id="readerScreen" class="screen active">
     <header class="top-bar">
       <h1 class="top-title">تحفيظ القرآن الكريم</h1>
-      <button id="openSettingsBtn" class="top-btn" type="button">الإعدادات ⚙</button>
+      <div class="top-actions">
+        <button id="fontMinusBtn" class="top-btn" type="button" title="تصغير الخط">A-</button>
+        <button id="fontPlusBtn" class="top-btn" type="button" title="تكبير الخط">A+</button>
+        <button id="openSettingsBtn" class="top-btn" type="button">الإعدادات ⚙</button>
+      </div>
     </header>
 
     <main id="whiteArea" class="white-area">
-      <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-      <div id="verses" class="verses"></div>
+      <div id="mushafFrame" class="mushaf-frame" style="display:none;">
+        <div id="surahBanner" class="surah-banner"></div>
+        <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div id="verses" class="verses"></div>
+      </div>
       <div id="audioStatus" class="audio-status"></div>
     </main>
   </section>
@@ -309,7 +379,7 @@
         <button id="rangeRepeatBtn" class="leather-btn" type="button">تكرار 10 مرات</button>
       </div>
       <div style="margin-top: 6px;">
-        <button id="startPlayBtn" class="leather-btn" type="button">▶ بدء القراءة والتشغيل</button>
+        <button id="startPlayBtn" class="leather-btn start-btn" type="button">▶ بدء القراءة والتشغيل</button>
       </div>
     </div>
   </section>
@@ -328,7 +398,7 @@
     <footer class="controls">
       <button id="prevBtn" class="ctrl-btn" type="button" title="الآية السابقة">⏮</button>
       <button id="stopBtn" class="ctrl-btn" type="button" title="إيقاف">■</button>
-      <button id="playPauseBtn" class="ctrl-btn" type="button" title="تشغيل / إيقاف مؤقت">▶</button>
+      <button id="playPauseBtn" class="ctrl-btn primary" type="button" title="تشغيل / إيقاف مؤقت">▶</button>
       <button id="settingsBtn2" class="ctrl-btn" type="button" title="الإعدادات">⚙</button>
       <button id="nextBtn" class="ctrl-btn" type="button" title="الآية التالية">⏭</button>
     </footer>
@@ -384,6 +454,7 @@
     let rangeAyahs = [];
     let currentSurah = null;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
+    let verseSize = Number(localStorage.getItem("q_verse_size") || 38);
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
     let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
@@ -391,11 +462,18 @@
 
     const player = document.getElementById("player");
     const whiteArea = document.getElementById("whiteArea");
+    const mushafFrame = document.getElementById("mushafFrame");
+    const surahBanner = document.getElementById("surahBanner");
     const versesEl = document.getElementById("verses");
     const basmalaEl = document.getElementById("basmala");
     const surahStrip = document.getElementById("surahStrip");
     const audioStatus = document.getElementById("audioStatus");
     const playPauseBtn = document.getElementById("playPauseBtn");
+
+    function applyFontSize() {
+      versesEl.style.setProperty("--verse-size", `${verseSize}px`);
+      localStorage.setItem("q_verse_size", String(verseSize));
+    }
 
     function showScreen(id, pushHistory = true) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
@@ -436,9 +514,15 @@
       document.getElementById("ayahRepeatBtn").textContent = formatRepeat(AYAH_REPEATS[ayahRepeatIdx]);
       document.getElementById("waitBtn").textContent = WAIT_MODES[waitIdx].label;
       document.getElementById("rangeRepeatBtn").textContent = formatRepeat(RANGE_REPEATS[rangeRepeatIdx]);
-      surahStrip.textContent = sur
-        ? `سورة ${sur.name} (${fromAyah}-${toAyah})`
-        : "اختر سورة من الإعدادات";
+
+      if (sur) {
+        surahStrip.textContent = `سورة ${sur.name} (${fromAyah}-${toAyah})`;
+        surahBanner.textContent = `سورة ${sur.name} • الآيات ${fromAyah} إلى ${toAyah}`;
+        surahBanner.classList.add("show");
+      } else {
+        surahStrip.textContent = "اختر سورة من الإعدادات";
+        surahBanner.classList.remove("show");
+      }
     }
 
     function rebuildRangeView() {
@@ -447,6 +531,8 @@
       toAyah = Math.min(Math.max(fromAyah, toAyah), allAyahs.length);
       rangeAyahs = allAyahs.slice(fromAyah - 1, toAyah);
 
+      mushafFrame.style.display = "block";
+      whiteArea.classList.add("has-surah");
       versesEl.innerHTML = "";
       rangeAyahs.forEach((a, i) => {
         const span = document.createElement("span");
@@ -547,6 +633,7 @@
       currentSurah = num;
       ayahRepeatDone = 0;
       rangeRepeatDone = 0;
+      mushafFrame.style.display = "block";
       whiteArea.classList.add("has-surah");
       versesEl.textContent = "جاري تحميل السورة...";
       audioStatus.textContent = "";
@@ -587,6 +674,8 @@
       showScreen("pickerScreen");
     }
 
+    document.getElementById("fontPlusBtn").onclick = () => { verseSize = Math.min(60, verseSize + 3); applyFontSize(); };
+    document.getElementById("fontMinusBtn").onclick = () => { verseSize = Math.max(26, verseSize - 3); applyFontSize(); };
     document.getElementById("openSettingsBtn").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
     document.getElementById("settingsBtn2").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
     document.getElementById("goReaderBtn").onclick = () => { rebuildRangeView(); showScreen("readerScreen"); };
@@ -650,6 +739,7 @@
     document.getElementById("prevBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.max(0, currentIndex - 1), true); } };
     document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
 
+    applyFontSize();
     refreshLabels();
   </script>
 </body>
