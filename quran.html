@@ -458,7 +458,7 @@
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
     let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
-    let playingBasmala = false, waitTimer = null, isHandlingPopState = false;
+    let playingBasmala = false, audioRetryTried = false, waitTimer = null, isHandlingPopState = false;
 
     const player = document.getElementById("player");
     const whiteArea = document.getElementById("whiteArea");
@@ -516,7 +516,7 @@
       document.getElementById("rangeRepeatBtn").textContent = formatRepeat(RANGE_REPEATS[rangeRepeatIdx]);
 
       if (sur) {
-        surahStrip.textContent = `سورة ${sur.name} (${fromAyah}-${toAyah})`;
+        surahStrip.textContent = `سورة ${sur.name} (${fromAyah}-${toAyah}) • ${rec.name}`;
         surahBanner.textContent = `سورة ${sur.name} • الآيات ${fromAyah} إلى ${toAyah}`;
         surahBanner.classList.add("show");
       } else {
@@ -560,12 +560,22 @@
       playPauseBtn.textContent = isPlaying ? "❚❚" : "▶";
     }
 
+    function buildAudioUrl(ayahNumber, useSurahFallback = false) {
+      if (useSurahFallback && currentSurah) {
+        return `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
+      }
+      return `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahNumber}.mp3`;
+    }
+
     function playBasmalaThenRange() {
       playingBasmala = true;
+      audioRetryTried = false;
       basmalaEl.classList.add("show");
       audioStatus.textContent = "جاري تشغيل البسملة...";
+      player.pause();
       player.playbackRate = SPEEDS[speedIdx].rate;
       player.src = `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3`;
+      player.load();
       player.play().catch(() => {
         audioStatus.textContent = "اضغط ▶ لتشغيل الصوت";
         playingBasmala = false;
@@ -576,15 +586,19 @@
       if (!rangeAyahs.length) return;
       clearWait();
       playingBasmala = false;
+      audioRetryTried = false;
       basmalaEl.classList.remove("show");
       highlightVerse(idx);
+
       const ayah = rangeAyahs[currentIndex];
-      audioStatus.textContent = `الآية ${ayah.numberInSurah}`;
+      audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}`;
+      player.pause();
       player.playbackRate = SPEEDS[speedIdx].rate;
-      player.src = `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayah.number}.mp3`;
+      player.src = buildAudioUrl(ayah.number, false);
+      player.load();
       if (auto) {
         player.play().catch(() => {
-          audioStatus.textContent = "تعذّر التشغيل التلقائي — اضغط ▶";
+          audioStatus.textContent = "اضغط ▶ لتشغيل صوت القارئ";
         });
       }
     }
@@ -597,8 +611,27 @@
     };
     player.onpause = () => setPlayIcon(false);
     player.onerror = () => {
-      if (playingBasmala) { playingBasmala = false; playVerse(0, true); return; }
-      audioStatus.textContent = "تعذّر تحميل صوت القارئ (تحقق من الاتصال أو غيّر القارئ).";
+      if (playingBasmala) {
+        playingBasmala = false;
+        playVerse(currentIndex, true);
+        return;
+      }
+
+      const ayah = rangeAyahs[currentIndex];
+      if (!audioRetryTried && ayah) {
+        audioRetryTried = true;
+        audioStatus.textContent = "إعادة محاولة تحميل صوت القارئ...";
+        player.pause();
+        player.src = buildAudioUrl(ayah.number, true);
+        player.load();
+        player.play().catch(() => {
+          audioStatus.textContent = "تعذّر تشغيل هذا القارئ — جرّب قارئاً آخر";
+          setPlayIcon(false);
+        });
+        return;
+      }
+
+      audioStatus.textContent = "تعذّر تحميل صوت القارئ — جرّب قارئاً آخر";
       setPlayIcon(false);
     };
 
@@ -694,7 +727,29 @@
       else playVerse(0, true);
     };
 
-    document.getElementById("reciterBtn").onclick = () => openPicker("القارئ", RECITERS.map((r) => ({ value: r.id, label: r.name })), currentReciter, (v) => { currentReciter = v; localStorage.setItem("q_reciter", v); });
+    document.getElementById("reciterBtn").onclick = () =>
+      openPicker(
+        "القارئ",
+        RECITERS.map((r) => ({ value: r.id, label: r.name })),
+        currentReciter,
+        (v) => {
+          const wasPlaying = !player.paused;
+          currentReciter = v;
+          localStorage.setItem("q_reciter", v);
+          clearWait();
+          playingBasmala = false;
+          audioRetryTried = false;
+          ayahRepeatDone = 0;
+          rangeRepeatDone = 0;
+          player.pause();
+          player.removeAttribute("src");
+          player.load();
+          if (rangeAyahs.length) {
+            playVerse(currentIndex, wasPlaying);
+          }
+        }
+      );
+
     document.getElementById("surahBtn").onclick = () => openPicker("السورة", surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })), currentSurah, (v) => loadSurah(v, false));
     document.getElementById("fromBtn").onclick = () => {
       if (!allAyahs.length) return;
@@ -713,34 +768,4 @@
     };
     document.getElementById("speedBtn").onclick = () => openPicker("سرعة القراءة", SPEEDS.map((s, i) => ({ value: i, label: s.label })), speedIdx, (v) => { speedIdx = v; player.playbackRate = SPEEDS[v].rate; });
     document.getElementById("ayahRepeatBtn").onclick = () => openPicker("التكرار لكل آية", AYAH_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), ayahRepeatIdx, (v) => { ayahRepeatIdx = v; ayahRepeatDone = 0; });
-    document.getElementById("waitBtn").onclick = () => openPicker("الانتظار بعد كل آية", WAIT_MODES.map((m, i) => ({ value: i, label: m.label })), waitIdx, (v) => { waitIdx = v; });
-    document.getElementById("rangeRepeatBtn").onclick = () => openPicker("تكرار الفقرة", RANGE_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), rangeRepeatIdx, (v) => { rangeRepeatIdx = v; rangeRepeatDone = 0; });
-
-    playPauseBtn.onclick = () => {
-      if (!rangeAyahs.length) { refreshLabels(); showScreen("settingsScreen"); return; }
-      if (player.paused) {
-        if (!player.src || player.ended) {
-          if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) playBasmalaThenRange();
-          else playVerse(currentIndex, true);
-        } else {
-          player.playbackRate = SPEEDS[speedIdx].rate;
-          player.play().catch(() => { audioStatus.textContent = "تعذّر تشغيل الصوت"; });
-        }
-      } else {
-        player.pause();
-      }
-    };
-
-    document.getElementById("stopBtn").onclick = () => {
-      clearWait(); playingBasmala = false; basmalaEl.classList.remove("show");
-      player.pause(); player.currentTime = 0; ayahRepeatDone = 0; rangeRepeatDone = 0;
-      setPlayIcon(false); highlightVerse(0); audioStatus.textContent = "متوقف";
-    };
-    document.getElementById("prevBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.max(0, currentIndex - 1), true); } };
-    document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
-
-    applyFontSize();
-    refreshLabels();
-  </script>
-</body>
-</html>
+    document.getElementById("waitBtn").onclick = ()
