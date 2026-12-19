@@ -7,14 +7,14 @@
   <style>
     :root {
       --leather: #6d2828;
-      --leather-dark: #4f1b1b;
-      --stitch: rgba(255, 224, 204, 0.45);
+      --leather-dark: #4b1818;
+      --stitch: rgba(255, 224, 204, 0.5);
       --paper: #dfd7be;
-      --paper-light: #ebe4cf;
+      --paper-light: #ece5d0;
       --ink: #1b5e20;
-      --ink-dark: #103b14;
-      --cream-btn: #e6dcc3;
-      --active-line: #b71c1c;
+      --ink-dark: #0a2e0d;
+      --cream-btn: #e7dec6;
+      --active-bg: rgba(109, 40, 40, 0.14);
     }
 
     * { box-sizing: border-box; }
@@ -32,10 +32,9 @@
       font-family: "Amiri", "Traditional Arabic", Tahoma, Arial, sans-serif;
     }
 
-    /* الشريط العلوي الجلد العنّابي */
     .top-bar {
       background: linear-gradient(180deg, var(--leather), var(--leather-dark));
-      color: #f6ece6;
+      color: #f8eee8;
       padding: 12px 16px;
       display: flex;
       align-items: center;
@@ -45,48 +44,37 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.25);
     }
 
-    .top-title {
-      font-size: 28px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: 0.3px;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .top-title { margin: 0; font-size: 27px; font-weight: 700; }
 
     .icon-btn {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.14);
       color: #fff;
       border: 1.5px dashed var(--stitch);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 7px 14px;
+      font-family: Tahoma, Arial, sans-serif;
       font-size: 16px;
       cursor: pointer;
     }
 
-    .icon-btn:hover, .icon-btn:focus {
-      outline: none;
-      background: rgba(255,255,255,0.24);
-    }
+    .icon-btn:hover, .icon-btn:focus { outline: none; background: rgba(255,255,255,0.26); }
 
-    /* منطقة المصحف */
+    .screen { display: none; flex: 1; flex-direction: column; }
+    .screen.active { display: flex; }
+
     .mushaf-area {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 26px 20px;
+      padding: 24px 20px;
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
     }
 
     .verses {
-      --verse-size: 46px;
+      --verse-size: 44px;
       font-size: var(--verse-size);
       line-height: 2.25;
       text-align: center;
@@ -97,15 +85,14 @@
     .verse {
       display: inline;
       cursor: pointer;
-      padding: 0 2px 3px;
-      border-bottom: 4px solid transparent;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .verse.active {
       color: var(--ink-dark);
-      background: rgba(183, 28, 28, 0.08);
-      border-bottom-color: var(--active-line);
+      background: var(--active-bg);
     }
 
     .ayah-circle {
@@ -123,66 +110,83 @@
       line-height: 1;
     }
 
-    /* لوحة الإعدادات (القراء والسور والتكرار) */
-    .drawer {
-      display: none;
-      background: var(--paper-light);
-      border-top: 2px solid var(--leather);
-      padding: 14px 16px;
-      gap: 12px;
+    .settings-body {
+      max-width: 680px;
+      width: 100%;
+      margin: 14px auto 24px;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .drawer.open {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    }
-
-    .drawer-box {
-      background: var(--paper);
-      border: 1px dashed var(--leather);
-      border-radius: 10px;
-      padding: 10px;
-    }
-
-    .drawer-box label {
-      display: block;
-      font-family: Tahoma, Arial, sans-serif;
-      font-size: 13px;
+    .field-label {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
       color: var(--leather-dark);
-      font-weight: bold;
       margin-bottom: 6px;
     }
 
-    select, .mini-btn {
+    .leather-btn {
       width: 100%;
+      background: linear-gradient(180deg, #772e2e, var(--leather-dark));
+      color: #fff6f0;
+      border: 2px solid #3c1212;
+      border-radius: 12px;
+      padding: 13px 16px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 14px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--leather);
-      background: #fffdf7;
-      color: #222;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.22);
     }
 
-    .font-row {
+    .leather-btn:hover, .leather-btn:focus { outline: none; filter: brightness(1.08); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .reciter-list {
+      max-width: 720px;
+      width: 100%;
+      margin: 12px auto 24px;
+      padding: 0 12px;
       display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
-    /* شريط اسم السورة والآيات */
+    .reciter-card {
+      background: var(--paper-light);
+      color: var(--leather-dark);
+      border: 2px solid var(--leather);
+      outline: 3px solid var(--paper);
+      border-radius: 6px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reciter-card.selected, .reciter-card:hover, .reciter-card:focus {
+      outline: none;
+      background: var(--leather);
+      color: #fff7f2;
+    }
+
     .surah-strip {
       background: linear-gradient(180deg, var(--leather), var(--leather-dark));
       color: #fff5ef;
       text-align: center;
       padding: 10px 14px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: bold;
       border-top: 2px dashed var(--stitch);
       border-bottom: 2px dashed var(--stitch);
     }
 
-    /* شريط الأزرار السفلي */
     .controls {
       background: linear-gradient(180deg, #873636, var(--leather-dark));
       padding: 12px 14px;
@@ -208,16 +212,44 @@
       box-shadow: 0 3px 0 rgba(0,0,0,0.28);
     }
 
-    .ctrl-btn:hover, .ctrl-btn:focus {
-      outline: none;
-      transform: translateY(-2px);
-      background: #f5eedb;
+    .ctrl-btn:hover, .ctrl-btn:focus { outline: none; transform: translateY(-2px); background: #f6efe0; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
 
-    .ctrl-btn.active {
-      background: #fff;
-      border-style: solid;
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.45);
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--paper-light);
+      border: 3px solid var(--leather);
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 75vh;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .modal-item {
+      width: 100%;
+      margin-bottom: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--leather);
+      background: #fffdf6;
+      color: var(--leather-dark);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 16px;
+      text-align: right;
+      cursor: pointer;
     }
 
     audio { display: none; }
@@ -230,53 +262,95 @@
   </style>
 </head>
 <body>
-  <header class="top-bar">
-    <h1 class="top-title">تحفيظ القرآن الكريم</h1>
-    <div class="top-actions">
-      <button id="settingsBtn" class="icon-btn" type="button" title="الإعدادات والقراء">⚙</button>
-    </div>
-  </header>
+  <section id="readerScreen" class="screen active">
+    <header class="top-bar">
+      <h1 class="top-title">تحفيظ القرآن الكريم</h1>
+      <button id="openSettingsBtn" class="icon-btn" type="button">الإعدادات ⚙</button>
+    </header>
 
-  <main class="mushaf-area">
-    <div id="verses" class="verses">جاري تحميل السورة...</div>
-  </main>
+    <main class="mushaf-area">
+      <div id="verses" class="verses">جاري تحميل السورة...</div>
+    </main>
 
-  <section id="drawer" class="drawer">
-    <div class="drawer-box">
-      <label for="surahSelect">السورة</label>
-      <select id="surahSelect"></select>
-    </div>
-    <div class="drawer-box">
-      <label for="reciterSelect">القارئ</label>
-      <select id="reciterSelect"></select>
-    </div>
-    <div class="drawer-box">
-      <label for="repeatSelect">تكرار الآية</label>
-      <select id="repeatSelect">
-        <option value="1">بدون تكرار (1)</option>
-        <option value="2">مرتان (2)</option>
-        <option value="3">3 مرات</option>
-        <option value="5">5 مرات</option>
-      </select>
-    </div>
-    <div class="drawer-box">
-      <label>حجم الخط</label>
-      <div class="font-row">
-        <button id="fontMinus" class="mini-btn" type="button">تصغير (-)</button>
-        <button id="fontPlus" class="mini-btn" type="button">تكبير (+)</button>
+    <div id="surahStrip" class="surah-strip">سورة الفاتحة (1-7)</div>
+
+    <footer class="controls">
+      <button id="prevBtn" class="ctrl-btn" type="button" title="الآية السابقة">◄</button>
+      <button id="stopBtn" class="ctrl-btn" type="button" title="إيقاف">■</button>
+      <button id="pauseBtn" class="ctrl-btn" type="button" title="إيقاف مؤقت">❚❚</button>
+      <button id="settingsBtn2" class="ctrl-btn" type="button" title="الإعدادات">⚙</button>
+      <button id="playBtn" class="ctrl-btn" type="button" title="تشغيل">►</button>
+    </footer>
+  </section>
+
+  <section id="settingsScreen" class="screen">
+    <header class="top-bar">
+      <button id="backFromSettings" class="icon-btn" type="button">↩ رجوع</button>
+      <h1 class="top-title">الإعدادات</h1>
+      <span></span>
+    </header>
+
+    <div class="settings-body">
+      <div>
+        <div class="field-label">القارئ</div>
+        <button id="openRecitersBtn" class="leather-btn" type="button">مشاري العفاسي</button>
+      </div>
+
+      <div>
+        <div class="field-label">السورة</div>
+        <button id="openSurahsBtn" class="leather-btn" type="button">الفاتحة</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="field-label">من الآية</div>
+          <button id="fromAyahBtn" class="leather-btn" type="button">1</button>
+        </div>
+        <div>
+          <div class="field-label">إلى الآية</div>
+          <button id="toAyahBtn" class="leather-btn" type="button">7</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">سرعة القراءة</div>
+        <button id="speedBtn" class="leather-btn" type="button">السرعة الطبيعية</button>
+      </div>
+
+      <div>
+        <div class="field-label">التكرار لكل آية</div>
+        <button id="ayahRepeatBtn" class="leather-btn" type="button">بدون تكرار</button>
+      </div>
+
+      <div>
+        <div class="field-label">الانتظار بعد كل آية</div>
+        <button id="waitBtn" class="leather-btn" type="button">بدون انتظار</button>
+      </div>
+
+      <div>
+        <div class="field-label">تكرار الفقرة / السورة</div>
+        <button id="rangeRepeatBtn" class="leather-btn" type="button">بدون تكرار</button>
+      </div>
+
+      <div class="grid-2">
+        <button id="fontMinusBtn" class="leather-btn" type="button">تصغير الخط (-)</button>
+        <button id="fontPlusBtn" class="leather-btn" type="button">تكبير الخط (+)</button>
       </div>
     </div>
   </section>
 
-  <div id="surahStrip" class="surah-strip">سورة الفاتحة (1-7)</div>
+  <section id="recitersScreen" class="screen">
+    <header class="top-bar">
+      <button id="backFromReciters" class="icon-btn" type="button">↩ رجوع</button>
+      <h1 class="top-title">القارئ</h1>
+      <span></span>
+    </header>
+    <div id="reciterList" class="reciter-list"></div>
+  </section>
 
-  <footer class="controls">
-    <button id="prevBtn" class="ctrl-btn" type="button" title="الآية السابقة">◄</button>
-    <button id="stopBtn" class="ctrl-btn" type="button" title="إيقاف">■</button>
-    <button id="pauseBtn" class="ctrl-btn" type="button" title="إيقاف مؤقت">❚❚</button>
-    <button id="drawerBtn" class="ctrl-btn" type="button" title="القراء والسور">⚙</button>
-    <button id="playBtn" class="ctrl-btn" type="button" title="تشغيل">►</button>
-  </footer>
+  <div id="pickerModal" class="modal-backdrop">
+    <div id="pickerList" class="modal"></div>
+  </div>
 
   <audio id="player" preload="none"></audio>
 
@@ -288,195 +362,166 @@
       { id: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد" },
       { id: "ar.mahermuaiqly", name: "ماهر المعيقلي" },
       { id: "ar.sudais", name: "عبد الرحمن السديس" },
-      { id: "ar.yasseraldossari", name: "ياسر الدوسري" }
+      { id: "ar.yasseraldossari", name: "ياسر الدوسري" },
+      { id: "ar.ajamy", name: "أحمد العجمي" },
+      { id: "ar.shaatree", name: "أبو بكر الشاطري" },
+      { id: "ar.hudhaify", name: "الحذيفي" },
+      { id: "ar.shuraym", name: "سعود الشريم" },
+      { id: "ar.muhammadayyoub", name: "محمد أيوب" },
+      { id: "ar.hani", name: "هاني الرفاعي" },
+      { id: "ar.juhany", name: "عبد الله عواد الجهني" },
+      { id: "ar.muhammadjibreel", name: "محمد جبريل" }
     ];
 
+    const SPEEDS = [
+      { rate: 1, label: "السرعة الطبيعية" },
+      { rate: 0.85, label: "بطيئة قليلاً (0.85x)" },
+      { rate: 0.75, label: "للحفظ (0.75x)" },
+      { rate: 1.15, label: "سريعة قليلاً (1.15x)" }
+    ];
+
+    const AYAH_REPEATS = [1, 2, 3, 5, 7, 10];
+    const RANGE_REPEATS = [1, 2, 3, 5, 10, 999];
+    const WAIT_SECONDS = [0, 2, 4, 6, 10];
+
     let surahs = [];
-    let currentSurah = Number(localStorage.getItem("quran_surah") || 1);
-    let currentReciter = localStorage.getItem("quran_reciter") || RECITERS[0].id;
-    let verseSize = Number(localStorage.getItem("quran_vsize") || 46);
-    let repeatTarget = 1;
-    let repeatDone = 0;
     let ayahs = [];
+    let currentSurah = Number(localStorage.getItem("q_surah") || 1);
+    let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
+    let fromAyah = 1;
+    let toAyah = 7;
     let currentIndex = 0;
-    let surahModeFallback = false;
+    let speedIdx = 0;
+    let ayahRepeatIdx = 0;
+    let rangeRepeatIdx = 0;
+    let waitIdx = 0;
+    let ayahRepeatDone = 0;
+    let rangeRepeatDone = 0;
+    let verseSize = Number(localStorage.getItem("q_size") || 44);
+    let waitTimer = null;
+    let surahFallback = false;
 
-    const versesEl = document.getElementById("verses");
-    const surahStripEl = document.getElementById("surahStrip");
-    const surahSelect = document.getElementById("surahSelect");
-    const reciterSelect = document.getElementById("reciterSelect");
-    const repeatSelect = document.getElementById("repeatSelect");
-    const drawerEl = document.getElementById("drawer");
     const player = document.getElementById("player");
+    const versesEl = document.getElementById("verses");
+    const surahStrip = document.getElementById("surahStrip");
+    const pickerModal = document.getElementById("pickerModal");
+    const pickerList = document.getElementById("pickerList");
 
-    function applyFontSize() {
-      versesEl.style.setProperty("--verse-size", `${verseSize}px`);
-      localStorage.setItem("quran_vsize", verseSize);
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
     }
 
-    function markVerse(idx) {
+    function applyFont() {
+      versesEl.style.setProperty("--verse-size", `${verseSize}px`);
+      localStorage.setItem("q_size", verseSize);
+    }
+
+    function formatRepeat(n) {
+      if (n === 1) return "بدون تكرار";
+      if (n === 999) return "تكرار مستمر";
+      return `تكرار ${n} مرات`;
+    }
+
+    function refreshSettingsLabels() {
+      const rec = RECITERS.find((r) => r.id === currentReciter) || RECITERS[0];
+      const sur = surahs.find((s) => s.number === currentSurah);
+      document.getElementById("openRecitersBtn").textContent = rec.name;
+      document.getElementById("openSurahsBtn").textContent = sur ? sur.name : `سورة ${currentSurah}`;
+      document.getElementById("fromAyahBtn").textContent = String(fromAyah);
+      document.getElementById("toAyahBtn").textContent = String(toAyah);
+      document.getElementById("speedBtn").textContent = SPEEDS[speedIdx].label;
+      document.getElementById("ayahRepeatBtn").textContent = formatRepeat(AYAH_REPEATS[ayahRepeatIdx]);
+      document.getElementById("rangeRepeatBtn").textContent = formatRepeat(RANGE_REPEATS[rangeRepeatIdx]);
+      const w = WAIT_SECONDS[waitIdx];
+      document.getElementById("waitBtn").textContent = w === 0 ? "بدون انتظار" : `انتظار ${w} ثوانٍ`;
+    }
+
+    function highlightVerse(idx) {
       currentIndex = idx;
-      const nodes = versesEl.querySelectorAll(".verse");
-      nodes.forEach((n, i) => n.classList.toggle("active", i === idx));
-      if (nodes[idx]) nodes[idx].scrollIntoView({ behavior: "smooth", block: "center" });
+      const spans = versesEl.querySelectorAll(".verse");
+      spans.forEach((sp, i) => sp.classList.toggle("active", i === idx));
+      if (spans[idx]) spans[idx].scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function clearWait() {
+      if (waitTimer) {
+        clearTimeout(waitTimer);
+        waitTimer = null;
+      }
     }
 
     function playVerse(idx, auto = true) {
-      if (!ayahs[idx]) return;
-      markVerse(idx);
-      if (surahModeFallback) {
+      clearWait();
+      const startIdx = Math.max(0, fromAyah - 1);
+      const endIdx = Math.min(ayahs.length - 1, toAyah - 1);
+      const safeIdx = Math.min(Math.max(idx, startIdx), endIdx);
+      highlightVerse(safeIdx);
+
+      player.playbackRate = SPEEDS[speedIdx].rate;
+      if (surahFallback) {
         player.src = `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
       } else {
-        player.src = `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahs[idx].number}.mp3`;
+        player.src = `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahs[safeIdx].number}.mp3`;
       }
       if (auto) player.play().catch(() => {});
     }
 
     player.onerror = () => {
-      if (!surahModeFallback) {
-        surahModeFallback = true;
+      if (!surahFallback) {
+        surahFallback = true;
         playVerse(currentIndex, true);
       }
     };
 
     player.onended = () => {
-      if (surahModeFallback) {
-        const nextSurah = currentSurah < 114 ? currentSurah + 1 : 1;
-        loadSurah(nextSurah, true);
+      if (surahFallback) {
+        rangeRepeatDone += 1;
+        if (rangeRepeatDone < RANGE_REPEATS[rangeRepeatIdx]) {
+          playVerse(fromAyah - 1, true);
+        } else {
+          rangeRepeatDone = 0;
+          loadSurah(currentSurah < 114 ? currentSurah + 1 : 1, true);
+        }
         return;
       }
-      repeatDone += 1;
-      if (repeatDone < repeatTarget) {
-        playVerse(currentIndex, true);
-        return;
-      }
-      repeatDone = 0;
-      if (currentIndex + 1 < ayahs.length) {
-        playVerse(currentIndex + 1, true);
-      } else {
-        const nextSurah = currentSurah < 114 ? currentSurah + 1 : 1;
-        loadSurah(nextSurah, true);
-      }
-    };
 
-    async function loadSurah(num, autoPlay = false) {
-      currentSurah = num;
-      surahModeFallback = false;
-      repeatDone = 0;
-      localStorage.setItem("quran_surah", num);
-      surahSelect.value = String(num);
+      const advance = () => {
+        const ayahTarget = AYAH_REPEATS[ayahRepeatIdx];
+        ayahRepeatDone += 1;
+        if (ayahRepeatDone < ayahTarget) {
+          playVerse(currentIndex, true);
+          return;
+        }
+        ayahRepeatDone = 0;
 
-      versesEl.textContent = "جاري التحميل...";
-      const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
-      const json = await res.json();
-      const s = json.data;
-      ayahs = s.ayahs;
-
-      surahStripEl.textContent = `${s.name} (1-${s.numberOfAyahs})`;
-      versesEl.innerHTML = "";
-
-      ayahs.forEach((a, i) => {
-        const span = document.createElement("span");
-        span.className = "verse";
-        span.tabIndex = 0;
-        span.innerHTML = `${a.text}<span class="ayah-circle">${a.numberInSurah}</span>`;
-        span.onclick = () => {
-          repeatDone = 0;
-          playVerse(i, true);
-        };
-        span.onkeydown = (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            repeatDone = 0;
-            playVerse(i, true);
+        const endIdx = toAyah - 1;
+        const startIdx = fromAyah - 1;
+        if (currentIndex < endIdx) {
+          playVerse(currentIndex + 1, true);
+        } else {
+          const rangeTarget = RANGE_REPEATS[rangeRepeatIdx];
+          rangeRepeatDone += 1;
+          if (rangeRepeatDone < rangeTarget) {
+            playVerse(startIdx, true);
+          } else {
+            rangeRepeatDone = 0;
+            loadSurah(currentSurah < 114 ? currentSurah + 1 : 1, true);
           }
-        };
-        versesEl.appendChild(span);
-      });
+        }
+      };
 
-      markVerse(0);
-      if (autoPlay) playVerse(0, true);
-    }
-
-    function toggleDrawer() {
-      drawerEl.classList.toggle("open");
-    }
-
-    document.getElementById("settingsBtn").onclick = toggleDrawer;
-    document.getElementById("drawerBtn").onclick = toggleDrawer;
-
-    document.getElementById("playBtn").onclick = () => {
-      if (!player.src || player.ended) {
-        playVerse(currentIndex, true);
+      const waitSec = WAIT_SECONDS[waitIdx];
+      if (waitSec > 0) {
+        waitTimer = setTimeout(advance, waitSec * 1000);
       } else {
-        player.play().catch(() => {});
+        advance();
       }
     };
 
-    document.getElementById("pauseBtn").onclick = () => player.pause();
-
-    document.getElementById("stopBtn").onclick = () => {
-      player.pause();
-      player.currentTime = 0;
-      repeatDone = 0;
-      markVerse(0);
-    };
-
-    document.getElementById("prevBtn").onclick = () => {
-      repeatDone = 0;
-      if (currentIndex > 0) {
-        playVerse(currentIndex - 1, true);
-      } else {
-        loadSurah(currentSurah > 1 ? currentSurah - 1 : 114, true);
-      }
-    };
-
-    surahSelect.onchange = (e) => loadSurah(Number(e.target.value), true);
-
-    reciterSelect.onchange = (e) => {
-      currentReciter = e.target.value;
-      surahModeFallback = false;
-      localStorage.setItem("quran_reciter", currentReciter);
-      playVerse(currentIndex, true);
-    };
-
-    repeatSelect.onchange = (e) => {
-      repeatTarget = Number(e.target.value);
-      repeatDone = 0;
-    };
-
-    document.getElementById("fontPlus").onclick = () => {
-      verseSize = Math.min(64, verseSize + 4);
-      applyFontSize();
-    };
-
-    document.getElementById("fontMinus").onclick = () => {
-      verseSize = Math.max(28, verseSize - 4);
-      applyFontSize();
-    };
-
-    (async () => {
-      applyFontSize();
-
-      RECITERS.forEach((r) => {
-        const opt = document.createElement("option");
-        opt.value = r.id;
-        opt.textContent = r.name;
-        if (r.id === currentReciter) opt.selected = true;
-        reciterSelect.appendChild(opt);
-      });
-
-      const res = await fetch("https://api.alquran.cloud/v1/surah");
-      surahs = (await res.json()).data;
-      surahs.forEach((s) => {
-        const opt = document.createElement("option");
-        opt.value = s.number;
-        opt.textContent = `${s.number}. ${s.name}`;
-        surahSelect.appendChild(opt);
-      });
-
-      await loadSurah(currentSurah, false);
-    })();
-  </script>
-</body>
-</html>
+    async function loadSurah(num, autoPlay = false, customFrom = 1, customTo = null) {
+      clearWait();
+      currentSurah = num;
+      surahFallback = false;
+      ayahRepeatDone = 0;
+      rangeRepeatDone = 0;
