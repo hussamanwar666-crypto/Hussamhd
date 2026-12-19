@@ -16,6 +16,7 @@
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
       --accent-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
       --radius: 22px;
+      --focus-ring: #2563eb;
     }
 
     html[data-theme="dark"] {
@@ -27,6 +28,7 @@
       --muted: #94a3b8;
       --soft: #1e293b;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      --focus-ring: #60a5fa;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
@@ -36,11 +38,17 @@
       background-color: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      padding: 16px 14px 48px;
+      padding: 16px 14px 56px;
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    .container { max-width: 960px; margin: 0 auto; }
+    /* إبراز واضح للتركيز عند استخدام ريموت التلفاز */
+    button:focus-visible, a:focus-visible, input:focus-visible, .app-card:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
 
     .hero {
       background: var(--card);
@@ -56,19 +64,36 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
-    .brand { font-size: 1.15rem; font-weight: 800; }
-    .top-actions { display: flex; gap: 6px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #7c3aed;
+      background: var(--soft);
+    }
+
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .icon-btn {
       border: 1px solid var(--card-border);
       background: var(--soft);
       color: var(--ink);
       border-radius: 12px;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
@@ -222,24 +247,28 @@
 
     .app-card:hover { transform: translateY(-3px); }
 
-    .app-icon-wrap {
-      width: 78px;
-      height: 78px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--soft);
+    .fav-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       border: 1px solid var(--card-border);
+      background: var(--soft);
+      color: #94a3b8;
+      font-size: 1rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 6px 0 12px;
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--card-accent, #2563eb);
     }
 
-    .apps-grid.compact .app-icon-wrap { width: 62px; height: 62px; border-radius: 16px; }
-    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .fav-btn.is-fav {
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
 
     .version-badge {
       position: absolute;
@@ -254,8 +283,56 @@
       direction: ltr;
     }
 
-    .app-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+    .app-icon-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--soft);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0 10px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--card-accent, #2563eb);
+    }
+
+    .apps-grid.compact .app-icon-wrap { width: 62px; height: 62px; border-radius: 16px; }
+    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    .app-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 4px; }
     .apps-grid.compact .app-name { font-size: 0.95rem; }
+
+    .meta-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+    }
+
+    .tag.code {
+      color: #2563eb;
+      direction: ltr;
+    }
+
+    html[data-theme="dark"] .tag.code { color: #60a5fa; }
+
+    .tag.new {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+    }
 
     .app-note {
       font-size: 0.88rem;
@@ -269,7 +346,8 @@
       min-height: 2.6em;
     }
 
-    .apps-grid.compact .app-note { display: none; }
+    .apps-grid.compact .app-note,
+    .apps-grid.compact .meta-row { display: none; }
 
     .card-actions {
       display: flex;
@@ -330,6 +408,15 @@
       margin: 0 auto 14px;
     }
 
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sheet-actions .primary-btn { grid-column: 1 / -1; padding: 12px; }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -350,7 +437,11 @@
   <div class="container">
     <header class="hero">
       <div class="hero-top">
-        <div class="brand">حسام شبكتي</div>
+        <div class="brand">
+          <!-- غيّر اسم الصورة هنا إذا رفعت صورة شخصية باسم آخر -->
+          <img class="avatar" src="./FB_IMG_1790162292059.jpg" alt="حسام" onerror="this.style.display='none'" />
+          <span>حسام شبكتي</span>
+        </div>
         <div class="top-actions">
           <button id="viewToggle" class="icon-btn" type="button">شبكة سريعة</button>
           <button id="themeToggle" class="icon-btn" type="button">🌙 داكن</button>
@@ -367,7 +458,7 @@
         <button id="openCodeBtn" class="primary-btn" type="button">فتح</button>
       </div>
       <div class="bar">
-        <input id="searchInput" type="search" placeholder="ابحث عن تطبيق..." />
+        <input id="searchInput" type="search" placeholder="ابحث عن تطبيق أو كود..." />
       </div>
     </section>
 
@@ -386,24 +477,30 @@
       <div id="sheetIcon" class="app-icon-wrap" style="margin:0 auto 10px;"></div>
       <h2 id="sheetName" class="app-name"></h2>
       <div id="sheetMeta" class="date-pill"></div>
-      <p id="sheetNote" class="app-note" style="display:block;min-height:auto;margin-bottom:16px;"></p>
-      <div class="card-actions">
-        <a id="sheetDownload" class="primary-btn" href="#" target="_blank" rel="noopener">تحميل الآن</a>
-        <button id="sheetCopy" class="copy-btn" type="button">نسخ الرابط</button>
-        <button id="sheetClose" class="copy-btn" type="button">إغلاق</button>
+      <p id="sheetNote" class="app-note" style="display:block;min-height:auto;margin-bottom:10px;"></p>
+      <div class="sheet-actions">
+        <a id="sheetDownload" class="primary-btn" href="#" target="_blank" rel="noopener">تحميل التطبيق (APK)</a>
+        <button id="sheetCopy" class="copy-btn" style="padding:10px;" type="button">نسخ الرابط</button>
+        <button id="sheetCopyCode" class="copy-btn" style="padding:10px;display:none;" type="button">نسخ الكود</button>
+        <button id="sheetShare" class="copy-btn" style="padding:10px;" type="button">مشاركة</button>
+        <button id="sheetClose" class="copy-btn" style="padding:10px;" type="button">إغلاق</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast">تم نسخ الرابط</div>
+  <div id="toast" class="toast">تم النسخ</div>
 
   <script>
+    // أضف بقية تطبيقاتك من apps.html هنا
+    // الحقول الاختيارية الجديدة: code (كود Downloader) و badge (وسم مثل "محدّث")
     const apps = [
       {
         name: "LightOn",
         category: "أدوات",
         note: "تطبيق LightOn",
         version: "V18",
+        badge: "محدّث",
+        code: "",
         color: "#dc2626",
         iconImg: "./light on.jpg",
         url: "https://www.mediafire.com/"
@@ -413,6 +510,8 @@
         category: "بث ومشاهدة",
         note: "الإصدار 28.0.0",
         version: "v28.0.0",
+        badge: "APK",
+        code: "",
         color: "#dc2626",
         iconImg: "./Egybest .jpg",
         url: "https://www.mediafire.com/file/vx64e04v0jf9qpp/Egybest_28.0.0.apk/file"
@@ -422,6 +521,8 @@
         category: "بث ومشاهدة",
         note: "تطبيق احمد ال علي",
         version: "v1.0",
+        badge: "APK",
+        code: "",
         color: "#0284c7",
         iconImg: "./احمد ال علي.jpg",
         url: "https://www.mediafire.com/file/rprsuut1uxeybtf/Ahmed-AL-Ali.apk/file"
@@ -437,6 +538,7 @@
 
     let activeCategory = "الكل";
     let isCompact = localStorage.getItem("hs_view") === "compact";
+    let favorites = JSON.parse(localStorage.getItem("hs_favs") || "[]");
 
     function updateClock() {
       const now = new Date();
@@ -474,18 +576,31 @@
     function showToast(msg) {
       toast.textContent = msg;
       toast.style.display = "block";
-      setTimeout(() => { toast.style.display = "none"; }, 1800);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toast.style.display = "none"; }, 1800);
     }
 
-    function copyText(text) {
+    function copyText(text, msg = "تم النسخ بنجاح") {
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("تم نسخ الرابط بنجاح"));
+        navigator.clipboard.writeText(text).then(() => showToast(msg));
       } else {
         showToast("تعذر النسخ التلقائي");
       }
     }
 
-    const categories = ["الكل", ...new Set(apps.map(a => a.category))];
+    function toggleFavorite(name) {
+      if (favorites.includes(name)) {
+        favorites = favorites.filter(n => n !== name);
+        showToast("تمت الإزالة من المفضلة");
+      } else {
+        favorites.push(name);
+        showToast("تمت الإضافة للمفضلة ★");
+      }
+      localStorage.setItem("hs_favs", JSON.stringify(favorites));
+      renderApps();
+    }
+
+    const categories = ["الكل", "المفضلة ★", ...new Set(apps.map(a => a.category))];
     function renderFilters() {
       filtersEl.innerHTML = categories.map(cat =>
         `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}" type="button">${cat}</button>`
@@ -502,11 +617,14 @@
     function getFilteredApps() {
       const q = searchInput.value.trim().toLowerCase();
       return apps.filter(app => {
-        const matchCat = activeCategory === "الكل" || app.category === activeCategory;
+        const matchCat =
+          activeCategory === "الكل" ||
+          (activeCategory === "المفضلة ★" ? favorites.includes(app.name) : app.category === activeCategory);
         const matchText = !q ||
           app.name.toLowerCase().includes(q) ||
-          app.note.toLowerCase().includes(q) ||
-          app.category.toLowerCase().includes(q);
+          (app.note || "").toLowerCase().includes(q) ||
+          (app.category || "").toLowerCase().includes(q) ||
+          (app.code || "").toLowerCase().includes(q);
         return matchCat && matchText;
       });
     }
@@ -516,44 +634,67 @@
       countBadge.textContent = `عدد التطبيقات: ${list.length}`;
       emptyState.style.display = list.length ? "none" : "block";
 
-      appsGrid.innerHTML = list.map((app) => `
-        <article class="app-card" data-idx="${apps.indexOf(app)}" style="--card-accent:${app.color || "#2563eb"}">
-          <span class="version-badge">${app.version || ""}</span>
-          <div class="app-icon-wrap">
-            <img src="${app.iconImg}" alt="${app.name}" loading="lazy"
-                 onerror="this.parentElement.textContent='${app.name.charAt(0)}'" />
-          </div>
-          <h3 class="app-name">${app.name}</h3>
-          <p class="app-note">${app.note || ""}</p>
-          <div class="card-actions">
-            <a class="primary-btn" href="${app.url}" target="_blank" rel="noopener" data-stop="1">تحميل</a>
-            <button class="copy-btn" type="button" data-copy="${app.url}" data-stop="1">نسخ</button>
-          </div>
-        </article>
-      `).join("");
+      appsGrid.innerHTML = list.map((app) => {
+        const isFav = favorites.includes(app.name);
+        return `
+          <article class="app-card" tabindex="0" data-idx="${apps.indexOf(app)}" style="--card-accent:${app.color || "#2563eb"}">
+            <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav="${app.name}" title="إضافة للمفضلة" data-stop="1">${isFav ? "★" : "☆"}</button>
+            <span class="version-badge">${app.version || ""}</span>
+            <div class="app-icon-wrap">
+              <img src="${app.iconImg}" alt="${app.name}" loading="lazy"
+                   onerror="this.parentElement.textContent='${app.name.charAt(0)}'" />
+            </div>
+            <h3 class="app-name">${app.name}</h3>
+            <div class="meta-row">
+              ${app.badge ? `<span class="tag new">${app.badge}</span>` : ""}
+              ${app.code ? `<span class="tag code">كود: ${app.code}</span>` : ""}
+            </div>
+            <p class="app-note">${app.note || ""}</p>
+            <div class="card-actions">
+              <a class="primary-btn" href="${app.url}" target="_blank" rel="noopener" data-stop="1">تحميل</a>
+              <button class="copy-btn" type="button" data-copy="${app.url}" data-stop="1">نسخ</button>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     searchInput.addEventListener("input", renderApps);
 
     const sheetBackdrop = document.getElementById("sheetBackdrop");
-    let currentSheetUrl = "";
+    const sheetCopyCode = document.getElementById("sheetCopyCode");
+    let currentSheetApp = null;
 
     function openSheet(app) {
-      currentSheetUrl = app.url;
+      currentSheetApp = app;
       document.getElementById("sheetIcon").innerHTML =
         `<img src="${app.iconImg}" alt="${app.name}" onerror="this.parentElement.textContent='${app.name.charAt(0)}'" />`;
       document.getElementById("sheetName").textContent = app.name;
-      document.getElementById("sheetMeta").textContent = `${app.category} • ${app.version}`;
+      document.getElementById("sheetMeta").textContent = `${app.category} • ${app.version || ""}${app.badge ? " • " + app.badge : ""}`;
       document.getElementById("sheetNote").textContent = app.note || "";
       document.getElementById("sheetDownload").href = app.url;
+
+      if (app.code) {
+        sheetCopyCode.style.display = "inline-block";
+        sheetCopyCode.textContent = `نسخ الكود (${app.code})`;
+      } else {
+        sheetCopyCode.style.display = "none";
+      }
+
       sheetBackdrop.classList.add("open");
     }
 
     appsGrid.addEventListener("click", (e) => {
+      const favBtn = e.target.closest("[data-fav]");
+      if (favBtn) {
+        e.stopPropagation();
+        toggleFavorite(favBtn.dataset.fav);
+        return;
+      }
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) {
         e.stopPropagation();
-        copyText(copyBtn.dataset.copy);
+        copyText(copyBtn.dataset.copy, "تم نسخ الرابط بنجاح");
         return;
       }
       if (e.target.closest("[data-stop]")) return;
@@ -561,7 +702,34 @@
       if (card) openSheet(apps[Number(card.dataset.idx)]);
     });
 
-    document.getElementById("sheetCopy").addEventListener("click", () => copyText(currentSheetUrl));
+    appsGrid.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const card = e.target.closest("[data-idx]");
+        if (card) openSheet(apps[Number(card.dataset.idx)]);
+      }
+    });
+
+    document.getElementById("sheetCopy").addEventListener("click", () => {
+      if (currentSheetApp) copyText(currentSheetApp.url, "تم نسخ الرابط بنجاح");
+    });
+
+    sheetCopyCode.addEventListener("click", () => {
+      if (currentSheetApp?.code) copyText(currentSheetApp.code, "تم نسخ كود Downloader");
+    });
+
+    document.getElementById("sheetShare").addEventListener("click", () => {
+      if (!currentSheetApp) return;
+      if (navigator.share) {
+        navigator.share({
+          title: currentSheetApp.name,
+          text: `${currentSheetApp.name} - ${currentSheetApp.note || ""}`,
+          url: currentSheetApp.url
+        }).catch(() => {});
+      } else {
+        copyText(currentSheetApp.url, "تم نسخ الرابط للمشاركة");
+      }
+    });
+
     document.getElementById("sheetClose").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
     sheetBackdrop.addEventListener("click", (e) => {
       if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open");
