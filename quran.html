@@ -9,16 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --leather: #642121;
-      --leather-dark: #3f1212;
-      --gold: #d4af6a;
-      --stitch: rgba(255, 228, 204, 0.62);
-      --paper: #e6dec6;
-      --paper-light: #f4efe0;
-      --ink: #16541d;
-      --ink-dark: #07260a;
-      --num-color: #781c1c;
-      --cream-btn: #efe6cf;
+      --crimson-bg: #5d060b;
+      --crimson-deep: #2b0205;
+      --crimson-glow: #9e141c;
+      --gold: #d9a066;
+      --gold-soft: rgba(217, 160, 102, 0.65);
+      --text-white: #fffaf5;
+      --text-muted: #f3dfd6;
+      --card-bg: rgba(43, 2, 5, 0.85);
     }
 
     * { box-sizing: border-box; }
@@ -27,7 +25,7 @@
       margin: 0;
       min-height: 100vh;
       background-color: #ffffff;
-      color: var(--ink);
+      color: var(--text-white);
       font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif;
     }
 
@@ -41,15 +39,15 @@
     .screen.active { display: flex; }
 
     .top-bar {
-      background: linear-gradient(180deg, #752828, var(--leather-dark));
-      color: #fbf2ea;
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
+      color: var(--text-white);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       border-bottom: 2px solid var(--gold);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       position: sticky;
       top: 0;
       z-index: 20;
@@ -59,16 +57,15 @@
       margin: 0;
       font-size: 25px;
       font-weight: 700;
-      letter-spacing: 0.2px;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
     }
 
     .top-actions { display: flex; gap: 8px; align-items: center; }
 
     .back-btn, .top-btn {
-      background: rgba(255, 244, 224, 0.14);
-      color: #fff6e6;
-      border: 1.5px solid rgba(212, 175, 106, 0.75);
+      background: rgba(255, 250, 245, 0.14);
+      color: var(--text-white);
+      border: 1.5px solid var(--gold-soft);
       border-radius: 10px;
       padding: 6px 12px;
       font-family: Tahoma, Arial, sans-serif;
@@ -76,8 +73,6 @@
       font-weight: bold;
       cursor: pointer;
     }
-
-    .back-btn:active, .top-btn:active { transform: scale(0.97); }
 
     .white-area {
       flex: 1;
@@ -92,34 +87,43 @@
       background: #ffffff;
     }
 
-    .white-area.has-surah {
-      background: #ffffff;
-    }
-
     .mushaf-frame {
       width: 100%;
-      background-color: var(--paper);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.45), transparent 55%),
-        repeating-linear-gradient(45deg, rgba(110,92,58,0.035) 0 2px, transparent 2px 8px);
-      border: 2px solid var(--leather);
-      outline: 4px solid var(--paper-light);
-      border-radius: 14px;
-      padding: 18px 16px 24px;
-      box-shadow: inset 0 0 0 2px rgba(212, 175, 106, 0.55), 0 8px 22px rgba(0,0,0,0.12);
+      background:
+        radial-gradient(circle at 50% 35%, var(--crimson-glow) 0%, var(--crimson-bg) 52%, var(--crimson-deep) 100%);
+      border: 3px solid var(--gold);
+      outline: 3px solid rgba(93, 6, 11, 0.35);
+      border-radius: 18px;
+      padding: 22px 18px 26px;
+      box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.55),
+        0 10px 26px rgba(43, 2, 5, 0.28);
+      position: relative;
     }
+
+    .mushaf-frame::before,
+    .mushaf-frame::after {
+      content: "✦";
+      position: absolute;
+      color: var(--gold);
+      font-size: 20px;
+      opacity: 0.9;
+    }
+    .mushaf-frame::before { top: 8px; right: 12px; }
+    .mushaf-frame::after { bottom: 8px; left: 12px; }
 
     .surah-banner {
       display: none;
       text-align: center;
       margin-bottom: 14px;
       padding: 8px 14px;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(100,33,33,0.08), rgba(212,175,106,0.22), rgba(100,33,33,0.08));
-      border: 1.5px solid rgba(100,33,33,0.35);
-      color: var(--leather-dark);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid var(--gold-soft);
+      color: #ffe3be;
       font-size: 24px;
       font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
     }
 
     .surah-banner.show { display: block; }
@@ -127,67 +131,71 @@
     .basmala {
       font-size: 38px;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--text-white);
       margin-bottom: 12px;
       text-align: center;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
       display: none;
     }
 
     .basmala.show { display: block; }
 
     .verses {
-      --verse-size: 38px;
+      --verse-size: 40px;
       font-size: var(--verse-size);
-      line-height: 2.38;
+      line-height: 2.35;
       text-align: center;
-      color: var(--ink);
+      color: var(--text-white);
       font-weight: 700;
       width: 100%;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
 
     .verse {
       display: inline;
       cursor: pointer;
       padding: 3px 6px;
-      border-radius: 9px;
+      border-radius: 10px;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .verse.active {
-      color: var(--ink-dark);
-      background: linear-gradient(180deg, rgba(212,175,106,0.45), rgba(100,33,33,0.16));
-      box-shadow: 0 0 0 1px rgba(100,33,33,0.25);
+      color: #fff3d6;
+      background: rgba(217, 160, 102, 0.26);
+      box-shadow: 0 0 0 1.5px rgba(255, 227, 190, 0.55);
     }
 
     .ayah-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.48em;
-      height: 1.48em;
+      min-width: 1.5em;
+      height: 1.5em;
       padding: 0 0.36em;
       margin: 0 7px;
-      border: 2px solid var(--num-color);
+      border: 2px solid var(--gold);
       border-radius: 999px;
-      background: linear-gradient(180deg, #fffdf7, #f4e6c4);
-      color: var(--num-color);
+      background: linear-gradient(180deg, #4b070c, #240204);
+      color: #ffe3be;
       font-family: Tahoma, Arial, sans-serif;
       font-size: 0.56em;
       font-weight: 700;
       vertical-align: middle;
       line-height: 1;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.14);
+      text-shadow: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
     .audio-status {
       margin-top: 14px;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(100, 33, 33, 0.08);
+      background: var(--crimson-bg);
+      border: 1px solid var(--gold-soft);
       font-family: Tahoma, Arial, sans-serif;
       font-size: 13px;
       font-weight: bold;
-      color: var(--leather-dark);
+      color: #ffe3be;
       min-height: 28px;
       display: inline-flex;
       align-items: center;
@@ -210,14 +218,14 @@
       text-align: center;
       font-size: 22px;
       font-weight: 700;
-      color: var(--leather-dark);
+      color: var(--crimson-bg);
       margin-bottom: 6px;
     }
 
     .leather-btn {
       width: 100%;
-      background: linear-gradient(180deg, #792b2b, var(--leather-dark));
-      color: #fff7ee;
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
+      color: var(--text-white);
       border: 2px solid var(--gold);
       border-radius: 12px;
       padding: 13px 16px;
@@ -225,10 +233,8 @@
       font-size: 19px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 4px 0 rgba(35, 8, 8, 0.35);
+      box-shadow: 0 4px 0 rgba(35, 3, 5, 0.45);
     }
-
-    .leather-btn:hover, .leather-btn:focus { outline: none; filter: brightness(1.07); }
 
     .start-btn {
       background: linear-gradient(180deg, #256b2c, #133f18);
@@ -246,10 +252,9 @@
     }
 
     .list-card {
-      background: var(--paper-light);
-      color: var(--leather-dark);
-      border: 2px solid var(--leather);
-      outline: 3px solid var(--paper);
+      background: #fff7f2;
+      color: var(--crimson-deep);
+      border: 2px solid var(--crimson-bg);
       border-radius: 8px;
       padding: 14px 16px;
       text-align: center;
@@ -260,8 +265,8 @@
 
     .list-card.selected, .list-card:hover, .list-card:focus {
       outline: none;
-      background: linear-gradient(180deg, #752828, var(--leather-dark));
-      color: #fff8ef;
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
+      color: var(--text-white);
       border-color: var(--gold);
     }
 
@@ -271,19 +276,19 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: linear-gradient(180deg, #702424, var(--leather-dark));
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
       border-top: 2px solid var(--gold);
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.32);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35);
     }
 
     .surah-strip {
-      color: #fff7ee;
+      color: #ffe3be;
       text-align: center;
       padding: 6px 12px;
       font-family: Tahoma, Arial, sans-serif;
       font-size: 15px;
       font-weight: bold;
-      border-bottom: 1px dashed var(--stitch);
+      border-bottom: 1px dashed var(--gold-soft);
     }
 
     .controls {
@@ -296,8 +301,8 @@
     }
 
     .ctrl-btn {
-      background: linear-gradient(180deg, #fbf5e6, var(--cream-btn));
-      color: var(--leather-dark);
+      background: linear-gradient(180deg, #fffaf5, #ead7c8);
+      color: var(--crimson-deep);
       border: 2px solid var(--gold);
       border-radius: 11px;
       height: 48px;
@@ -306,7 +311,6 @@
       cursor: pointer;
       display: grid;
       place-items: center;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.25);
     }
 
     .ctrl-btn.primary {
@@ -454,14 +458,13 @@
     let rangeAyahs = [];
     let currentSurah = null;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
-    let verseSize = Number(localStorage.getItem("q_verse_size") || 38);
+    let verseSize = Number(localStorage.getItem("q_verse_size") || 40);
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
     let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
     let playingBasmala = false, audioRetryTried = false, waitTimer = null, isHandlingPopState = false;
 
     const player = document.getElementById("player");
-    const whiteArea = document.getElementById("whiteArea");
     const mushafFrame = document.getElementById("mushafFrame");
     const surahBanner = document.getElementById("surahBanner");
     const versesEl = document.getElementById("verses");
@@ -542,7 +545,6 @@
       rangeAyahs = allAyahs.slice(fromAyah - 1, toAyah);
 
       mushafFrame.style.display = "block";
-      whiteArea.classList.add("has-surah");
       versesEl.innerHTML = "";
       rangeAyahs.forEach((a, i) => {
         const span = document.createElement("span");
@@ -627,7 +629,6 @@
         playVerse(currentIndex, true);
         return;
       }
-
       const ayah = rangeAyahs[currentIndex];
       if (!audioRetryTried && ayah) {
         audioRetryTried = true;
@@ -642,7 +643,6 @@
         });
         return;
       }
-
       audioStatus.textContent = "تعذّر تحميل صوت القارئ — جرّب قارئاً آخر";
       setPlayIcon(false);
     };
@@ -679,7 +679,6 @@
       ayahRepeatDone = 0;
       rangeRepeatDone = 0;
       mushafFrame.style.display = "block";
-      whiteArea.classList.add("has-surah");
       versesEl.textContent = "جاري تحميل السورة...";
       audioStatus.textContent = "";
       showScreen("readerScreen");
@@ -756,9 +755,7 @@
           player.pause();
           player.removeAttribute("src");
           player.load();
-          if (rangeAyahs.length) {
-            playVerse(currentIndex, wasPlaying);
-          }
+          if (rangeAyahs.length) playVerse(currentIndex, wasPlaying);
         }
       );
 
@@ -786,9 +783,7 @@
         (v) => {
           speedIdx = v;
           applyPlaybackRate();
-          if (rangeAyahs.length) {
-            audioStatus.textContent = `السرعة: ${SPEEDS[speedIdx].label}`;
-          }
+          if (rangeAyahs.length) audioStatus.textContent = `السرعة: ${SPEEDS[speedIdx].label}`;
         }
       );
     document.getElementById("ayahRepeatBtn").onclick = () => openPicker("التكرار لكل آية", AYAH_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), ayahRepeatIdx, (v) => { ayahRepeatIdx = v; ayahRepeatDone = 0; });
