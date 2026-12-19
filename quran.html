@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>القرآن الكريم</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .box { max-width: 1100px; margin: auto; }
+    .reciters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button { background: #1e293b; color: #f8fafc; border: 2px solid #334155; padding: 10px 14px; border-radius: 10px; font-size: 16px; cursor: pointer; }
+    button.active, button:focus { background: #0ea5e9; border-color: #38bdf8; color: #082f49; font-weight: bold; outline: none; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+    .surahs { max-height: 70vh; overflow: auto; background: #111827; padding: 10px; border-radius: 12px; }
+    .surah-btn { display: block; width: 100%; text-align: right; margin-bottom: 6px; }
+    .reader { background: #111827; padding: 18px; border-radius: 12px; min-height: 70vh; }
+    audio { width: 100%; margin: 12px 0 18px; }
+    .ayahs { font-size: 26px; line-height: 2.2; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .surahs { max-height: 220px; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>القرآن الكريم</h1>
+    <div id="reciters" class="reciters"></div>
+    <div class="layout">
+      <div id="surahs" class="surahs"></div>
+      <div class="reader">
+        <h2 id="surahTitle">اختر سورة</h2>
+        <audio id="player" controls preload="none"></audio>
+        <div id="ayahs" class="ayahs"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // أضف أو عدّل القراء هنا (معرّف الصوت متوافق مع cdn.islamic.network)
+    const RECITERS = [
+      { id: "ar.alafasy", name: "مشاري العفاسي" },
+      { id: "ar.husary", name: "محمود خليل الحصري" },
+      { id: "ar.minshawi", name: "محمد صديق المنشاوي" },
+      { id: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد" },
+      { id: "ar.mahermuaiqly", name: "ماهر المعيقلي" },
+      { id: "ar.sudais", name: "عبد الرحمن السديس" },
+      { id: "ar.yasseraldossari", name: "ياسر الدوسري" }
+    ];
+
+    let currentReciter = localStorage.getItem("quran_reciter") || RECITERS[0].id;
+    let currentSurah = Number(localStorage.getItem("quran_surah") || 1);
+    let surahsMeta = [];
+
+    const recitersEl = document.getElementById("reciters");
+    const surahsEl = document.getElementById("surahs");
+    const playerEl = document.getElementById("player");
+
+    function renderReciters() {
+      recitersEl.innerHTML = "";
+      RECITERS.forEach(r => {
+        const btn = document.createElement("button");
+        btn.textContent = r.name;
+        if (r.id === currentReciter) btn.classList.add("active");
+        btn.onclick = () => {
+          currentReciter = r.id;
+          localStorage.setItem("quran_reciter", currentReciter);
+          renderReciters();
+          setAudio(currentSurah, true);
+        };
+        recitersEl.appendChild(btn);
+      });
+    }
+
+    function setAudio(num, autoPlay = false) {
+      playerEl.src = `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${num}.mp3`;
+      if (autoPlay) playerEl.play().catch(() => {});
+    }
+
+    async function loadSurah(num, autoPlay = false) {
+      currentSurah = num;
+      localStorage.setItem("quran_surah", num);
+      document.querySelectorAll(".surah-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.num) === num));
+      document.getElementById("surahTitle").textContent = "جاري التحميل...";
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+      const data = await res.json();
+      const s = data.data;
+      document.getElementById("surahTitle").textContent = `${s.number}. ${s.name}`;
+      document.getElementById("ayahs").innerHTML = s.ayahs.map(a => `${a.text} ﴿${a.numberInSurah}﴾`).join(" ");
+      setAudio(num, autoPlay);
+    }
+
+    playerEl.onended = () => {
+      const next = currentSurah < 114 ? currentSurah + 1 : 1;
+      loadSurah(next, true);
+    };
+
+    (async () => {
+      renderReciters();
+      const res = await fetch("https://api.alquran.cloud/v1/surah");
+      surahsMeta = (await res.json()).data;
+      surahsMeta.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = "surah-btn";
+        btn.dataset.num = s.number;
+        btn.textContent = `${s.number} - ${s.name}`;
+        btn.onclick = () => loadSurah(s.number, true);
+        surahsEl.appendChild(btn);
+      });
+      loadSurah(currentSurah, false);
+    })();
+  </script>
+</body>
+</html>
