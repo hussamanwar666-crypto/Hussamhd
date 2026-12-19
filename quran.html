@@ -56,7 +56,6 @@
       cursor: pointer;
     }
 
-    /* شاشة بيضاء نظيفة عند الفتح */
     .white-area {
       flex: 1;
       display: flex;
@@ -156,6 +155,8 @@
       box-shadow: 0 3px 0 rgba(0,0,0,0.22);
     }
 
+    .leather-btn:hover, .leather-btn:focus { outline: none; filter: brightness(1.08); }
+
     .list-page {
       max-width: 720px;
       width: 100%;
@@ -233,7 +234,7 @@
   </style>
 </head>
 <body>
-  <!-- شاشة البداية البيضاء (لا تفتح أي سورة تلقائياً) -->
+  <!-- شاشة البداية البيضاء -->
   <section id="readerScreen" class="screen active">
     <header class="top-bar">
       <h1 class="top-title">تحفيظ القرآن الكريم</h1>
@@ -296,6 +297,9 @@
       <div>
         <div class="field-label">تكرار الفقرة</div>
         <button id="rangeRepeatBtn" class="leather-btn" type="button">تكرار 10 مرات</button>
+      </div>
+      <div style="margin-top: 6px;">
+        <button id="startPlayBtn" class="leather-btn" type="button">▶ بدء القراءة والتشغيل</button>
       </div>
     </div>
   </section>
@@ -374,6 +378,7 @@
     let speedIdx = 3, ayahRepeatIdx = 0, rangeRepeatIdx = 9, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
     let playingBasmala = false, waitTimer = null, surahFallback = false;
+    let isHandlingPopState = false;
 
     const player = document.getElementById("player");
     const whiteArea = document.getElementById("whiteArea");
@@ -381,11 +386,39 @@
     const basmalaEl = document.getElementById("basmala");
     const surahStrip = document.getElementById("surahStrip");
     const playPauseBtn = document.getElementById("playPauseBtn");
+    const startPlayBtn = document.getElementById("startPlayBtn");
 
-    function showScreen(id) {
+    function showScreen(id, pushHistory = true) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
+
+      if (pushHistory && !isHandlingPopState) {
+        try {
+          history.pushState({ screen: id }, "", `#${id}`);
+        } catch {}
+      }
     }
+
+    window.addEventListener("popstate", (e) => {
+      isHandlingPopState = true;
+      const target = e.state && e.state.screen;
+
+      if (document.getElementById("pickerScreen").classList.contains("active")) {
+        showScreen("settingsScreen", false);
+      } else if (document.getElementById("settingsScreen").classList.contains("active")) {
+        showScreen("readerScreen", false);
+      } else if (target) {
+        showScreen(target, false);
+      } else {
+        showScreen("readerScreen", false);
+      }
+
+      isHandlingPopState = false;
+    });
+
+    try {
+      history.replaceState({ screen: "readerScreen" }, "", "#readerScreen");
+    } catch {}
 
     function formatRepeat(n) {
       if (n === 1) return "بدون تكرار";
@@ -502,92 +535,4 @@
       surahFallback = false;
       ayahRepeatDone = 0;
       rangeRepeatDone = 0;
-      whiteArea.classList.add("has-surah");
-      versesEl.textContent = "جاري تحميل السورة...";
-      showScreen("readerScreen");
-
-      try {
-        const j = await fetchJson(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
-        const data = j.data;
-        ayahs = data.ayahs || [];
-        fromAyah = 1;
-        toAyah = ayahs.length || 1;
-        versesEl.innerHTML = "";
-        ayahs.forEach((a, i) => {
-          const span = document.createElement("span");
-          span.className = "verse";
-          span.tabIndex = 0;
-          span.innerHTML = `${a.text}<span class="ayah-circle">${a.numberInSurah}</span>`;
-          span.onclick = () => { ayahRepeatDone = 0; playVerse(i, true); };
-          span.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ayahRepeatDone = 0; playVerse(i, true); } };
-          versesEl.appendChild(span);
-        });
-        refreshLabels();
-        highlightVerse(0);
-        if (autoPlay) {
-          if (currentSurah !== 1 && currentSurah !== 9) playBasmalaThenRange();
-          else playVerse(0, true);
-        }
-      } catch {
-        versesEl.textContent = "تعذّر تحميل السورة، تحقق من الاتصال وأعد الاختيار.";
-        refreshLabels();
-      }
-    }
-
-    function openPicker(title, items, selectedValue, onSelect) {
-      document.getElementById("pickerTitle").textContent = title;
-      const list = document.getElementById("pickerList");
-      list.innerHTML = "";
-      items.forEach((it) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "list-card" + (it.value === selectedValue ? " selected" : "");
-        btn.textContent = it.label;
-        btn.onclick = () => { onSelect(it.value); refreshLabels(); showScreen("settingsScreen"); };
-        list.appendChild(btn);
-      });
-      showScreen("pickerScreen");
-    }
-
-    document.getElementById("openSettingsBtn").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
-    document.getElementById("settingsBtn2").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
-    document.getElementById("goReaderBtn").onclick = () => showScreen("readerScreen");
-    document.getElementById("backFromPicker").onclick = () => showScreen("settingsScreen");
-
-    document.getElementById("reciterBtn").onclick = () => openPicker("القارئ", RECITERS.map((r) => ({ value: r.id, label: r.name })), currentReciter, (v) => { currentReciter = v; surahFallback = false; localStorage.setItem("q_reciter", v); });
-    document.getElementById("surahBtn").onclick = () => openPicker("السورة", surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })), currentSurah, (v) => loadSurah(v, false));
-    document.getElementById("fromBtn").onclick = () => { if (!ayahs.length) return; openPicker("من الآية", ayahs.map((a) => ({ value: a.numberInSurah, label: String(a.numberInSurah) })), fromAyah, (v) => { fromAyah = v; if (toAyah < fromAyah) toAyah = ayahs.length; }); };
-    document.getElementById("toBtn").onclick = () => { if (!ayahs.length) return; openPicker("إلى الآية", ayahs.filter((a) => a.numberInSurah >= fromAyah).map((a) => ({ value: a.numberInSurah, label: String(a.numberInSurah) })), toAyah, (v) => { toAyah = v; }); };
-    document.getElementById("speedBtn").onclick = () => openPicker("سرعة القراءة", SPEEDS.map((s, i) => ({ value: i, label: s.label })), speedIdx, (v) => { speedIdx = v; player.playbackRate = SPEEDS[v].rate; });
-    document.getElementById("ayahRepeatBtn").onclick = () => openPicker("التكرار لكل آية", AYAH_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), ayahRepeatIdx, (v) => { ayahRepeatIdx = v; ayahRepeatDone = 0; });
-    document.getElementById("waitBtn").onclick = () => openPicker("الانتظار بعد كل آية", WAIT_MODES.map((m, i) => ({ value: i, label: m.label })), waitIdx, (v) => { waitIdx = v; });
-    document.getElementById("rangeRepeatBtn").onclick = () => openPicker("تكرار الفقرة", RANGE_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), rangeRepeatIdx, (v) => { rangeRepeatIdx = v; rangeRepeatDone = 0; });
-
-    playPauseBtn.onclick = () => {
-      if (!currentSurah || !ayahs.length) { refreshLabels(); showScreen("settingsScreen"); return; }
-      if (player.paused) {
-        if (!player.src || player.ended) {
-          if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) playBasmalaThenRange();
-          else playVerse(currentIndex, true);
-        } else {
-          player.playbackRate = SPEEDS[speedIdx].rate;
-          player.play().catch(() => {});
-        }
-      } else {
-        player.pause();
-      }
-    };
-
-    document.getElementById("stopBtn").onclick = () => {
-      clearWait(); playingBasmala = false; basmalaEl.classList.remove("show");
-      player.pause(); player.currentTime = 0; ayahRepeatDone = 0; rangeRepeatDone = 0;
-      setPlayIcon(false); highlightVerse(Math.max(0, fromAyah - 1));
-    };
-
-    document.getElementById("prevBtn").onclick = () => { if (ayahs.length) { ayahRepeatDone = 0; playVerse(Math.max(fromAyah - 1, currentIndex - 1), true); } };
-    document.getElementById("nextBtn").onclick = () => { if (ayahs.length) { ayahRepeatDone = 0; playVerse(Math.min(toAyah - 1, currentIndex + 1), true); } };
-
-    refreshLabels();
-  </script>
-</body>
-</html>
+      whiteArea.classList.add("has-
