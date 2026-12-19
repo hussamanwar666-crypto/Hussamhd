@@ -17,7 +17,7 @@
       --gold-soft: rgba(217, 160, 102, 0.65);
       --text-white: #fffaf5;
       --border-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Crect width='64' height='24' fill='%23390408'/%3E%3Cpath d='M0 3H64M0 21H64' stroke='%23d9a066' stroke-width='1.5'/%3E%3Cpath d='M0 12L12 4L24 12L12 20Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='12,7.5 16.5,12 12,16.5 7.5,12' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3Cpath d='M24 12L32 5L40 12L32 19Z' fill='none' stroke='%23d9a066' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='12' r='2' fill='%23f5d399'/%3E%3Cpath d='M40 12L52 4L64 12L52 20Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='52,7.5 56.5,12 52,16.5 47.5,12' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3C/svg%3E");
-      --border-v-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='64' viewBox='0 0 24 64'%3E%3Crect width='24' height='64' fill='%23390408'/%3E%3Cpath d='M3 0V64M21 0V64' stroke='%23d9a066' stroke-width='1.5'/%3E%3Cpath d='M12 0L4 12L12 24L20 12Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='12,7.5 16.5,12 12,16.5 7.5,12' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3Cpath d='M12 24L5 32L12 40L19 32Z' fill='none' stroke='%23d9a066' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='32' r='2' fill='%23f5d399'/%3E%3Cpath d='M12 40L4 52L12 64L20 52Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='12,47.5 16.5,52 12,56.5 7.5,52' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3C/svg%3E");
+      --ayah-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 88'%3E%3Ccircle cx='40' cy='44' r='26' fill='%23390408' stroke='%23f5d399' stroke-width='4.5'/%3E%3Cpath d='M12 31 Q26 16 40 6 Q54 16 68 31 Q55 27 40 31 Q25 27 12 31 Z' fill='%23d9a066' stroke='%23390408' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='18' r='4.2' fill='%234b070c'/%3E%3Cpath d='M12 57 Q26 72 40 82 Q54 72 68 57 Q55 61 40 57 Q25 61 12 57 Z' fill='%23d9a066' stroke='%23390408' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='70' r='4.2' fill='%234b070c'/%3E%3C/svg%3E");
     }
 
     * { box-sizing: border-box; }
@@ -42,11 +42,12 @@
     .top-bar {
       background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
       color: var(--text-white);
-      padding: 12px 16px;
+      padding: 10px 12px;
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       border-bottom: 2px solid var(--gold);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       position: sticky;
@@ -56,22 +57,26 @@
 
     .top-title {
       margin: 0;
-      font-size: 25px;
+      font-size: 20px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
     }
 
-    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .top-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
 
     .back-btn, .top-btn {
       background: rgba(255, 250, 245, 0.14);
       color: var(--text-white);
       border: 1.5px solid var(--gold-soft);
       border-radius: 10px;
-      padding: 6px 12px;
+      padding: 5px 8px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: bold;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -94,8 +99,6 @@
         radial-gradient(circle at 50% 35%, var(--crimson-glow) 0%, var(--crimson-bg) 56%, var(--crimson-deep) 100%);
       border: 18px solid transparent;
       border-image: var(--border-svg) 24 repeat;
-      border-left-image: var(--border-v-svg);
-      border-right-image: var(--border-v-svg);
       border-radius: 14px;
       padding: 20px 18px 26px;
       box-shadow:
@@ -104,7 +107,6 @@
       position: relative;
     }
 
-    /* حاشية هندسية متصلة حول الإطار كبديل موثوق في WebView/Downloader */
     .mushaf-frame::before {
       content: "";
       position: absolute;
@@ -138,7 +140,7 @@
     .surah-banner.show { display: block; }
 
     .basmala {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 700;
       color: var(--text-white);
       margin-bottom: 12px;
@@ -150,9 +152,10 @@
     .basmala.show { display: block; }
 
     .verses {
-      --verse-size: 40px;
+      --verse-size: 34px;
       font-size: var(--verse-size);
       line-height: 2.45;
+      word-spacing: 2px;
       text-align: center;
       color: var(--text-white);
       font-weight: 700;
@@ -163,26 +166,26 @@
     .verse {
       display: inline;
       cursor: pointer;
-      padding: 3px 6px;
-      border-radius: 10px;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      padding: 0 2px;
+      border-radius: 8px;
+      background: none;
+      box-shadow: none;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
     }
 
     .verse.active {
-      color: #fff3d6;
-      background: rgba(217, 160, 102, 0.26);
-      box-shadow: 0 0 0 1.5px rgba(255, 227, 190, 0.55);
+      color: #ffe5a3;
+      text-shadow: 0 0 10px rgba(255, 215, 120, 0.45);
     }
 
-    /* وردة رقم الآية مستوحاة من الزخرفة المصحفية بألوان عنابية وذهبية */
     .ayah-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.9em;
-      height: 1.52em;
-      padding: 0 0.42em;
-      margin: 0 8px;
+      min-width: 1.45em;
+      height: 1.25em;
+      margin: 0 7px;
+      padding: 0 0.22em;
       position: relative;
       vertical-align: middle;
       line-height: 1;
@@ -193,19 +196,12 @@
     .ayah-badge::before {
       content: "";
       position: absolute;
-      inset: -0.22em -0.28em;
-      border-radius: 50% / 58%;
-      background:
-        radial-gradient(circle at 50% 0%, var(--gold-bright) 0 22%, transparent 24%),
-        radial-gradient(circle at 50% 100%, var(--gold-bright) 0 22%, transparent 24%),
-        radial-gradient(circle at 0% 50%, var(--gold-bright) 0 22%, transparent 24%),
-        radial-gradient(circle at 100% 50%, var(--gold-bright) 0 22%, transparent 24%),
-        linear-gradient(180deg, #7f141c, #3b0408);
-      border: 2px solid var(--gold);
-      box-shadow:
-        0 0 0 1.5px #240204,
-        0 2px 5px rgba(0, 0, 0, 0.5);
+      inset: -0.32em -0.26em;
       z-index: -1;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 100% 100%;
+      background-image: var(--ayah-svg);
     }
 
     .ayah-badge-num {
@@ -213,16 +209,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.25em;
-      height: 1.12em;
-      padding: 0 0.22em;
+      min-width: 1.05em;
+      height: 1.05em;
+      padding: 0 0.14em;
       border-radius: 999px;
       background: #fff7eb;
-      color: #460509;
-      border: 1.5px solid var(--gold);
+      color: #390408;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 0.52em;
+      font-size: 0.43em;
       font-weight: 700;
+      line-height: 1;
     }
 
     .audio-status {
@@ -497,7 +493,7 @@
     let rangeAyahs = [];
     let currentSurah = null;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
-    let verseSize = Number(localStorage.getItem("q_verse_size") || 40);
+    let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
     let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
