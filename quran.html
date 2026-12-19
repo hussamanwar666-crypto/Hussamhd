@@ -13,10 +13,11 @@
       --crimson-deep: #2b0205;
       --crimson-glow: #9e141c;
       --gold: #d9a066;
+      --gold-bright: #f5d399;
       --gold-soft: rgba(217, 160, 102, 0.65);
       --text-white: #fffaf5;
-      --text-muted: #f3dfd6;
-      --card-bg: rgba(43, 2, 5, 0.85);
+      --border-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Crect width='64' height='24' fill='%23390408'/%3E%3Cpath d='M0 3H64M0 21H64' stroke='%23d9a066' stroke-width='1.5'/%3E%3Cpath d='M0 12L12 4L24 12L12 20Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='12,7.5 16.5,12 12,16.5 7.5,12' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3Cpath d='M24 12L32 5L40 12L32 19Z' fill='none' stroke='%23d9a066' stroke-width='1.2'/%3E%3Ccircle cx='32' cy='12' r='2' fill='%23f5d399'/%3E%3Cpath d='M40 12L52 4L64 12L52 20Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='52,7.5 56.5,12 52,16.5 47.5,12' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3C/svg%3E");
+      --border-v-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='64' viewBox='0 0 24 64'%3E%3Crect width='24' height='64' fill='%23390408'/%3E%3Cpath d='M3 0V64M21 0V64' stroke='%23d9a066' stroke-width='1.5'/%3E%3Cpath d='M12 0L4 12L12 24L20 12Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='12,7.5 16.5,12 12,16.5 7.5,12' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3Cpath d='M12 24L5 32L12 40L19 32Z' fill='none' stroke='%23d9a066' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='32' r='2' fill='%23f5d399'/%3E%3Cpath d='M12 40L4 52L12 64L20 52Z' fill='none' stroke='%23f5d399' stroke-width='1.4'/%3E%3Cpolygon points='12,47.5 16.5,52 12,56.5 7.5,52' fill='%239e141c' stroke='%23d9a066' stroke-width='1'/%3E%3C/svg%3E");
     }
 
     * { box-sizing: border-box; }
@@ -80,7 +81,7 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding: 20px 14px 28px;
+      padding: 18px 12px 28px;
       max-width: 1120px;
       width: 100%;
       margin: 0 auto;
@@ -90,27 +91,35 @@
     .mushaf-frame {
       width: 100%;
       background:
-        radial-gradient(circle at 50% 35%, var(--crimson-glow) 0%, var(--crimson-bg) 52%, var(--crimson-deep) 100%);
-      border: 3px solid var(--gold);
-      outline: 3px solid rgba(93, 6, 11, 0.35);
-      border-radius: 18px;
-      padding: 22px 18px 26px;
+        radial-gradient(circle at 50% 35%, var(--crimson-glow) 0%, var(--crimson-bg) 56%, var(--crimson-deep) 100%);
+      border: 18px solid transparent;
+      border-image: var(--border-svg) 24 repeat;
+      border-left-image: var(--border-v-svg);
+      border-right-image: var(--border-v-svg);
+      border-radius: 14px;
+      padding: 20px 18px 26px;
       box-shadow:
         inset 0 0 28px rgba(0, 0, 0, 0.55),
         0 10px 26px rgba(43, 2, 5, 0.28);
       position: relative;
     }
 
-    .mushaf-frame::before,
-    .mushaf-frame::after {
-      content: "✦";
+    /* حاشية هندسية متصلة حول الإطار كبديل موثوق في WebView/Downloader */
+    .mushaf-frame::before {
+      content: "";
       position: absolute;
-      color: var(--gold);
-      font-size: 20px;
-      opacity: 0.9;
+      inset: -14px;
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--border-svg) repeat;
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.92;
     }
-    .mushaf-frame::before { top: 8px; right: 12px; }
-    .mushaf-frame::after { bottom: 8px; left: 12px; }
 
     .surah-banner {
       display: none;
@@ -118,9 +127,9 @@
       margin-bottom: 14px;
       padding: 8px 14px;
       border-radius: 12px;
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.3);
       border: 1.5px solid var(--gold-soft);
-      color: #ffe3be;
+      color: var(--gold-bright);
       font-size: 24px;
       font-weight: 700;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
@@ -143,7 +152,7 @@
     .verses {
       --verse-size: 40px;
       font-size: var(--verse-size);
-      line-height: 2.35;
+      line-height: 2.45;
       text-align: center;
       color: var(--text-white);
       font-weight: 700;
@@ -165,29 +174,59 @@
       box-shadow: 0 0 0 1.5px rgba(255, 227, 190, 0.55);
     }
 
+    /* وردة رقم الآية مستوحاة من الزخرفة المصحفية بألوان عنابية وذهبية */
     .ayah-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.5em;
-      height: 1.5em;
-      padding: 0 0.36em;
-      margin: 0 7px;
-      border: 2px solid var(--gold);
-      border-radius: 999px;
-      background: linear-gradient(180deg, #4b070c, #240204);
-      color: #ffe3be;
-      font-family: Tahoma, Arial, sans-serif;
-      font-size: 0.56em;
-      font-weight: 700;
+      min-width: 1.9em;
+      height: 1.52em;
+      padding: 0 0.42em;
+      margin: 0 8px;
+      position: relative;
       vertical-align: middle;
       line-height: 1;
       text-shadow: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      z-index: 1;
+    }
+
+    .ayah-badge::before {
+      content: "";
+      position: absolute;
+      inset: -0.22em -0.28em;
+      border-radius: 50% / 58%;
+      background:
+        radial-gradient(circle at 50% 0%, var(--gold-bright) 0 22%, transparent 24%),
+        radial-gradient(circle at 50% 100%, var(--gold-bright) 0 22%, transparent 24%),
+        radial-gradient(circle at 0% 50%, var(--gold-bright) 0 22%, transparent 24%),
+        radial-gradient(circle at 100% 50%, var(--gold-bright) 0 22%, transparent 24%),
+        linear-gradient(180deg, #7f141c, #3b0408);
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 0 0 1.5px #240204,
+        0 2px 5px rgba(0, 0, 0, 0.5);
+      z-index: -1;
+    }
+
+    .ayah-badge-num {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.25em;
+      height: 1.12em;
+      padding: 0 0.22em;
+      border-radius: 999px;
+      background: #fff7eb;
+      color: #460509;
+      border: 1.5px solid var(--gold);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 0.52em;
+      font-weight: 700;
     }
 
     .audio-status {
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 6px 14px;
       border-radius: 999px;
       background: var(--crimson-bg);
@@ -195,7 +234,7 @@
       font-family: Tahoma, Arial, sans-serif;
       font-size: 13px;
       font-weight: bold;
-      color: #ffe3be;
+      color: var(--gold-bright);
       min-height: 28px;
       display: inline-flex;
       align-items: center;
@@ -282,7 +321,7 @@
     }
 
     .surah-strip {
-      color: #ffe3be;
+      color: var(--gold-bright);
       text-align: center;
       padding: 6px 12px;
       font-family: Tahoma, Arial, sans-serif;
@@ -549,7 +588,7 @@
       rangeAyahs.forEach((a, i) => {
         const span = document.createElement("span");
         span.className = "verse";
-        span.innerHTML = `${a.text}<span class="ayah-badge">${a.numberInSurah}</span>`;
+        span.innerHTML = `${a.text}<span class="ayah-badge"><span class="ayah-badge-num">${a.numberInSurah}</span></span>`;
         span.onclick = () => { ayahRepeatDone = 0; playVerse(i, true); };
         versesEl.appendChild(span);
       });
