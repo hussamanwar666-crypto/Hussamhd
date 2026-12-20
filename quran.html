@@ -143,7 +143,7 @@
       font-size: 36px;
       font-weight: 700;
       color: var(--text-white);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       text-align: center;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
       display: none;
@@ -647,7 +647,6 @@
     let allAyahs = [];
     let rangeAyahs = [];
     let currentSurah = null;
-    // كل عنصر: { surah, from, to }
     let surahQueue = [];
     let queuePos = -1;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
@@ -712,6 +711,20 @@
       const from = Math.min(Math.max(1, Number(rawFrom) || 1), maxAyah);
       const to = Math.min(Math.max(from, Number(rawTo) || maxAyah), maxAyah);
       return { from, to };
+    }
+
+    function stripLeadingBasmala(text, surahNum, ayahNum) {
+      if (surahNum === 1 || surahNum === 9 || ayahNum !== 1) return text;
+      const parts = text.trim().split(/\s+/);
+      if (parts.length <= 4) return text;
+      const norm = (s) => s
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+        .replace(/[ٱأإآ]/g, "ا");
+      const first4 = parts.slice(0, 4).map(norm).join(" ");
+      if (first4 === "بسم الله الرحمن الرحيم") {
+        return parts.slice(4).join(" ").trim();
+      }
+      return text;
     }
 
     function renderQueueChips() {
@@ -824,12 +837,19 @@
       toAyah = Math.min(Math.max(fromAyah, toAyah), allAyahs.length);
       rangeAyahs = allAyahs.slice(fromAyah - 1, toAyah);
 
+      if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
+        basmalaEl.classList.add("show");
+      } else {
+        basmalaEl.classList.remove("show");
+      }
+
       mushafFrame.style.display = "block";
       versesEl.innerHTML = "";
       rangeAyahs.forEach((a, i) => {
+        const cleanText = stripLeadingBasmala(a.text, currentSurah, a.numberInSurah);
         const span = document.createElement("span");
         span.className = "verse";
-        span.innerHTML = `${a.text}<span class="ayah-badge"><span class="ayah-badge-num">${a.numberInSurah}</span></span>`;
+        span.innerHTML = `${cleanText}<span class="ayah-badge"><span class="ayah-badge-num">${a.numberInSurah}</span></span>`;
         span.onclick = () => { ayahRepeatDone = 0; playVerse(i, true); };
         versesEl.appendChild(span);
       });
@@ -862,7 +882,9 @@
     function playBasmalaThenRange() {
       playingBasmala = true;
       audioRetryTried = false;
-      basmalaEl.classList.add("show");
+      if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
+        basmalaEl.classList.add("show");
+      }
       audioStatus.textContent = "جاري تشغيل البسملة...";
       player.pause();
       player.src = `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3`;
@@ -879,7 +901,6 @@
       clearWait();
       playingBasmala = false;
       audioRetryTried = false;
-      basmalaEl.classList.remove("show");
       highlightVerse(idx);
 
       const ayah = rangeAyahs[currentIndex];
@@ -1122,7 +1143,7 @@
     };
 
     document.getElementById("stopBtn").onclick = () => {
-      clearWait(); playingBasmala = false; audioRetryTried = false; basmalaEl.classList.remove("show");
+      clearWait(); playingBasmala = false; audioRetryTried = false;
       player.pause(); player.currentTime = 0; ayahRepeatDone = 0; rangeRepeatDone = 0; queuePos = -1;
       setPlayIcon(false); highlightVerse(0); audioStatus.textContent = "متوقف"; refreshLabels();
     };
