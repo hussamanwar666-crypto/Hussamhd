@@ -132,7 +132,7 @@
       background: rgba(0, 0, 0, 0.3);
       border: 1.5px solid var(--gold-soft);
       color: var(--gold-bright);
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 700;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
     }
@@ -265,7 +265,7 @@
       border-radius: 12px;
       padding: 13px 16px;
       font-family: Tahoma, Arial, sans-serif;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: bold;
       cursor: pointer;
       box-shadow: 0 4px 0 rgba(35, 3, 5, 0.45);
@@ -274,6 +274,57 @@
     .start-btn {
       background: linear-gradient(180deg, #256b2c, #133f18);
       border-color: #f0d79c;
+    }
+
+    .queue-box {
+      max-width: 720px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .queue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff7f2;
+      border: 1.5px solid var(--crimson-bg);
+      color: var(--crimson-deep);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .queue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--crimson-bg);
+      color: #fffaf5;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: bold;
+    }
+
+    .queue-chip button {
+      background: none;
+      border: none;
+      color: var(--gold-bright);
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .queue-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .list-page {
@@ -394,6 +445,10 @@
         <button id="surahBtn" class="leather-btn" type="button">اختر السورة</button>
       </div>
       <div>
+        <div class="field-label">قائمة سور متسلسلة</div>
+        <button id="queueBtn" class="leather-btn" type="button">إضافة / ترتيب السور المتسلسلة</button>
+      </div>
+      <div>
         <div class="field-label">من الآية</div>
         <button id="fromBtn" class="leather-btn" type="button">-</button>
       </div>
@@ -421,6 +476,22 @@
         <button id="startPlayBtn" class="leather-btn start-btn" type="button">▶ بدء القراءة والتشغيل</button>
       </div>
     </div>
+  </section>
+
+  <section id="queueScreen" class="screen">
+    <header class="top-bar">
+      <button id="backFromQueue" class="back-btn" type="button" title="رجوع">↩</button>
+      <h1 class="top-title">قائمة سور متسلسلة</h1>
+      <span></span>
+    </header>
+    <div class="queue-box">
+      <div id="queueChips" class="queue-chips">القائمة فارغة — اضغط على أي سورة لإضافتها بالترتيب</div>
+      <div class="queue-actions">
+        <button id="clearQueueBtn" class="leather-btn" type="button">مسح القائمة</button>
+        <button id="playQueueBtn" class="leather-btn start-btn" type="button">▶ تشغيل القائمة</button>
+      </div>
+    </div>
+    <div id="queueSurahList" class="list-page"></div>
   </section>
 
   <section id="pickerScreen" class="screen">
@@ -488,10 +559,27 @@
       "المسد","الإخلاص","الفلق","الناس"
     ];
 
+    const SURAH_REVELATION = [
+      "مكية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مدنية","مدنية","مكية",
+      "مكية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مدنية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مكية","مكية","مكية","مكية","مكية","مدنية","مدنية","مدنية","مكية",
+      "مكية","مكية","مكية","مكية","مدنية","مكية","مدنية","مدنية","مدنية","مدنية",
+      "مدنية","مدنية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مكية","مكية",
+      "مكية","مكية","مدنية","مدنية","مكية","مدنية","مكية","مدنية","مكية","مكية",
+      "مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مدنية","مكية","مدنية","مدنية","مدنية","مكية","مدنية","مدنية","مدنية",
+      "مدنية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مكية","مكية","مكية"
+    ];
+
     let surahs = SURAH_NAMES_FALLBACK.map((name, idx) => ({ number: idx + 1, name }));
     let allAyahs = [];
     let rangeAyahs = [];
     let currentSurah = null;
+    let surahQueue = [];
+    let queuePos = -1;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
     let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
@@ -533,10 +621,8 @@
 
     window.addEventListener("popstate", () => {
       isHandlingPopState = true;
-      if (document.getElementById("pickerScreen").classList.contains("active")) {
+      if (document.getElementById("pickerScreen").classList.contains("active") || document.getElementById("queueScreen").classList.contains("active")) {
         showScreen("settingsScreen", false);
-      } else if (document.getElementById("settingsScreen").classList.contains("active")) {
-        showScreen("readerScreen", false);
       } else {
         showScreen("readerScreen", false);
       }
@@ -551,11 +637,55 @@
       return `تكرار ${n} مرات`;
     }
 
+    function renderQueueChips() {
+      const box = document.getElementById("queueChips");
+      if (!surahQueue.length) {
+        box.textContent = "القائمة فارغة — اضغط على أي سورة لإضافتها بالترتيب";
+        return;
+      }
+      box.innerHTML = "";
+      surahQueue.forEach((num, idx) => {
+        const s = surahs.find((x) => x.number === num);
+        const chip = document.createElement("span");
+        chip.className = "queue-chip";
+        chip.innerHTML = `${idx + 1}. ${s ? s.name : num} <button type="button" aria-label="حذف">×</button>`;
+        chip.querySelector("button").onclick = () => {
+          surahQueue.splice(idx, 1);
+          renderQueueChips();
+          refreshLabels();
+        };
+        box.appendChild(chip);
+      });
+    }
+
+    function openQueueScreen() {
+      renderQueueChips();
+      const list = document.getElementById("queueSurahList");
+      list.innerHTML = "";
+      surahs.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "list-card";
+        const kind = SURAH_REVELATION[s.number - 1] || "";
+        btn.textContent = `+ ${s.number}. ${s.name} (${kind})`;
+        btn.onclick = () => {
+          surahQueue.push(s.number);
+          renderQueueChips();
+          refreshLabels();
+        };
+        list.appendChild(btn);
+      });
+      showScreen("queueScreen");
+    }
+
     function refreshLabels() {
       const rec = RECITERS.find((r) => r.id === currentReciter) || RECITERS[0];
       const sur = surahs.find((s) => s.number === currentSurah);
       document.getElementById("reciterBtn").textContent = rec.name;
       document.getElementById("surahBtn").textContent = sur ? sur.name : "اختر السورة";
+      document.getElementById("queueBtn").textContent = surahQueue.length
+        ? `القائمة (${surahQueue.length} سور)`
+        : "إضافة / ترتيب السور المتسلسلة";
       document.getElementById("fromBtn").textContent = currentSurah ? String(fromAyah) : "-";
       document.getElementById("toBtn").textContent = currentSurah ? String(toAyah) : "-";
       document.getElementById("speedBtn").textContent = SPEEDS[speedIdx].label;
@@ -564,8 +694,10 @@
       document.getElementById("rangeRepeatBtn").textContent = formatRepeat(RANGE_REPEATS[rangeRepeatIdx]);
 
       if (sur) {
-        surahStrip.textContent = `سورة ${sur.name} (${fromAyah}-${toAyah}) • ${rec.name}`;
-        surahBanner.textContent = `سورة ${sur.name} • الآيات ${fromAyah} إلى ${toAyah}`;
+        const kind = SURAH_REVELATION[sur.number - 1] || "";
+        const qInfo = surahQueue.length && queuePos >= 0 ? ` • [${queuePos + 1}/${surahQueue.length}]` : "";
+        surahStrip.textContent = `سورة ${sur.name} (${fromAyah}-${toAyah}) • ${rec.name}${qInfo}`;
+        surahBanner.textContent = `سورة ${sur.name}${kind ? ` (${kind})` : ""} • الآيات ${fromAyah} إلى ${toAyah}`;
         surahBanner.classList.add("show");
       } else {
         surahStrip.textContent = "اختر سورة من الإعدادات";
@@ -697,11 +829,17 @@
         if (rangeRepeatDone < RANGE_REPEATS[rangeRepeatIdx]) {
           if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) playBasmalaThenRange();
           else playVerse(0, true);
-        } else {
-          rangeRepeatDone = 0;
-          setPlayIcon(false);
-          audioStatus.textContent = "انتهى النطاق المحدد";
+          return;
         }
+        rangeRepeatDone = 0;
+        if (surahQueue.length && queuePos >= 0 && queuePos + 1 < surahQueue.length) {
+          queuePos += 1;
+          loadSurah(surahQueue[queuePos], true);
+          return;
+        }
+        queuePos = -1;
+        setPlayIcon(false);
+        audioStatus.textContent = "انتهى النطاق المحدد";
       };
 
       if (delayMs > 0) waitTimer = setTimeout(advance, delayMs);
@@ -758,9 +896,29 @@
     document.getElementById("openSettingsBtn").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
     document.getElementById("settingsBtn2").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
     document.getElementById("goReaderBtn").onclick = () => { rebuildRangeView(); showScreen("readerScreen"); };
+    document.getElementById("queueBtn").onclick = openQueueScreen;
+    document.getElementById("backFromQueue").onclick = () => showScreen("settingsScreen");
     document.getElementById("backFromPicker").onclick = () => showScreen("settingsScreen");
 
+    document.getElementById("clearQueueBtn").onclick = () => {
+      surahQueue = [];
+      queuePos = -1;
+      renderQueueChips();
+      refreshLabels();
+    };
+
+    document.getElementById("playQueueBtn").onclick = () => {
+      if (!surahQueue.length) return;
+      queuePos = 0;
+      loadSurah(surahQueue[0], true);
+    };
+
     document.getElementById("startPlayBtn").onclick = () => {
+      if (surahQueue.length && !currentSurah) {
+        queuePos = 0;
+        loadSurah(surahQueue[0], true);
+        return;
+      }
       if (!currentSurah || !allAyahs.length) {
         openPicker("السورة", surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })), currentSurah, (v) => loadSurah(v, true));
         return;
@@ -794,7 +952,13 @@
         }
       );
 
-    document.getElementById("surahBtn").onclick = () => openPicker("السورة", surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })), currentSurah, (v) => loadSurah(v, false));
+    document.getElementById("surahBtn").onclick = () =>
+      openPicker(
+        "السورة",
+        surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })),
+        currentSurah,
+        (v) => { queuePos = -1; loadSurah(v, false); }
+      );
     document.getElementById("fromBtn").onclick = () => {
       if (!allAyahs.length) return;
       openPicker("من الآية", allAyahs.map((a) => ({ value: a.numberInSurah, label: String(a.numberInSurah) })), fromAyah, (v) => {
@@ -842,8 +1006,8 @@
 
     document.getElementById("stopBtn").onclick = () => {
       clearWait(); playingBasmala = false; audioRetryTried = false; basmalaEl.classList.remove("show");
-      player.pause(); player.currentTime = 0; ayahRepeatDone = 0; rangeRepeatDone = 0;
-      setPlayIcon(false); highlightVerse(0); audioStatus.textContent = "متوقف";
+      player.pause(); player.currentTime = 0; ayahRepeatDone = 0; rangeRepeatDone = 0; queuePos = -1;
+      setPlayIcon(false); highlightVerse(0); audioStatus.textContent = "متوقف"; refreshLabels();
     };
     document.getElementById("prevBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.max(0, currentIndex - 1), true); } };
     document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
