@@ -337,6 +337,66 @@
       gap: 9px;
     }
 
+    .queue-row {
+      background: #fff7f2;
+      color: var(--crimson-deep);
+      border: 2px solid var(--crimson-bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    .queue-row-title {
+      font-size: 15px;
+      font-weight: bold;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .queue-range-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .queue-range-controls span {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--crimson-deep);
+    }
+
+    .ayah-box-input {
+      width: 44px;
+      height: 30px;
+      text-align: center;
+      border: 1.5px solid var(--crimson-bg);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--crimson-deep);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .queue-add-btn {
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
+      color: var(--gold-bright);
+      border: 1.5px solid var(--gold);
+      border-radius: 8px;
+      height: 32px;
+      padding: 0 10px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .list-card {
       background: #fff7f2;
       color: var(--crimson-deep);
@@ -485,7 +545,7 @@
       <span></span>
     </header>
     <div class="queue-box">
-      <div id="queueChips" class="queue-chips">القائمة فارغة — اضغط على أي سورة لإضافتها بالترتيب</div>
+      <div id="queueChips" class="queue-chips">القائمة فارغة — حدّد من/إلى ثم اضغط + لإضافتها بالترتيب</div>
       <div class="queue-actions">
         <button id="clearQueueBtn" class="leather-btn" type="button">مسح القائمة</button>
         <button id="playQueueBtn" class="leather-btn start-btn" type="button">▶ تشغيل القائمة</button>
@@ -559,6 +619,15 @@
       "المسد","الإخلاص","الفلق","الناس"
     ];
 
+    const SURAH_AYAH_COUNTS = [
+      7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+      112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
+      54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
+      14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
+      29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
+      11,8,3,9,5,4,7,3,6,3,5,4,5,6
+    ];
+
     const SURAH_REVELATION = [
       "مكية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مدنية","مدنية","مكية",
       "مكية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
@@ -578,6 +647,7 @@
     let allAyahs = [];
     let rangeAyahs = [];
     let currentSurah = null;
+    // كل عنصر: { surah, from, to }
     let surahQueue = [];
     let queuePos = -1;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
@@ -637,18 +707,25 @@
       return `تكرار ${n} مرات`;
     }
 
+    function normalizeRange(surahNum, rawFrom, rawTo) {
+      const maxAyah = SURAH_AYAH_COUNTS[surahNum - 1] || 1;
+      const from = Math.min(Math.max(1, Number(rawFrom) || 1), maxAyah);
+      const to = Math.min(Math.max(from, Number(rawTo) || maxAyah), maxAyah);
+      return { from, to };
+    }
+
     function renderQueueChips() {
       const box = document.getElementById("queueChips");
       if (!surahQueue.length) {
-        box.textContent = "القائمة فارغة — اضغط على أي سورة لإضافتها بالترتيب";
+        box.textContent = "القائمة فارغة — حدّد من/إلى ثم اضغط + لإضافتها بالترتيب";
         return;
       }
       box.innerHTML = "";
-      surahQueue.forEach((num, idx) => {
-        const s = surahs.find((x) => x.number === num);
+      surahQueue.forEach((item, idx) => {
+        const s = surahs.find((x) => x.number === item.surah);
         const chip = document.createElement("span");
         chip.className = "queue-chip";
-        chip.innerHTML = `${idx + 1}. ${s ? s.name : num} <button type="button" aria-label="حذف">×</button>`;
+        chip.innerHTML = `${idx + 1}. ${s ? s.name : item.surah} (${item.from}-${item.to}) <button type="button" aria-label="حذف">×</button>`;
         chip.querySelector("button").onclick = () => {
           surahQueue.splice(idx, 1);
           renderQueueChips();
@@ -663,17 +740,53 @@
       const list = document.getElementById("queueSurahList");
       list.innerHTML = "";
       surahs.forEach((s) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "list-card";
+        const maxAyah = SURAH_AYAH_COUNTS[s.number - 1] || 1;
         const kind = SURAH_REVELATION[s.number - 1] || "";
-        btn.textContent = `+ ${s.number}. ${s.name} (${kind})`;
-        btn.onclick = () => {
-          surahQueue.push(s.number);
+
+        const row = document.createElement("div");
+        row.className = "queue-row";
+
+        const title = document.createElement("div");
+        title.className = "queue-row-title";
+        title.textContent = `${s.number}. ${s.name} (${kind})`;
+
+        const rangeBox = document.createElement("div");
+        rangeBox.className = "queue-range-controls";
+
+        const fromLbl = document.createElement("span");
+        fromLbl.textContent = "من";
+        const fromInput = document.createElement("input");
+        fromInput.type = "number";
+        fromInput.min = "1";
+        fromInput.max = String(maxAyah);
+        fromInput.value = "1";
+        fromInput.className = "ayah-box-input";
+
+        const toLbl = document.createElement("span");
+        toLbl.textContent = "إلى";
+        const toInput = document.createElement("input");
+        toInput.type = "number";
+        toInput.min = "1";
+        toInput.max = String(maxAyah);
+        toInput.value = String(maxAyah);
+        toInput.className = "ayah-box-input";
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "queue-add-btn";
+        addBtn.textContent = "+";
+        addBtn.onclick = () => {
+          const norm = normalizeRange(s.number, fromInput.value, toInput.value);
+          fromInput.value = String(norm.from);
+          toInput.value = String(norm.to);
+          surahQueue.push({ surah: s.number, from: norm.from, to: norm.to });
           renderQueueChips();
           refreshLabels();
         };
-        list.appendChild(btn);
+
+        rangeBox.append(fromLbl, fromInput, toLbl, toInput, addBtn);
+        row.append(title, rangeBox);
+        list.appendChild(row);
       });
       showScreen("queueScreen");
     }
@@ -834,7 +947,8 @@
         rangeRepeatDone = 0;
         if (surahQueue.length && queuePos >= 0 && queuePos + 1 < surahQueue.length) {
           queuePos += 1;
-          loadSurah(surahQueue[queuePos], true);
+          const nextItem = surahQueue[queuePos];
+          loadSurah(nextItem.surah, true, nextItem.from, nextItem.to);
           return;
         }
         queuePos = -1;
@@ -846,7 +960,7 @@
       else advance();
     };
 
-    async function loadSurah(num, autoPlay = false) {
+    async function loadSurah(num, autoPlay = false, customFrom = null, customTo = null) {
       clearWait();
       currentSurah = num;
       ayahRepeatDone = 0;
@@ -860,11 +974,12 @@
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`, { cache: "no-store" });
         const json = await res.json();
         allAyahs = json.data.ayahs || [];
-        fromAyah = 1;
-        toAyah = allAyahs.length || 1;
+        const norm = normalizeRange(num, customFrom ?? 1, customTo ?? allAyahs.length);
+        fromAyah = norm.from;
+        toAyah = norm.to;
         rebuildRangeView();
         if (autoPlay) {
-          if (currentSurah !== 1 && currentSurah !== 9) playBasmalaThenRange();
+          if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) playBasmalaThenRange();
           else playVerse(0, true);
         }
       } catch {
@@ -910,13 +1025,15 @@
     document.getElementById("playQueueBtn").onclick = () => {
       if (!surahQueue.length) return;
       queuePos = 0;
-      loadSurah(surahQueue[0], true);
+      const first = surahQueue[0];
+      loadSurah(first.surah, true, first.from, first.to);
     };
 
     document.getElementById("startPlayBtn").onclick = () => {
       if (surahQueue.length && !currentSurah) {
         queuePos = 0;
-        loadSurah(surahQueue[0], true);
+        const first = surahQueue[0];
+        loadSurah(first.surah, true, first.from, first.to);
         return;
       }
       if (!currentSurah || !allAyahs.length) {
