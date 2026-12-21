@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تحفيظ القرآن الكريم</title>
   <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#390408" />
+  <meta name="theme-color" content="#390408" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -274,6 +274,26 @@
       box-shadow: 0 4px 0 rgba(35, 3, 5, 0.45);
     }
 
+    .leather-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .download-btn {
+      background: linear-gradient(180deg, #5d060b, #2b0205);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .download-status {
+      text-align: center;
+      margin-top: 6px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--crimson-deep);
+    }
+
     .start-btn {
       background: linear-gradient(180deg, #256b2c, #133f18);
       border-color: #f0d79c;
@@ -520,6 +540,11 @@
         <button id="toBtn" class="leather-btn" type="button">-</button>
       </div>
       <div>
+        <div class="field-label">التحميل المسبق للنطاق</div>
+        <button id="downloadRangeBtn" class="leather-btn download-btn" type="button">⬇ تحميل النطاق محلياً</button>
+        <div id="downloadStatus" class="download-status">اختر سورة ونطاقاً ثم اضغط للتحميل</div>
+      </div>
+      <div>
         <div class="field-label">سرعة القراءة</div>
         <button id="speedBtn" class="leather-btn" type="button">السرعة الطبيعية</button>
       </div>
@@ -580,6 +605,9 @@
   <audio id="player" preload="none" playsinline></audio>
 
   <script>
+    const AUDIO_CACHE_NAME = "quran-audio-v1";
+    const API_CACHE_NAME = "quran-api-v1";
+
     const RECITERS = [
       { id: "ar.alafasy", name: "مشاري العفاسي" },
       { id: "ar.husary", name: "محمود خليل الحصري" },
@@ -658,6 +686,7 @@
     let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
     let playingBasmala = false, audioRetryTried = false, waitTimer = null, isHandlingPopState = false;
+    let isDownloadingRange = false;
 
     const player = document.getElementById("player");
     const mushafFrame = document.getElementById("mushafFrame");
@@ -667,6 +696,8 @@
     const surahStrip = document.getElementById("surahStrip");
     const audioStatus = document.getElementById("audioStatus");
     const playPauseBtn = document.getElementById("playPauseBtn");
+    const downloadRangeBtn = document.getElementById("downloadRangeBtn");
+    const downloadStatus = document.getElementById("downloadStatus");
 
     function applyPlaybackRate() {
       const targetRate = SPEEDS[speedIdx].rate;
@@ -728,6 +759,116 @@
         return parts.slice(4).join(" ").trim();
       }
       return text;
+    }
+
+    function buildAudioUrl(ayahNumber, useSurahFallback = false) {
+      if (useSurahFallback && currentSurah) {
+        return `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
+      }
+      return `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahNumber}.mp3`;
+    }
+
+    async function isCachedIn(cacheName, url) {
+      if (!("caches" in window) || !url) return false;
+      try {
+        const cache = await caches.open(cacheName);
+        const match = await cache.match(url, { ignoreSearch: true });
+        return Boolean(match);
+      } catch {
+        return false;
+      }
+    }
+
+    async function cacheUrl(cacheName, url) {
+      if (!("caches" in window) || !url) return false;
+      try {
+        const cache = await caches.open(cacheName);
+        const existing = await cache.match(url, { ignoreSearch: true });
+        if (existing) return true;
+        const res = await fetch(url, { mode: "no-cors" });
+        if (res && (res.ok || res.type === "opaque")) {
+          await cache.put(url, res.clone());
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    async function fetchSurahJson(num) {
+      const url = `https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`;
+      try {
+        const res = await fetch(url);
+        if (res && res.ok) {
+          if ("caches" in window) {
+            const cache = await caches.open(API_CACHE_NAME);
+            cache.put(url, res.clone()).catch(() => {});
+          }
+          return await res.json();
+        }
+      } catch {}
+      if ("caches" in window) {
+        const cache = await caches.open(API_CACHE_NAME);
+        const hit = await cache.match(url, { ignoreSearch: true });
+        if (hit) return await hit.json();
+      }
+      throw new Error("offline");
+    }
+
+    async function updateDownloadSummary() {
+      if (!currentSurah || !rangeAyahs.length) {
+        downloadStatus.textContent = "اختر سورة ونطاقاً ثم اضغط للتحميل";
+        return;
+      }
+      let cached = 0;
+      for (const a of rangeAyahs) {
+        if (await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(a.number, false))) cached++;
+      }
+      downloadStatus.textContent = `محفوظ محلياً: ${cached} / ${rangeAyahs.length} آية`;
+    }
+
+    async function downloadCurrentRange() {
+      if (isDownloadingRange) return;
+      if (!currentSurah) {
+        downloadStatus.textContent = "اختر السورة أولاً";
+        return;
+      }
+      if (!allAyahs.length) {
+        try {
+          const json = await fetchSurahJson(currentSurah);
+          allAyahs = json.data.ayahs || [];
+          const norm = normalizeRange(currentSurah, fromAyah, toAyah);
+          fromAyah = norm.from;
+          toAyah = norm.to;
+          rangeAyahs = allAyahs.slice(fromAyah - 1, toAyah);
+        } catch {
+          downloadStatus.textContent = "تعذر جلب بيانات السورة للتحميل";
+          return;
+        }
+      }
+
+      isDownloadingRange = true;
+      downloadRangeBtn.disabled = true;
+
+      const urlsToCache = [];
+      if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
+        urlsToCache.push({ label: "البسملة", url: `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3` });
+      }
+      rangeAyahs.forEach((a) => {
+        urlsToCache.push({ label: `الآية ${a.numberInSurah}`, url: buildAudioUrl(a.number, false) });
+      });
+
+      let savedAyahs = 0;
+      for (let i = 0; i < urlsToCache.length; i++) {
+        const entry = urlsToCache[i];
+        downloadStatus.textContent = `جاري حفظ ${entry.label} (${i + 1} من ${urlsToCache.length})...`;
+        const ok = await cacheUrl(AUDIO_CACHE_NAME, entry.url);
+        if (ok && entry.label !== "البسملة") savedAyahs++;
+      }
+
+      await updateDownloadSummary();
+      downloadStatus.textContent = `تم حفظ ${savedAyahs} / ${rangeAyahs.length} آية محلياً`;
+      downloadRangeBtn.disabled = false;
+      isDownloadingRange = false;
     }
 
     function renderQueueChips() {
@@ -832,6 +973,7 @@
         surahStrip.textContent = "اختر سورة من الإعدادات";
         surahBanner.classList.remove("show");
       }
+      updateDownloadSummary();
     }
 
     function rebuildRangeView() {
@@ -875,13 +1017,6 @@
       playPauseBtn.textContent = isPlaying ? "❚❚" : "▶";
     }
 
-    function buildAudioUrl(ayahNumber, useSurahFallback = false) {
-      if (useSurahFallback && currentSurah) {
-        return `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
-      }
-      return `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahNumber}.mp3`;
-    }
-
     function playBasmalaThenRange() {
       playingBasmala = true;
       audioRetryTried = false;
@@ -899,7 +1034,7 @@
       });
     }
 
-    function playVerse(idx, auto = true) {
+    async function playVerse(idx, auto = true) {
       if (!rangeAyahs.length) return;
       clearWait();
       playingBasmala = false;
@@ -907,9 +1042,12 @@
       highlightVerse(idx);
 
       const ayah = rangeAyahs[currentIndex];
-      audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}`;
+      const audioUrl = buildAudioUrl(ayah.number, false);
+      const cached = await isCachedIn(AUDIO_CACHE_NAME, audioUrl);
+      audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
+
       player.pause();
-      player.src = buildAudioUrl(ayah.number, false);
+      player.src = audioUrl;
       player.load();
       applyPlaybackRate();
       if (auto) {
@@ -919,11 +1057,13 @@
       }
     }
 
-    player.onplay = () => {
+    player.onplay = async () => {
       applyPlaybackRate();
       setPlayIcon(true);
       if (!playingBasmala && rangeAyahs[currentIndex]) {
-        audioStatus.textContent = `يُتلى الآن: الآية ${rangeAyahs[currentIndex].numberInSurah}`;
+        const ayah = rangeAyahs[currentIndex];
+        const cached = await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(ayah.number, false));
+        audioStatus.textContent = `يُتلى الآن: الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
       }
     };
     player.onpause = () => setPlayIcon(false);
@@ -995,8 +1135,7 @@
       showScreen("readerScreen");
 
       try {
-        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`, { cache: "no-store" });
-        const json = await res.json();
+        const json = await fetchSurahJson(num);
         allAyahs = json.data.ayahs || [];
         const norm = normalizeRange(num, customFrom ?? 1, customTo ?? allAyahs.length);
         fromAyah = norm.from;
@@ -1038,6 +1177,7 @@
     document.getElementById("queueBtn").onclick = openQueueScreen;
     document.getElementById("backFromQueue").onclick = () => showScreen("settingsScreen");
     document.getElementById("backFromPicker").onclick = () => showScreen("settingsScreen");
+    downloadRangeBtn.onclick = downloadCurrentRange;
 
     document.getElementById("clearQueueBtn").onclick = () => {
       surahQueue = [];
@@ -1155,12 +1295,11 @@
 
     applyFontSize();
     refreshLabels();
-if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("./service-worker.js").catch(() => {}); }); }
-
-
-
-    
-
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
