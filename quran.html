@@ -662,7 +662,15 @@
       { id: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد" },
       { id: "ar.mahermuaiqly", name: "ماهر المعيقلي" },
       { id: "ar.sudais", name: "عبد الرحمن السديس" },
-      { id: "ar.yasseraldossari", name: "ياسر الدوسري" }
+      { id: "ar.yasseraldossari", name: "ياسر الدوسري" },
+
+      // قراء عراقيون (ضع رابط ملف MP3 أو مجلد سور لكل قارئ عند توفره)
+      { id: "iq.abdullah_sabawi", name: "الشيخ عبد الله السبعاوي", surahUrl: "" },
+      { id: "iq.hafez_khalil", name: "حافظ خليل", surahUrl: "" },
+      { id: "iq.abdulrazzaq_daini", name: "عبد الرزاق الديني", surahUrl: "" },
+      { id: "iq.mustafa_alawi", name: "مصطفى العلوي", surahUrl: "" },
+      { id: "iq.sheikh_sherzad", name: "الشيخ شيرزاد", surahUrl: "" },
+      { id: "iq.mustafa_azzawi", name: "مصطفى العزاوي", surahUrl: "" }
     ];
 
     const SPEEDS = [
@@ -751,6 +759,10 @@
     const clearAudioCacheBtn = document.getElementById("clearAudioCacheBtn");
     const cacheManageStatus = document.getElementById("cacheManageStatus");
 
+    function getReciterObj() {
+      return RECITERS.find((r) => r.id === currentReciter) || RECITERS[0];
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -830,6 +842,10 @@
     }
 
     function buildAudioUrl(ayahNumber, useSurahFallback = false) {
+      const rec = getReciterObj();
+      if (rec.audioUrl) return rec.audioUrl;
+      if (rec.surahUrl) return rec.surahUrl;
+      if (currentReciter.startsWith("iq.")) return "";
       if (useSurahFallback && currentSurah) {
         return `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
       }
@@ -887,9 +903,15 @@
         downloadStatus.textContent = "اختر سورة ونطاقاً ثم اضغط للتحميل";
         return;
       }
+      const rec = getReciterObj();
+      if (currentReciter.startsWith("iq.") && !rec.audioUrl && !rec.surahUrl) {
+        downloadStatus.textContent = "هذا القارئ العراقي بانتظار ربط رابط صوتي مباشر";
+        return;
+      }
       let cached = 0;
       for (const a of rangeAyahs) {
-        if (await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(a.number, false))) cached++;
+        const u = buildAudioUrl(a.number, false);
+        if (u && await isCachedIn(AUDIO_CACHE_NAME, u)) cached++;
       }
       downloadStatus.textContent = `محفوظ محلياً: ${cached} / ${rangeAyahs.length} آية`;
     }
@@ -922,6 +944,11 @@
         downloadStatus.textContent = "اختر السورة أولاً";
         return;
       }
+      const rec = getReciterObj();
+      if (currentReciter.startsWith("iq.") && !rec.audioUrl && !rec.surahUrl) {
+        downloadStatus.textContent = "بانتظار ربط رابط صوتي لهذا القارئ العراقي";
+        return;
+      }
       if (!allAyahs.length) {
         try {
           const json = await fetchSurahJson(currentSurah);
@@ -940,11 +967,12 @@
       downloadRangeBtn.disabled = true;
 
       const urlsToCache = [];
-      if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
+      if (!currentReciter.startsWith("iq.") && currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
         urlsToCache.push({ label: "البسملة", url: `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3` });
       }
       rangeAyahs.forEach((a) => {
-        urlsToCache.push({ label: `الآية ${a.numberInSurah}`, url: buildAudioUrl(a.number, false) });
+        const u = buildAudioUrl(a.number, false);
+        if (u) urlsToCache.push({ label: `الآية ${a.numberInSurah}`, url: u });
       });
 
       let savedAyahs = 0;
@@ -1039,7 +1067,7 @@
     }
 
     function refreshLabels() {
-      const rec = RECITERS.find((r) => r.id === currentReciter) || RECITERS[0];
+      const rec = getReciterObj();
       const sur = surahs.find((s) => s.number === currentSurah);
       document.getElementById("reciterBtn").textContent = rec.name;
       document.getElementById("surahBtn").textContent = sur ? sur.name : "اختر السورة";
@@ -1111,6 +1139,13 @@
     }
 
     function playBasmalaThenRange() {
+      const rec = getReciterObj();
+      if (currentReciter.startsWith("iq.") && !rec.audioUrl && !rec.surahUrl) {
+        playingBasmala = false;
+        audioStatus.textContent = `${rec.name}: بانتظار ربط مصدر صوتي`;
+        setPlayIcon(false);
+        return;
+      }
       playingBasmala = true;
       audioRetryTried = false;
       if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
@@ -1118,7 +1153,7 @@
       }
       audioStatus.textContent = "جاري تشغيل البسملة...";
       player.pause();
-      player.src = `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3`;
+      player.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3`;
       player.load();
       applyPlaybackRate();
       player.play().catch(() => {
@@ -1134,8 +1169,15 @@
       audioRetryTried = false;
       highlightVerse(idx);
 
+      const rec = getReciterObj();
       const ayah = rangeAyahs[currentIndex];
       const audioUrl = buildAudioUrl(ayah.number, false);
+      if (!audioUrl) {
+        audioStatus.textContent = `${rec.name}: بانتظار ربط مصدر صوتي`;
+        setPlayIcon(false);
+        return;
+      }
+
       const cached = await isCachedIn(AUDIO_CACHE_NAME, audioUrl);
       audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
 
@@ -1167,7 +1209,7 @@
         return;
       }
       const ayah = rangeAyahs[currentIndex];
-      if (!audioRetryTried && ayah) {
+      if (!audioRetryTried && ayah && !currentReciter.startsWith("iq.")) {
         audioRetryTried = true;
         audioStatus.textContent = "إعادة محاولة تحميل صوت القارئ...";
         player.pause();
