@@ -146,7 +146,7 @@
       display: none;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
       padding: 8px 10px;
       border-radius: 10px;
@@ -212,7 +212,6 @@
       text-shadow: 0 0 10px rgba(255, 215, 120, 0.45);
     }
 
-    .tj-mad { color: #7be0ff; }
     .tj-ghunnah { color: #8affb0; }
     .tj-qalqalah { color: #ffbe76; }
 
@@ -540,9 +539,8 @@
       <div id="mushafFrame" class="mushaf-frame" style="display:none;">
         <div id="surahBanner" class="surah-banner"></div>
         <div id="tajweedLegend" class="tajweed-legend">
-          <span class="legend-item"><i class="legend-dot" style="background:#7be0ff;"></i>مد</span>
-          <span class="legend-item"><i class="legend-dot" style="background:#8affb0;"></i>غنة / شدة</span>
-          <span class="legend-item"><i class="legend-dot" style="background:#ffbe76;"></i>قلقلة</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#8affb0;"></i>غنة / شدة (نّ، مّ)</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#ffbe76;"></i>قلقلة ساكنة (ق، ط، ب، ج، د)</span>
         </div>
         <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
         <div id="verses" class="verses"></div>
@@ -580,7 +578,7 @@
         <button id="toBtn" class="leather-btn" type="button">-</button>
       </div>
       <div>
-        <div class="field-label">تلوين التجويد</div>
+        <div class="field-label">تلوين التجويد (محدود)</div>
         <button id="tajweedBtn" class="leather-btn" type="button">إيقاف</button>
       </div>
       <div>
@@ -761,21 +759,12 @@
         .replace(/"/g, "&quot;");
     }
 
-    function colorizeTajweedWords(text) {
-      const words = text.trim().split(/\s+/);
-      return words.map((w) => {
-        const safe = escapeHtml(w);
-        if (/[\u0653\u0670]/.test(w) || /(و\u0652|ا|ي\u0652)/.test(w) && /[\u0653]/.test(w)) {
-          return `<span class="tj-mad">${safe}</span>`;
-        }
-        if (/[نمن]\u0651/.test(w)) {
-          return `<span class="tj-ghunnah">${safe}</span>`;
-        }
-        if (/[قطبدج]\u0652/.test(w)) {
-          return `<span class="tj-qalqalah">${safe}</span>`;
-        }
-        return safe;
-      }).join(" ");
+    // تلوين محدود على الحرف فقط: غنة (نّ/مّ) وقلقلة ساكنة (ق/ط/ب/ج/د + سكون)
+    function colorizeLimitedTajweed(text) {
+      const safe = escapeHtml(text);
+      return safe
+        .replace(/([نم]\u0651)/g, '<span class="tj-ghunnah">$1</span>')
+        .replace(/([قطبجد]\u0652)/g, '<span class="tj-qalqalah">$1</span>');
     }
 
     function applyPlaybackRate() {
@@ -1095,7 +1084,7 @@
       versesEl.innerHTML = "";
       rangeAyahs.forEach((a, i) => {
         const cleanText = stripLeadingBasmala(a.text, currentSurah, a.numberInSurah);
-        const bodyHtml = tajweedEnabled ? colorizeTajweedWords(cleanText) : escapeHtml(cleanText);
+        const bodyHtml = tajweedEnabled ? colorizeLimitedTajweed(cleanText) : escapeHtml(cleanText);
         const span = document.createElement("span");
         span.className = "verse";
         span.innerHTML = `${bodyHtml}<span class="ayah-badge"><span class="ayah-badge-num">${a.numberInSurah}</span></span>`;
