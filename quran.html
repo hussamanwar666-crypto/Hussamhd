@@ -545,6 +545,11 @@
         <div id="downloadStatus" class="download-status">اختر سورة ونطاقاً ثم اضغط للتحميل</div>
       </div>
       <div>
+        <div class="field-label">إدارة التخزين الصوتي</div>
+        <button id="clearAudioCacheBtn" class="leather-btn" type="button">🗑 مسح الكاش الصوتي القديم</button>
+        <div id="cacheManageStatus" class="download-status">يُحذف quran-audio-v1 فقط دون التأثير على النصوص</div>
+      </div>
+      <div>
         <div class="field-label">سرعة القراءة</div>
         <button id="speedBtn" class="leather-btn" type="button">السرعة الطبيعية</button>
       </div>
@@ -698,6 +703,8 @@
     const playPauseBtn = document.getElementById("playPauseBtn");
     const downloadRangeBtn = document.getElementById("downloadRangeBtn");
     const downloadStatus = document.getElementById("downloadStatus");
+    const clearAudioCacheBtn = document.getElementById("clearAudioCacheBtn");
+    const cacheManageStatus = document.getElementById("cacheManageStatus");
 
     function applyPlaybackRate() {
       const targetRate = SPEEDS[speedIdx].rate;
@@ -824,6 +831,28 @@
         if (await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(a.number, false))) cached++;
       }
       downloadStatus.textContent = `محفوظ محلياً: ${cached} / ${rangeAyahs.length} آية`;
+    }
+
+    async function clearAudioCacheOnly() {
+      if (!("caches" in window)) {
+        cacheManageStatus.textContent = "المتصفح لا يدعم إدارة الكاش";
+        return;
+      }
+
+      clearAudioCacheBtn.disabled = true;
+      cacheManageStatus.textContent = "جاري مسح الكاش الصوتي...";
+
+      try {
+        const deleted = await caches.delete(AUDIO_CACHE_NAME);
+        await updateDownloadSummary();
+        cacheManageStatus.textContent = deleted
+          ? "تم مسح الكاش الصوتي (quran-audio-v1) بنجاح"
+          : "لا يوجد كاش صوتي محفوظ لمسحه";
+      } catch {
+        cacheManageStatus.textContent = "تعذر مسح الكاش الصوتي حالياً";
+      } finally {
+        clearAudioCacheBtn.disabled = false;
+      }
     }
 
     async function downloadCurrentRange() {
@@ -1178,6 +1207,7 @@
     document.getElementById("backFromQueue").onclick = () => showScreen("settingsScreen");
     document.getElementById("backFromPicker").onclick = () => showScreen("settingsScreen");
     downloadRangeBtn.onclick = downloadCurrentRange;
+    clearAudioCacheBtn.onclick = clearAudioCacheOnly;
 
     document.getElementById("clearQueueBtn").onclick = () => {
       surahQueue = [];
