@@ -142,6 +142,37 @@
 
     .surah-banner.show { display: block; }
 
+    .tajweed-legend {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--gold-soft);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .tajweed-legend.show { display: flex; }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-white);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
     .basmala {
       font-size: 36px;
       font-weight: 700;
@@ -180,6 +211,10 @@
       color: #ffe5a3;
       text-shadow: 0 0 10px rgba(255, 215, 120, 0.45);
     }
+
+    .tj-mad { color: #7be0ff; }
+    .tj-ghunnah { color: #8affb0; }
+    .tj-qalqalah { color: #ffbe76; }
 
     .ayah-badge {
       display: inline-flex;
@@ -504,6 +539,11 @@
     <main id="whiteArea" class="white-area">
       <div id="mushafFrame" class="mushaf-frame" style="display:none;">
         <div id="surahBanner" class="surah-banner"></div>
+        <div id="tajweedLegend" class="tajweed-legend">
+          <span class="legend-item"><i class="legend-dot" style="background:#7be0ff;"></i>مد</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#8affb0;"></i>غنة / شدة</span>
+          <span class="legend-item"><i class="legend-dot" style="background:#ffbe76;"></i>قلقلة</span>
+        </div>
         <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
         <div id="verses" class="verses"></div>
       </div>
@@ -538,6 +578,10 @@
       <div>
         <div class="field-label">إلى الآية</div>
         <button id="toBtn" class="leather-btn" type="button">-</button>
+      </div>
+      <div>
+        <div class="field-label">تلوين التجويد</div>
+        <button id="tajweedBtn" class="leather-btn" type="button">إيقاف</button>
       </div>
       <div>
         <div class="field-label">التحميل المسبق للنطاق</div>
@@ -687,6 +731,7 @@
     let queuePos = -1;
     let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
     let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
+    let tajweedEnabled = localStorage.getItem("q_tajweed") === "1";
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
     let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
@@ -696,15 +741,42 @@
     const player = document.getElementById("player");
     const mushafFrame = document.getElementById("mushafFrame");
     const surahBanner = document.getElementById("surahBanner");
+    const tajweedLegend = document.getElementById("tajweedLegend");
     const versesEl = document.getElementById("verses");
     const basmalaEl = document.getElementById("basmala");
     const surahStrip = document.getElementById("surahStrip");
     const audioStatus = document.getElementById("audioStatus");
     const playPauseBtn = document.getElementById("playPauseBtn");
+    const tajweedBtn = document.getElementById("tajweedBtn");
     const downloadRangeBtn = document.getElementById("downloadRangeBtn");
     const downloadStatus = document.getElementById("downloadStatus");
     const clearAudioCacheBtn = document.getElementById("clearAudioCacheBtn");
     const cacheManageStatus = document.getElementById("cacheManageStatus");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function colorizeTajweedWords(text) {
+      const words = text.trim().split(/\s+/);
+      return words.map((w) => {
+        const safe = escapeHtml(w);
+        if (/[\u0653\u0670]/.test(w) || /(و\u0652|ا|ي\u0652)/.test(w) && /[\u0653]/.test(w)) {
+          return `<span class="tj-mad">${safe}</span>`;
+        }
+        if (/[نمن]\u0651/.test(w)) {
+          return `<span class="tj-ghunnah">${safe}</span>`;
+        }
+        if (/[قطبدج]\u0652/.test(w)) {
+          return `<span class="tj-qalqalah">${safe}</span>`;
+        }
+        return safe;
+      }).join(" ");
+    }
 
     function applyPlaybackRate() {
       const targetRate = SPEEDS[speedIdx].rate;
@@ -987,6 +1059,8 @@
         : "إضافة / ترتيب السور المتسلسلة";
       document.getElementById("fromBtn").textContent = currentSurah ? String(fromAyah) : "-";
       document.getElementById("toBtn").textContent = currentSurah ? String(toAyah) : "-";
+      tajweedBtn.textContent = tajweedEnabled ? "تشغيل" : "إيقاف";
+      tajweedLegend.classList.toggle("show", tajweedEnabled);
       document.getElementById("speedBtn").textContent = SPEEDS[speedIdx].label;
       document.getElementById("ayahRepeatBtn").textContent = formatRepeat(AYAH_REPEATS[ayahRepeatIdx]);
       document.getElementById("waitBtn").textContent = WAIT_MODES[waitIdx].label;
@@ -1021,9 +1095,10 @@
       versesEl.innerHTML = "";
       rangeAyahs.forEach((a, i) => {
         const cleanText = stripLeadingBasmala(a.text, currentSurah, a.numberInSurah);
+        const bodyHtml = tajweedEnabled ? colorizeTajweedWords(cleanText) : escapeHtml(cleanText);
         const span = document.createElement("span");
         span.className = "verse";
-        span.innerHTML = `${cleanText}<span class="ayah-badge"><span class="ayah-badge-num">${a.numberInSurah}</span></span>`;
+        span.innerHTML = `${bodyHtml}<span class="ayah-badge"><span class="ayah-badge-num">${a.numberInSurah}</span></span>`;
         span.onclick = () => { ayahRepeatDone = 0; playVerse(i, true); };
         versesEl.appendChild(span);
       });
@@ -1208,6 +1283,13 @@
     document.getElementById("backFromPicker").onclick = () => showScreen("settingsScreen");
     downloadRangeBtn.onclick = downloadCurrentRange;
     clearAudioCacheBtn.onclick = clearAudioCacheOnly;
+
+    tajweedBtn.onclick = () => {
+      tajweedEnabled = !tajweedEnabled;
+      localStorage.setItem("q_tajweed", tajweedEnabled ? "1" : "0");
+      refreshLabels();
+      rebuildRangeView();
+    };
 
     document.getElementById("clearQueueBtn").onclick = () => {
       surahQueue = [];
