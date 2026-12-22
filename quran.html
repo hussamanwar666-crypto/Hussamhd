@@ -655,7 +655,7 @@
     const AUDIO_CACHE_NAME = "quran-audio-v1";
     const API_CACHE_NAME = "quran-api-v1";
 
-    const RECITERS = [
+    const RAW_RECITERS = [
       { id: "ar.alafasy", name: "مشاري العفاسي" },
       { id: "ar.husary", name: "محمود خليل الحصري" },
       { id: "ar.minshawi", name: "محمد صديق المنشاوي" },
@@ -672,6 +672,19 @@
       { id: "iq.sheikh_sherzad", name: "الشيخ شيرزاد", surahUrl: "" },
       { id: "iq.mustafa_azzawi", name: "مصطفى العزاوي", surahUrl: "" }
     ];
+
+    function isExcludedReciter(reciter) {
+      const id = String((reciter && reciter.id) || "").toLowerCase();
+      const name = String((reciter && reciter.name) || "").trim();
+      const blockedNames = ["السديس", "السبعاوي"];
+      const iraqiKeywords = ["عراقي", "العراقي", "العزاوي", "الديني", "السبعاوي"];
+      if (id.startsWith("iq.") || id.includes("sudais")) return true;
+      if (blockedNames.some((n) => name.includes(n))) return true;
+      if (iraqiKeywords.some((k) => name.includes(k))) return true;
+      return false;
+    }
+
+    const RECITERS = RAW_RECITERS.filter((r) => !isExcludedReciter(r));
 
     const SPEEDS = [
       { rate: 0.75, label: "0.75" },
@@ -735,7 +748,9 @@
     let currentSurah = null;
     let surahQueue = [];
     let queuePos = -1;
-    let currentReciter = localStorage.getItem("q_reciter") || RECITERS[0].id;
+    let currentReciter = RECITERS.some((r) => r.id === localStorage.getItem("q_reciter"))
+      ? localStorage.getItem("q_reciter")
+      : RECITERS[0].id;
     let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
     let tajweedEnabled = localStorage.getItem("q_tajweed") === "1";
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
@@ -771,7 +786,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // تلوين محدود على الحرف فقط: غنة (نّ/مّ) وقلقلة ساكنة (ق/ط/ب/ج/د + سكون)
     function colorizeLimitedTajweed(text) {
       const safe = escapeHtml(text);
       return safe
@@ -845,7 +859,6 @@
       const rec = getReciterObj();
       if (rec.audioUrl) return rec.audioUrl;
       if (rec.surahUrl) return rec.surahUrl;
-      if (currentReciter.startsWith("iq.")) return "";
       if (useSurahFallback && currentSurah) {
         return `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
       }
@@ -903,11 +916,6 @@
         downloadStatus.textContent = "اختر سورة ونطاقاً ثم اضغط للتحميل";
         return;
       }
-      const rec = getReciterObj();
-      if (currentReciter.startsWith("iq.") && !rec.audioUrl && !rec.surahUrl) {
-        downloadStatus.textContent = "هذا القارئ العراقي بانتظار ربط رابط صوتي مباشر";
-        return;
-      }
       let cached = 0;
       for (const a of rangeAyahs) {
         const u = buildAudioUrl(a.number, false);
@@ -944,11 +952,6 @@
         downloadStatus.textContent = "اختر السورة أولاً";
         return;
       }
-      const rec = getReciterObj();
-      if (currentReciter.startsWith("iq.") && !rec.audioUrl && !rec.surahUrl) {
-        downloadStatus.textContent = "بانتظار ربط رابط صوتي لهذا القارئ العراقي";
-        return;
-      }
       if (!allAyahs.length) {
         try {
           const json = await fetchSurahJson(currentSurah);
@@ -967,7 +970,7 @@
       downloadRangeBtn.disabled = true;
 
       const urlsToCache = [];
-      if (!currentReciter.startsWith("iq.") && currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
+      if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
         urlsToCache.push({ label: "البسملة", url: `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3` });
       }
       rangeAyahs.forEach((a) => {
@@ -1139,13 +1142,6 @@
     }
 
     function playBasmalaThenRange() {
-      const rec = getReciterObj();
-      if (currentReciter.startsWith("iq.") && !rec.audioUrl && !rec.surahUrl) {
-        playingBasmala = false;
-        audioStatus.textContent = `${rec.name}: بانتظار ربط مصدر صوتي`;
-        setPlayIcon(false);
-        return;
-      }
       playingBasmala = true;
       audioRetryTried = false;
       if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
@@ -1169,11 +1165,10 @@
       audioRetryTried = false;
       highlightVerse(idx);
 
-      const rec = getReciterObj();
       const ayah = rangeAyahs[currentIndex];
       const audioUrl = buildAudioUrl(ayah.number, false);
       if (!audioUrl) {
-        audioStatus.textContent = `${rec.name}: بانتظار ربط مصدر صوتي`;
+        audioStatus.textContent = "بانتظار ربط مصدر صوتي";
         setPlayIcon(false);
         return;
       }
@@ -1209,7 +1204,7 @@
         return;
       }
       const ayah = rangeAyahs[currentIndex];
-      if (!audioRetryTried && ayah && !currentReciter.startsWith("iq.")) {
+      if (!audioRetryTried && ayah) {
         audioRetryTried = true;
         audioStatus.textContent = "إعادة محاولة تحميل صوت القارئ...";
         player.pause();
