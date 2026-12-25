@@ -50,7 +50,7 @@
       font-size: 0.95rem;
       font-weight: 700;
     }
-    .timer-badge { font-size: 0.85rem; color: var(--muted); }
+    .status-badge { font-size: 0.85rem; color: var(--muted); }
     .current-name { font-size: 2.5rem; color: #fff; font-weight: 800; margin-bottom: 6px; }
     .meaning-box {
       background: rgba(6, 27, 20, 0.65);
@@ -112,20 +112,6 @@
       font-weight: 700;
       outline: none;
     }
-    .sync-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(230, 195, 106, 0.2);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    .sync-box input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--gold); }
-
     .tasbeeh {
       margin-top: 12px;
       display: flex;
@@ -188,13 +174,13 @@
 <body>
   <header>
     <h1>أسماء الله الحسنى</h1>
-    <p>برنامج الحفظ والتدبر — كل اسم ومعناه أسفله مع مزامنة الصوت</p>
+    <p>نطق مباشر لكل كلمة مع معناها أسفلها بدون تأخير أو توقيت</p>
   </header>
 
   <section class="panel">
     <div class="top-bar">
       <span class="counter" id="counter">1 من 99</span>
-      <span class="timer-badge" id="audioNote">جاهز للبدء</span>
+      <span class="status-badge" id="statusNote">جاهز للبدء</span>
     </div>
     <div class="current-name" id="currentName">اللَّهُ</div>
     <div class="meaning-box" id="currentMeaning">الاسم الأعظم الجامع لجميع صفات الألوهية والكمال.</div>
@@ -225,14 +211,6 @@
       </select>
       <button type="button" id="toggleMeaningBtn">إخفاء المعاني (اختبار)</button>
     </div>
-
-    <div class="sync-box">
-      <span id="offsetLabel">إزاحة التوقيت: +0.0ث</span>
-      <input type="range" id="offsetRange" min="-10" max="15" step="0.2" value="0" />
-      <button type="button" id="lockNowBtn" style="padding:6px 10px;font-size:0.78rem;">تثبيت الاسم مع الصوت</button>
-    </div>
-
-    <audio id="fullAudio" preload="metadata"></audio>
 
     <div class="tasbeeh">
       <button id="subhaBtn">سبّح بهذا الاسم</button>
@@ -350,14 +328,10 @@
       ["الرَّشِيدُ", "الهادي إلى الصواب والحكمة."]
     ];
 
-    const STORAGE_KEY = "asma_offset_v1";
     let currentIndex = 0;
-    let offsetSeconds = Number(localStorage.getItem(STORAGE_KEY) || 0);
     let hideMeanings = false;
+    let isRunning = false;
     let autoTimer = null;
-    let rafId = null;
-    let manualSeeking = false;
-    let audioReady = false;
     const subhaCounts = {};
 
     const namesGrid = document.getElementById("namesGrid");
@@ -368,21 +342,22 @@
     const searchInput = document.getElementById("searchInput");
     const groupSelect = document.getElementById("groupSelect");
     const toggleMeaningBtn = document.getElementById("toggleMeaningBtn");
-    const fullAudio = document.getElementById("fullAudio");
-    const audioNote = document.getElementById("audioNote");
+    const statusNote = document.getElementById("statusNote");
     const startBtn = document.getElementById("startBtn");
-    const offsetRange = document.getElementById("offsetRange");
-    const offsetLabel = document.getElementById("offsetLabel");
 
-    function syncStartLabel() {
-      const playing = !fullAudio.paused && !fullAudio.ended;
-      startBtn.textContent = playing ? "إيقاف" : "ابدأ";
-    }
-
-    function applyOffsetLabel() {
-      const sign = offsetSeconds >= 0 ? "+" : "";
-      offsetLabel.textContent = `إزاحة التوقيت: ${sign}${offsetSeconds.toFixed(1)}ث`;
-      offsetRange.value = offsetSeconds;
+    function speakWord(text, onDone) {
+      if (!("speechSynthesis" in window)) {
+        statusNote.textContent = "المتصفح لا يدعم النطق المباشر";
+        if (onDone) setTimeout(onDone, 2200);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.92;
+      utter.onend = () => { if (onDone) onDone(); };
+      utter.onerror = () => { if (onDone) onDone(); };
+      window.speechSynthesis.speak(utter);
     }
 
     function inSelectedGroup(idx) {
@@ -418,7 +393,7 @@
       });
     }
 
-    function updateUIOnly(idx) {
+    function updateUI(idx) {
       currentIndex = (idx + ASMA.length) % ASMA.length;
       const [name, meaning] = ASMA[currentIndex];
       counterEl.textContent = `${currentIndex + 1} من 99`;
@@ -429,65 +404,46 @@
       updateActiveCard();
     }
 
-    function selectIndex(idx, seekAudio = false) {
-      updateUIOnly(idx);
-      if (seekAudio && audioReady && fullAudio.duration) {
-        manualSeeking = true;
-        fullAudio.currentTime = (currentIndex / ASMA.length) * fullAudio.duration;
-        setTimeout(() => { manualSeeking = false; }, 250);
+    function selectIndex(idx, speak = false) {
+      updateUI(idx);
+      if (speak) {
+        statusNote.textContent = "ينطق الآن...";
+        speakWord(ASMA[currentIndex][0], () => {
+          if (!isRunning) statusNote.textContent = "جاهز";
+        });
       }
     }
 
-    function animateWithAudio() {
-      if (fullAudio.paused || fullAudio.ended) return;
-      const dur = Number.isFinite(fullAudio.duration) && fullAudio.duration > 0 ? fullAudio.duration : 157;
-      const adjustedTime = Math.min(Math.max(fullAudio.currentTime + offsetSeconds, 0), dur - 0.01);
-      const idx = Math.min(Math.floor((adjustedTime / dur) * ASMA.length), ASMA.length - 1);
-      if (idx !== currentIndex && !manualSeeking) updateUIOnly(idx);
-      audioNote.textContent = `${Math.floor(fullAudio.currentTime)}ث / ${Math.floor(dur)}ث`;
-      rafId = requestAnimationFrame(animateWithAudio);
+    function stepSequence() {
+      if (!isRunning) return;
+      const [name] = ASMA[currentIndex];
+      statusNote.textContent = `يُقرأ: ${name}`;
+      speakWord(name, () => {
+        if (!isRunning) return;
+        autoTimer = setTimeout(() => {
+          if (!isRunning) return;
+          updateUI(currentIndex + 1);
+          stepSequence();
+        }, 450);
+      });
     }
 
-    fullAudio.addEventListener("canplay", () => {
-      audioReady = true;
-      if (fullAudio.paused) audioNote.textContent = "جاهز للبدء";
-    });
+    function stopSequence() {
+      isRunning = false;
+      clearTimeout(autoTimer);
+      autoTimer = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      startBtn.textContent = "ابدأ";
+      statusNote.textContent = "متوقف";
+    }
 
-    fullAudio.addEventListener("ended", () => {
-      cancelAnimationFrame(rafId);
-      audioNote.textContent = "انتهى التشغيل";
-      syncStartLabel();
-    });
-
-    fullAudio.addEventListener("error", () => {
-      audioReady = false;
-      const code = fullAudio.error ? fullAudio.error.code : 0;
-      audioNote.textContent = `تعذر تحميل الصوت (كود ${code})`;
-      syncStartLabel();
-    });
-
-    startBtn.addEventListener("click", async () => {
-      if (fullAudio.paused || fullAudio.ended) {
-        audioNote.textContent = "جاري التحميل...";
-        try {
-          if (!fullAudio.src) {
-            fullAudio.src = "./asma-full.mp3?t=" + Date.now();
-            fullAudio.load();
-          }
-          await fullAudio.play();
-          audioReady = true;
-          syncStartLabel();
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(animateWithAudio);
-        } catch {
-          audioNote.textContent = "تعذر التشغيل: اضغط مرة أخرى أو تحقق من الملف";
-          syncStartLabel();
-        }
+    startBtn.addEventListener("click", () => {
+      if (isRunning) {
+        stopSequence();
       } else {
-        fullAudio.pause();
-        cancelAnimationFrame(rafId);
-        audioNote.textContent = "متوقف مؤقتاً";
-        syncStartLabel();
+        isRunning = true;
+        startBtn.textContent = "إيقاف";
+        stepSequence();
       }
     });
 
@@ -498,31 +454,17 @@
       updateActiveCard();
     });
 
-    offsetRange.addEventListener("input", () => {
-      offsetSeconds = Number(offsetRange.value);
-      localStorage.setItem(STORAGE_KEY, String(offsetSeconds));
-      applyOffsetLabel();
-    });
-
-    document.getElementById("lockNowBtn").addEventListener("click", () => {
-      const dur = Number.isFinite(fullAudio.duration) && fullAudio.duration > 0 ? fullAudio.duration : 157;
-      const expectedTime = (currentIndex / ASMA.length) * dur;
-      offsetSeconds = Math.max(-10, Math.min(15, Number((expectedTime - fullAudio.currentTime).toFixed(1))));
-      localStorage.setItem(STORAGE_KEY, String(offsetSeconds));
-      applyOffsetLabel();
-    });
-
     document.getElementById("centerBtn").addEventListener("click", () => {
       const active = namesGrid.querySelector(".name-card.active");
       if (active) active.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
-    document.getElementById("nextBtn").addEventListener("click", () => selectIndex(currentIndex + 1, true));
-    document.getElementById("prevBtn").addEventListener("click", () => selectIndex(currentIndex - 1, true));
-    document.getElementById("randomBtn").addEventListener("click", () => selectIndex(Math.floor(Math.random() * ASMA.length), true));
-    document.getElementById("autoBtn").addEventListener("click", (e) => {
-      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; e.target.textContent = "تلقائي"; }
-      else { autoTimer = setInterval(() => selectIndex(currentIndex + 1, true), 3400); e.target.textContent = "إيقاف"; }
+    document.getElementById("nextBtn").addEventListener("click", () => { stopSequence(); selectIndex(currentIndex + 1, true); });
+    document.getElementById("prevBtn").addEventListener("click", () => { stopSequence(); selectIndex(currentIndex - 1, true); });
+    document.getElementById("randomBtn").addEventListener("click", () => { stopSequence(); selectIndex(Math.floor(Math.random() * ASMA.length), true); });
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      if (isRunning) stopSequence();
+      else { isRunning = true; startBtn.textContent = "إيقاف"; stepSequence(); }
     });
     document.getElementById("subhaBtn").addEventListener("click", () => {
       subhaCounts[currentIndex] = (subhaCounts[currentIndex] || 0) + 1;
@@ -534,10 +476,8 @@
     searchInput.addEventListener("input", renderGrid);
     groupSelect.addEventListener("change", renderGrid);
 
-    applyOffsetLabel();
     renderGrid();
-    updateUIOnly(0);
-    syncStartLabel();
+    updateUI(0);
   </script>
 </body>
 </html>
