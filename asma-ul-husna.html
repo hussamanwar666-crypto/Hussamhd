@@ -182,8 +182,8 @@
     </div>
 
     <div class="sync-box">
-      <span id="offsetLabel">إزاحة التوقيت: 0.0ث</span>
-      <input type="range" id="offsetRange" min="-8" max="8" step="0.2" value="0" />
+      <span id="offsetLabel">إزاحة التوقيت: +0.0ث</span>
+      <input type="range" id="offsetRange" min="-10" max="15" step="0.2" value="0" />
       <button type="button" id="lockNowBtn" style="padding:6px 10px;font-size:0.78rem;">تثبيت الاسم مع الصوت</button>
     </div>
 
@@ -307,8 +307,9 @@
       ["الرَّشِيدُ", "الهادي إلى الصواب والحكمة."]
     ];
 
+    const STORAGE_KEY = "asma_offset_v1";
     let currentIndex = 0;
-    let offsetSeconds = 0;
+    let offsetSeconds = Number(localStorage.getItem(STORAGE_KEY) || 0);
     let autoTimer = null;
     let rafId = null;
     let manualSeeking = false;
@@ -325,6 +326,12 @@
     const startBtn = document.getElementById("startBtn");
     const offsetRange = document.getElementById("offsetRange");
     const offsetLabel = document.getElementById("offsetLabel");
+
+    function applyOffsetLabel() {
+      const sign = offsetSeconds >= 0 ? "+" : "";
+      offsetLabel.textContent = `إزاحة التوقيت: ${sign}${offsetSeconds.toFixed(1)}ث`;
+      offsetRange.value = offsetSeconds;
+    }
 
     function renderGrid(filter = "") {
       const q = filter.trim();
@@ -400,17 +407,16 @@
 
     offsetRange.addEventListener("input", () => {
       offsetSeconds = Number(offsetRange.value);
-      const sign = offsetSeconds >= 0 ? "+" : "";
-      offsetLabel.textContent = `إزاحة التوقيت: ${sign}${offsetSeconds.toFixed(1)}ث`;
+      localStorage.setItem(STORAGE_KEY, String(offsetSeconds));
+      applyOffsetLabel();
     });
 
     document.getElementById("lockNowBtn").addEventListener("click", () => {
       const dur = Number.isFinite(fullAudio.duration) && fullAudio.duration > 0 ? fullAudio.duration : 157;
       const expectedTime = (currentIndex / ASMA.length) * dur;
-      offsetSeconds = Math.max(-8, Math.min(8, Number((expectedTime - fullAudio.currentTime).toFixed(1))));
-      offsetRange.value = offsetSeconds;
-      const sign = offsetSeconds >= 0 ? "+" : "";
-      offsetLabel.textContent = `إزاحة التوقيت: ${sign}${offsetSeconds.toFixed(1)}ث`;
+      offsetSeconds = Math.max(-10, Math.min(15, Number((expectedTime - fullAudio.currentTime).toFixed(1))));
+      localStorage.setItem(STORAGE_KEY, String(offsetSeconds));
+      applyOffsetLabel();
     });
 
     document.getElementById("centerBtn").addEventListener("click", () => {
@@ -444,6 +450,7 @@
     });
     searchInput.addEventListener("input", () => renderGrid(searchInput.value));
 
+    applyOffsetLabel();
     renderGrid();
     updateUIOnly(0);
   </script>
