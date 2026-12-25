@@ -28,20 +28,9 @@
       padding: 16px 12px 32px;
       gap: 14px;
     }
-    header {
-      text-align: center;
-      max-width: 520px;
-    }
-    header h1 {
-      font-size: 1.7rem;
-      color: var(--gold-soft);
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-    header p {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    header { text-align: center; max-width: 520px; }
+    header h1 { font-size: 1.7rem; color: var(--gold-soft); margin-bottom: 4px; }
+    header p { font-size: 0.88rem; color: var(--muted); }
     .wheel-wrap {
       position: relative;
       width: min(92vw, 410px);
@@ -50,156 +39,70 @@
       place-items: center;
       filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
     }
-    svg.wheel {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
+    svg.wheel { width: 100%; height: 100%; overflow: visible; }
     .ring-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      fill: var(--gold-soft);
-      cursor: pointer;
-      transition: fill 0.2s ease;
-      user-select: none;
+      font-size: 10.5px; font-weight: 700; fill: var(--gold-soft);
+      cursor: pointer; transition: fill 0.2s ease; user-select: none;
     }
-    .ring-label.active {
-      fill: #ffffff;
-      font-size: 12.5px;
-    }
+    .ring-label.active { fill: #ffffff; font-size: 12.5px; }
     #pointer {
       transform-origin: 200px 200px;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .center-hub {
-      position: absolute;
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
+      position: absolute; width: 96px; height: 96px; border-radius: 50%;
       background: radial-gradient(circle, #185740 0%, #09241a 85%);
-      border: 2px solid var(--gold);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px;
-      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.6);
+      border: 2px solid var(--gold); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 6px;
     }
-    .center-hub strong {
-      font-size: 0.78rem;
-      color: var(--gold-soft);
-      line-height: 1.2;
-    }
-    .center-hub span {
-      font-size: 0.65rem;
-      color: var(--muted);
-    }
+    .center-hub strong { font-size: 0.78rem; color: var(--gold-soft); line-height: 1.2; }
+    .center-hub span { font-size: 0.65rem; color: var(--muted); }
     .card {
-      width: min(94vw, 520px);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      text-align: center;
-      backdrop-filter: blur(8px);
+      width: min(94vw, 520px); background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; text-align: center; backdrop-filter: blur(8px);
     }
     .counter {
-      display: inline-block;
-      background: rgba(230, 195, 106, 0.14);
-      border: 1px solid var(--border);
-      color: var(--gold-soft);
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      display: inline-block; background: rgba(230, 195, 106, 0.14);
+      border: 1px solid var(--border); color: var(--gold-soft);
+      padding: 4px 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
       margin-bottom: 8px;
     }
-    .current-name {
-      font-size: 2.1rem;
-      color: #fff;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .meaning {
-      font-size: 0.95rem;
-      color: var(--muted);
-      line-height: 1.6;
-      min-height: 44px;
-    }
+    .current-name { font-size: 2.1rem; color: #fff; font-weight: 800; margin-bottom: 6px; }
+    .meaning { font-size: 0.95rem; color: var(--muted); line-height: 1.6; min-height: 44px; }
     .controls {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
     }
     button {
       background: linear-gradient(180deg, #1b5e46, #0f3a2b);
-      color: var(--gold-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
+      color: var(--gold-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
-    button:active { transform: scale(0.97); }
     button.primary {
       background: linear-gradient(180deg, #edd082, #c79e3c);
-      color: #092118;
-      border-color: #f6e2a8;
+      color: #092118; border-color: #f6e2a8;
     }
+    audio { width: 100%; margin-top: 12px; border-radius: 10px; }
+    .audio-note { margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
     .tasbeeh {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(230, 195, 106, 0.2);
+      margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 12px; border-top: 1px solid rgba(230, 195, 106, 0.2);
     }
-    .tasbeeh-count {
-      font-size: 0.95rem;
-      color: var(--gold-soft);
-      font-weight: 700;
-    }
-    .search-box {
-      width: min(94vw, 520px);
-      display: flex;
-      gap: 8px;
-    }
+    .tasbeeh-count { font-size: 0.95rem; color: var(--gold-soft); font-weight: 700; }
+    .search-box { width: min(94vw, 520px); display: flex; gap: 8px; }
     input[type="search"] {
-      flex: 1;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      color: #fff;
-      font-size: 0.95rem;
-      outline: none;
+      flex: 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; color: #fff; font-size: 0.95rem; outline: none;
     }
     .list {
-      width: min(94vw, 520px);
-      max-height: 240px;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      width: min(94vw, 520px); max-height: 240px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
     }
     .chip {
-      background: rgba(13, 51, 38, 0.75);
-      border: 1px solid rgba(230, 195, 106, 0.22);
-      border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
-      font-size: 0.85rem;
-      cursor: pointer;
+      background: rgba(13, 51, 38, 0.75); border: 1px solid rgba(230, 195, 106, 0.22);
+      border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 0.85rem; cursor: pointer;
     }
-    .chip.active {
-      background: var(--gold);
-      color: #092118;
-      font-weight: 800;
-    }
+    .chip.active { background: var(--gold); color: #092118; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -236,6 +139,11 @@
       <button id="autoBtn">تلقائي</button>
       <button id="randomBtn">عشوائي</button>
     </div>
+
+    <audio id="fullAudio" controls preload="metadata">
+      <source src="./asma-full.mp3" type="audio/mpeg" />
+    </audio>
+    <div class="audio-note" id="audioNote">المشغّل الصوتي: ./asma-full.mp3</div>
 
     <div class="tasbeeh">
       <button class="primary" id="subhaBtn">سبّح بهذا الاسم</button>
@@ -365,6 +273,8 @@
     const subhaCountEl = document.getElementById("subhaCount");
     const namesListEl = document.getElementById("namesList");
     const searchInput = document.getElementById("searchInput");
+    const fullAudio = document.getElementById("fullAudio");
+    const audioNote = document.getElementById("audioNote");
 
     const ringConfigs = [
       { start: 0, end: 33, radius: 172 },
@@ -381,7 +291,6 @@
           const rad = (angle * Math.PI) / 180;
           const x = 200 + radius * Math.cos(rad);
           const y = 200 + radius * Math.sin(rad);
-
           const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
           text.setAttribute("x", x.toFixed(1));
           text.setAttribute("y", y.toFixed(1));
@@ -431,6 +340,10 @@
       buildList(searchInput.value);
     }
 
+    fullAudio.addEventListener("error", () => {
+      audioNote.textContent = "تعذر تحميل ./asma-full.mp3 — تحقق من وجود الملف في جذر المستودع.";
+    });
+
     document.getElementById("nextBtn").addEventListener("click", () => selectIndex(currentIndex + 1));
     document.getElementById("prevBtn").addEventListener("click", () => selectIndex(currentIndex - 1));
     document.getElementById("randomBtn").addEventListener("click", () => {
@@ -442,7 +355,7 @@
         autoTimer = null;
         e.target.textContent = "تلقائي";
       } else {
-        autoTimer = setInterval(() => selectIndex(currentIndex + 1), 2600);
+        autoTimer = setInterval(() => selectIndex(currentIndex + 1), 3200);
         e.target.textContent = "إيقاف";
       }
     });
