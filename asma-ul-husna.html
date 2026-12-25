@@ -176,7 +176,7 @@
 
   <section class="panel">
     <div class="top-bar">
-      <span class="counter" id="counter">1 / 99</span>
+      <span class="counter" id="counter">1 من 99</span>
       <span class="timer-badge" id="audioNote">جاهز للبدء</span>
     </div>
     <div class="current-name" id="currentName">اللَّهُ</div>
@@ -200,7 +200,7 @@
     </div>
 
     <audio id="fullAudio" preload="metadata">
-      <source src="./asma-full.mp3?v=6" type="audio/mpeg" />
+      <source src="./asma-full.mp3" type="audio/mpeg" />
     </audio>
 
     <div class="tasbeeh">
@@ -366,7 +366,7 @@
     function updateUIOnly(idx, scroll = true) {
       currentIndex = (idx + ASMA.length) % ASMA.length;
       const [name, meaning] = ASMA[currentIndex];
-      counterEl.textContent = `${currentIndex + 1} / 99`;
+      counterEl.textContent = `${currentIndex + 1} من 99`;
       nameEl.textContent = name;
       meaningEl.textContent = meaning;
       subhaCountEl.textContent = `العدّاد: ${subhaCounts[currentIndex] || 0}`;
@@ -398,12 +398,13 @@
     startBtn.addEventListener("click", async () => {
       if (fullAudio.paused) {
         try {
+          if (fullAudio.readyState === 0) fullAudio.load();
           await fullAudio.play();
           startBtn.textContent = "إيقاف";
           cancelAnimationFrame(rafId);
           rafId = requestAnimationFrame(animateWithAudio);
         } catch {
-          audioNote.textContent = "تعذر تشغيل الصوت";
+          audioNote.textContent = "أعد المحاولة بعد اكتمال التحميل";
         }
       } else {
         fullAudio.pause();
@@ -434,7 +435,8 @@
       audioNote.textContent = "انتهى التشغيل";
     });
     fullAudio.addEventListener("error", () => {
-      audioNote.textContent = "تعذر تحميل ./asma-full.mp3";
+      const code = fullAudio.error ? fullAudio.error.code : 0;
+      audioNote.textContent = `تعذر تحميل الصوت (كود ${code})`;
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => selectIndex(currentIndex + 1, true));
