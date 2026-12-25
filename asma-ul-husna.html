@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أسماء الله الحسنى - عجلة تفاعلية</title>
+  <style>
+    :root {
+      --bg-dark: #071e16;
+      --bg-mid: #0d3326;
+      --gold: #e6c36a;
+      --gold-soft: #f5df9e;
+      --text: #f3f7f5;
+      --muted: #b7cfc4;
+      --card: rgba(11, 41, 30, 0.88);
+      --border: rgba(230, 195, 106, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, #144d38 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 32px;
+      gap: 14px;
+    }
+    header {
+      text-align: center;
+      max-width: 520px;
+    }
+    header h1 {
+      font-size: 1.7rem;
+      color: var(--gold-soft);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .wheel-wrap {
+      position: relative;
+      width: min(92vw, 410px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
+    }
+    svg.wheel {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .ring-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      fill: var(--gold-soft);
+      cursor: pointer;
+      transition: fill 0.2s ease;
+      user-select: none;
+    }
+    .ring-label.active {
+      fill: #ffffff;
+      font-size: 12.5px;
+    }
+    #pointer {
+      transform-origin: 200px 200px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .center-hub {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #185740 0%, #09241a 85%);
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.6);
+    }
+    .center-hub strong {
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      line-height: 1.2;
+    }
+    .center-hub span {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+    .card {
+      width: min(94vw, 520px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .counter {
+      display: inline-block;
+      background: rgba(230, 195, 106, 0.14);
+      border: 1px solid var(--border);
+      color: var(--gold-soft);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .current-name {
+      font-size: 2.1rem;
+      color: #fff;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .meaning {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.6;
+      min-height: 44px;
+    }
+    .controls {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    button {
+      background: linear-gradient(180deg, #1b5e46, #0f3a2b);
+      color: var(--gold-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: linear-gradient(180deg, #edd082, #c79e3c);
+      color: #092118;
+      border-color: #f6e2a8;
+    }
+    .tasbeeh {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(230, 195, 106, 0.2);
+    }
+    .tasbeeh-count {
+      font-size: 0.95rem;
+      color: var(--gold-soft);
+      font-weight: 700;
+    }
+    .search-box {
+      width: min(94vw, 520px);
+      display: flex;
+      gap: 8px;
+    }
+    input[type="search"] {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .list {
+      width: min(94vw, 520px);
+      max-height: 240px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .chip {
+      background: rgba(13, 51, 38, 0.75);
+      border: 1px solid rgba(230, 195, 106, 0.22);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--gold);
+      color: #092118;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>أسماء الله الحسنى</h1>
+    <p>Asma ul Husna — عجلة تفاعلية للذكر والتدبر</p>
+  </header>
+
+  <div class="wheel-wrap">
+    <svg class="wheel" viewBox="0 0 400 400" aria-label="عجلة أسماء الله الحسنى">
+      <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(230,195,106,0.45)" stroke-width="2" />
+      <circle cx="200" cy="200" r="154" fill="none" stroke="rgba(230,195,106,0.3)" stroke-width="1.5" />
+      <circle cx="200" cy="200" r="118" fill="none" stroke="rgba(230,195,106,0.25)" stroke-width="1.5" />
+      <g id="ringsGroup"></g>
+      <g id="pointer">
+        <polygon points="200,72 192,200 208,200" fill="#e6c36a" stroke="#071e16" stroke-width="2" />
+        <circle cx="200" cy="200" r="12" fill="#f5df9e" stroke="#071e16" stroke-width="2" />
+      </g>
+    </svg>
+    <div class="center-hub">
+      <strong>الذكر اليومي</strong>
+      <span>اضغط للتنقل</span>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="counter" id="counter">1 / 99</div>
+    <div class="current-name" id="currentName">اللَّهُ</div>
+    <div class="meaning" id="currentMeaning">اسم الجلالة الجامع لجميع صفات الكمال والجلال.</div>
+
+    <div class="controls">
+      <button id="prevBtn">السابق</button>
+      <button class="primary" id="nextBtn">التالي</button>
+      <button id="autoBtn">تلقائي</button>
+      <button id="randomBtn">عشوائي</button>
+    </div>
+
+    <div class="tasbeeh">
+      <button class="primary" id="subhaBtn">سبّح بهذا الاسم</button>
+      <div class="tasbeeh-count" id="subhaCount">العدّاد: 0</div>
+      <button id="resetSubhaBtn">تصفير</button>
+    </div>
+  </section>
+
+  <div class="search-box">
+    <input type="search" id="searchInput" placeholder="ابحث عن اسم أو رقم (مثال: المجيب أو 45)..." />
+  </div>
+
+  <div class="list" id="namesList"></div>
+
+  <script>
+    const ASMA = [
+      ["اللَّهُ", "الاسم الأعظم الجامع لصفات الألوهية والكمال."],
+      ["الرَّحْمَنُ", "واسع الرحمة الذي شملت رحمته جميع الخلائق."],
+      ["الرَّحِيمُ", "دائم الرحمة واللطف بالمؤمنين."],
+      ["الْمَلِكُ", "المالك لكل شيء المتصرف في الكون بحكمته."],
+      ["الْقُدُّوسُ", "المنزه عن كل نقص وعيب."],
+      ["السَّلَامُ", "السالم من كل آفة والمصدر للأمان والسكينة."],
+      ["الْمُؤْمِنُ", "المصدق لرسله والمؤمِّن لخلقه من الظلم."],
+      ["الْمُهَيْمِنُ", "الرقيب الشهيد المهيمن على كل شيء."],
+      ["الْعَزِيزُ", "الغالب الذي لا يُقهر ولا يُغالب."],
+      ["الْجَبَّارُ", "الذي يجبر الكسير ويُصلح الأمور بقوته."],
+      ["الْمُتَكَبِّرُ", "المتعالي عن صفات النقص والخلق."],
+      ["الْخَالِقُ", "المبدع للخلائق على غير مثال سابق."],
+      ["الْبَارِئُ", "الموجد للشيء بريئاً من التفاوت والخلل."],
+      ["الْمُصَوِّرُ", "الذي أعطى كل مخلوق صورته وهيئته."],
+      ["الْغَفَّارُ", "كثير المغفرة والستر لذنوب عباده."],
+      ["الْقَهَّارُ", "الذي خضعت لعظمته جميع الكائنات."],
+      ["الْوَهَّابُ", "كثير العطاء والمنح بلا عوض."],
+      ["الرَّزَّاقُ", "المتكفل بأرزاق جميع المخلوقات."],
+      ["الْفَتَّاحُ", "الحاكم بالعدل والفاتح لأبواب الرحمة والفرج."],
+      ["الْعَلِيمُ", "المحيط علمه بكل ظاهر وباطن."],
+      ["الْقَابِضُ", "القابض للأرزاق والأرواح بحكمته."],
+      ["الْبَاسِطُ", "الباسط للرزق والرحمة على من يشاء."],
+      ["الْخَافِضُ", "الخافض لأهل البغي والطغيان."],
+      ["الرَّافِعُ", "الرافع لأقدار المؤمنين وأوليائه."],
+      ["الْمُعِزُّ", "الواهب للعزة والتمكين لمن يشاء."],
+      ["الْمُذِلُّ", "الذي يذل من يشاء بعدله وحكمته."],
+      ["السَّمِيعُ", "الذي يسمع كل صوت ونجوى."],
+      ["الْبَصِيرُ", "الذي يرى كل شيء مهما دق."],
+      ["الْحَكَمُ", "الفصل العادل الذي لا يُرد حكمه."],
+      ["الْعَدْلُ", "المتناهي في العدل والإنصاف."],
+      ["اللَّطِيفُ", "الرفيق بعباده العالم بدقائق الأمور."],
+      ["الْخَبِيرُ", "العالم ببواطن الأمور وخفاياها."],
+      ["الْحَلِيمُ", "الذي لا يعاجل العصاة بالعقوبة."],
+      ["الْعَظِيمُ", "ذو العظمة والجلال الذي لا يحيط به وصف."],
+      ["الْغَفُورُ", "الساتر للعيوب القابل للتوبة."],
+      ["الشَّكُورُ", "الذي يثيب على القليل من العمل بالكثير."],
+      ["الْعَلِيُّ", "الرفيع القدر والقهر فوق كل شيء."],
+      ["الْكَبِيرُ", "الكبير في ذاته وصفاته."],
+      ["الْحَفِيظُ", "الحافظ للسموات والأرض وأعمال العباد."],
+      ["الْمُقِيتُ", "الموصل للأقوات والقدرة على كل شيء."],
+      ["الْحَسِيبُ", "الكافي لعباده والمحاسب لهم."],
+      ["الْجَلِيلُ", "الموصوف بصفات الجلال والكمال."],
+      ["الْكَرِيمُ", "كثير الخير والجود والإحسان."],
+      ["الرَّقِيبُ", "المشاهد لكل شيء والحافظ له."],
+      ["الْمُجِيبُ", "المجيب لدعاء المضطرين والسائلين."],
+      ["الْوَاسِعُ", "واسع الغنى والعلم والرحمة."],
+      ["الْحَكِيمُ", "المحكم لأفعاله وأقواله على أتم صواب."],
+      ["الْوَدُودُ", "المحب لأوليائه والمحبوب في قلوبهم."],
+      ["الْمَجِيدُ", "رفيع الشأن بالغ المجد."],
+      ["الْبَاعِثُ", "الباعث للخلق يوم القيامة وللرسل."],
+      ["الشَّهِيدُ", "الحاضر المطلع على كل شيء."],
+      ["الْحَقُّ", "الثابت الذي لا يزول وقوله الحق."],
+      ["الْوَكِيلُ", "المفوّض إليه أمور عباده والكفيل بهم."],
+      ["الْقَوِيُّ", "تام القوة الذي لا يضعف."],
+      ["الْمَتِينُ", "شديد القوة والصلابة."],
+      ["الْوَلِيُّ", "الناصر والمتولي لشؤون المؤمنين."],
+      ["الْحَمِيدُ", "المستحق للحمد والثناء في كل حال."],
+      ["الْمُحْصِي", "الذي أحصى كل شيء علماً وعدداً."],
+      ["الْمُبْدِئُ", "الذي بدأ الخلق وأنشأه."],
+      ["الْمُعِيدُ", "الذي يعيد الخلق بعد فنائهم."],
+      ["الْمُحْيِي", "واهب الحياة للخلق والقلوب."],
+      ["الْمُمِيتُ", "مقدر الموت وفناء الأشياء."],
+      ["الْحَيُّ", "الحياة الكاملة الأزلية التي لا تزول."],
+      ["الْقَيُّومُ", "القائم بنفسه المقيم لغيره."],
+      ["الْوَاجِدُ", "الغني الذي لا يعوزه شيء."],
+      ["الْمَاجِدُ", "عظيم الكرم والفضل."],
+      ["الْوَاحِدُ", "المتفرد في ذاته وصفاته وأفعاله."],
+      ["الْأَحَدُ", "الذي لا شريك له ولا نظير."],
+      ["الصَّمَدُ", "المقصود في الحوائج الكامل في سؤدده."],
+      ["الْقَادِرُ", "تام القدرة على ما يشاء."],
+      ["الْمُقْتَدِرُ", "بالغ القدرة على إظهار مراده."],
+      ["الْمُقَدِّمُ", "المقدم للأشياء والمقرب لمن يشاء."],
+      ["الْمُؤَخِّرُ", "المؤخر للأشياء بحكمته."],
+      ["الْأَوَّلُ", "الذي ليس قبله شيء."],
+      ["الْآخِرُ", "الذي ليس بعده شيء."],
+      ["الظَّاهِرُ", "العالي الظاهر فوق كل شيء بآياته."],
+      ["الْبَاطِنُ", "العالم بالسرائر والخفايا."],
+      ["الْوَالِي", "المالك المتصرف في شؤون الخلق."],
+      ["الْمُتَعَالِي", "المتنزه عن صفات المخلوقات."],
+      ["الْبَرُّ", "العطوف المحسن إلى عباده."],
+      ["التَّوَّابُ", "كثير القبول لتوبة عباده."],
+      ["الْمُنْتَقِمُ", "الذي يعاقب الظالمين بعدله."],
+      ["الْعَفُوُّ", "الماحي للذنوب والمتجاوز عن الزلات."],
+      ["الرَّءُوفُ", "شديد الرأفة والرحمة."],
+      ["مَالِكُ الْمُلْكِ", "المتصرف في الملك كيف يشاء."],
+      ["ذُو الْجَلَالِ وَالْإِكْرَامِ", "أهل العظمة والتعظيم والإكرام لأوليائه."],
+      ["الْمُقْسِطُ", "العادل في حكمه وقضائه."],
+      ["الْجَامِعُ", "الجامع للخلق ليوم لا ريب فيه."],
+      ["الْغَنِيُّ", "المستغني عن كل ما سواه."],
+      ["الْمُغْنِي", "المغني لعباده بما يشاء من فضله."],
+      ["الْمَانِعُ", "المانع لما يشاء بحكمته وحماية لعباده."],
+      ["الضَّارُّ", "مقدر الضر بحكمة وعدل."],
+      ["النَّافِعُ", "مقدر النفع والخير لمن يشاء."],
+      ["النُّورُ", "الهادي والمضيء للسموات والأرض."],
+      ["الْهَادِي", "الموفق لخلقه إلى طريق الحق."],
+      ["الْبَدِيعُ", "المبدع للخلق على غير مثال."],
+      ["الْبَاقِي", "الدائم الذي لا يقبل الفناء."],
+      ["الْوَارِثُ", "الباقي بعد فناء الخلق."],
+      ["الرَّشِيدُ", "الهادي إلى الصواب والحكمة."]
+    ];
+
+    let currentIndex = 0;
+    let autoTimer = null;
+    const subhaCounts = {};
+
+    const ringsGroup = document.getElementById("ringsGroup");
+    const pointer = document.getElementById("pointer");
+    const counterEl = document.getElementById("counter");
+    const nameEl = document.getElementById("currentName");
+    const meaningEl = document.getElementById("currentMeaning");
+    const subhaCountEl = document.getElementById("subhaCount");
+    const namesListEl = document.getElementById("namesList");
+    const searchInput = document.getElementById("searchInput");
+
+    const ringConfigs = [
+      { start: 0, end: 33, radius: 172 },
+      { start: 33, end: 66, radius: 136 },
+      { start: 66, end: 99, radius: 100 }
+    ];
+
+    function buildWheel() {
+      ringConfigs.forEach(({ start, end, radius }) => {
+        const count = end - start;
+        for (let i = 0; i < count; i++) {
+          const idx = start + i;
+          const angle = (i / count) * 360 - 90;
+          const rad = (angle * Math.PI) / 180;
+          const x = 200 + radius * Math.cos(rad);
+          const y = 200 + radius * Math.sin(rad);
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("x", x.toFixed(1));
+          text.setAttribute("y", y.toFixed(1));
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("dominant-baseline", "central");
+          text.setAttribute("class", "ring-label");
+          text.setAttribute("transform", `rotate(${angle + 90}, ${x.toFixed(1)}, ${y.toFixed(1)})`);
+          text.dataset.index = idx;
+          text.textContent = ASMA[idx][0].replace(/[ًٌٍَُِّْ]/g, "");
+          text.addEventListener("click", () => selectIndex(idx));
+          ringsGroup.appendChild(text);
+        }
+      });
+    }
+
+    function buildList(filter = "") {
+      const q = filter.trim();
+      namesListEl.innerHTML = "";
+      ASMA.forEach(([name, meaning], idx) => {
+        const num = String(idx + 1);
+        if (q && !name.includes(q) && !meaning.includes(q) && num !== q) return;
+        const chip = document.createElement("div");
+        chip.className = "chip" + (idx === currentIndex ? " active" : "");
+        chip.textContent = `${num}. ${name}`;
+        chip.addEventListener("click", () => selectIndex(idx));
+        namesListEl.appendChild(chip);
+      });
+    }
+
+    function selectIndex(idx) {
+      currentIndex = (idx + ASMA.length) % ASMA.length;
+      const [name, meaning] = ASMA[currentIndex];
+      counterEl.textContent = `${currentIndex + 1} / 99`;
+      nameEl.textContent = name;
+      meaningEl.textContent = meaning;
+      subhaCountEl.textContent = `العدّاد: ${subhaCounts[currentIndex] || 0}`;
+
+      const ring = ringConfigs.find(r => currentIndex >= r.start && currentIndex < r.end);
+      const localCount = ring.end - ring.start;
+      const localIndex = currentIndex - ring.start;
+      const angle = (localIndex / localCount) * 360;
+      pointer.style.transform = `rotate(${angle}deg)`;
+
+      document.querySelectorAll(".ring-label").forEach(el => {
+        el.classList.toggle("active", Number(el.dataset.index) === currentIndex);
+      });
+      buildList(searchInput.value);
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => selectIndex(currentIndex + 1));
+    document.getElementById("prevBtn").addEventListener("click", () => selectIndex(currentIndex - 1));
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      selectIndex(Math.floor(Math.random() * ASMA.length));
+    });
+    document.getElementById("autoBtn").addEventListener("click", (e) => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        e.target.textContent = "تلقائي";
+      } else {
+        autoTimer = setInterval(() => selectIndex(currentIndex + 1), 2600);
+        e.target.textContent = "إيقاف";
+      }
+    });
+    document.getElementById("subhaBtn").addEventListener("click", () => {
+      subhaCounts[currentIndex] = (subhaCounts[currentIndex] || 0) + 1;
+      subhaCountEl.textContent = `العدّاد: ${subhaCounts[currentIndex]}`;
+    });
+    document.getElementById("resetSubhaBtn").addEventListener("click", () => {
+      subhaCounts[currentIndex] = 0;
+      subhaCountEl.textContent = "العدّاد: 0";
+    });
+    searchInput.addEventListener("input", () => buildList(searchInput.value));
+
+    buildWheel();
+    selectIndex(0);
+  </script>
+</body>
+</html>
