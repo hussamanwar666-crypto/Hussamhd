@@ -58,11 +58,12 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
     button.primary { background: linear-gradient(180deg, #edd082, #c79e3c); color: #092118; border-color: #f6e2a8; }
-    audio { width: 100%; margin-top: 12px; border-radius: 10px; }
-    .audio-row {
-      margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted);
+    .start-row { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    #startBtn {
+      width: 100%; padding: 13px 16px; font-size: 1.05rem; border-radius: 14px;
+      background: linear-gradient(180deg, #edd082, #c79e3c); color: #092118; border-color: #f6e2a8;
     }
+    .audio-note { font-size: 0.8rem; color: var(--muted); }
     .tasbeeh {
       margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
       gap: 8px; padding-top: 12px; border-top: 1px solid rgba(230, 195, 106, 0.2);
@@ -111,13 +112,16 @@
       <button id="autoBtn">تلقائي</button>
       <button id="randomBtn">عشوائي</button>
     </div>
-    <audio id="fullAudio" controls preload="metadata">
-      <source src="./asma-full.mp3?v=3" type="audio/mpeg" />
-    </audio>
-    <div class="audio-row">
-      <span id="audioNote">المشغّل الصوتي: جاهز</span>
-      <button type="button" id="modeBtn" style="padding:5px 10px;font-size:0.78rem;">الوضع: دوران مستمر</button>
+
+    <div class="start-row">
+      <button type="button" id="startBtn">ابدأ</button>
+      <span class="audio-note" id="audioNote">جاهز للبدء</span>
     </div>
+
+    <audio id="fullAudio" preload="metadata">
+      <source src="./asma-full.mp3?v=4" type="audio/mpeg" />
+    </audio>
+
     <div class="tasbeeh">
       <button class="primary" id="subhaBtn">سبّح بهذا الاسم</button>
       <div class="tasbeeh-count" id="subhaCount">العدّاد: 0</div>
@@ -233,7 +237,10 @@
       ["الرَّشِيدُ", "الهادي إلى الصواب والحكمة."]
     ];
 
-    let currentIndex = 0, autoTimer = null, continuousMode = true, rafId = null, manualSeeking = false;
+    // إزاحة زمنية بالثواني لتقليل التقدم/التأخر بين الصوت والاسم
+    const TIMING_OFFSET = -1.2;
+
+    let currentIndex = 0, autoTimer = null, rafId = null, manualSeeking = false;
     const subhaCounts = {};
     const ringsGroup = document.getElementById("ringsGroup");
     const pointer = document.getElementById("pointer");
@@ -245,7 +252,7 @@
     const searchInput = document.getElementById("searchInput");
     const fullAudio = document.getElementById("fullAudio");
     const audioNote = document.getElementById("audioNote");
-    const modeBtn = document.getElementById("modeBtn");
+    const startBtn = document.getElementById("startBtn");
 
     const ringConfigs = [
       { start: 0, end: 33, radius: 172 },
@@ -290,24 +297,22 @@
       });
     }
 
-    function updateUIOnly(idx, movePointer = true) {
+    function updateUIOnly(idx) {
       currentIndex = (idx + ASMA.length) % ASMA.length;
       const [name, meaning] = ASMA[currentIndex];
       counterEl.textContent = `${currentIndex + 1} / 99`;
       nameEl.textContent = name;
       meaningEl.textContent = meaning;
       subhaCountEl.textContent = `العدّاد: ${subhaCounts[currentIndex] || 0}`;
-      if (movePointer) {
-        const ring = ringConfigs.find(r => currentIndex >= r.start && currentIndex < r.end);
-        const deg = ((currentIndex - ring.start) / (ring.end - ring.start)) * 360;
-        setPointerAngle(deg);
-      }
       document.querySelectorAll(".ring-label").forEach(el => el.classList.toggle("active", Number(el.dataset.index) === currentIndex));
       buildList(searchInput.value);
     }
 
     function selectIndex(idx, seekAudio = false) {
-      updateUIOnly(idx, true);
+      updateUIOnly(idx);
+      const ring = ringConfigs.find(r => currentIndex >= r.start && currentIndex < r.end);
+      const deg = ((currentIndex - ring.start) / (ring.end - ring.start)) * 360;
+      setPointerAngle(deg);
       if (seekAudio && fullAudio.duration) {
         manualSeeking = true;
         fullAudio.currentTime = (currentIndex / ASMA.length) * fullAudio.duration;
@@ -318,40 +323,49 @@
     function animateWithAudio() {
       if (fullAudio.paused || fullAudio.ended) return;
       const dur = Number.isFinite(fullAudio.duration) && fullAudio.duration > 0 ? fullAudio.duration : 157;
-      const progress = Math.min(Math.max(fullAudio.currentTime / dur, 0), 0.9999);
-      const idx = Math.floor(progress * ASMA.length);
+      const adjustedTime = Math.min(Math.max(fullAudio.currentTime + TIMING_OFFSET, 0), dur - 0.01);
+      const exactPos = (adjustedTime / dur) * ASMA.length;
+      const idx = Math.min(Math.floor(exactPos), ASMA.length - 1);
 
-      if (continuousMode) {
-        setPointerAngle(progress * 360 * 3);
-      }
+      const ring = ringConfigs.find(r => idx >= r.start && idx < r.end);
+      const localCount = ring.end - ring.start;
+      const localPos = Math.min(Math.max(exactPos - ring.start, 0), localCount);
+      const deg = (localPos / localCount) * 360;
+      setPointerAngle(deg);
+
       if (idx !== currentIndex && !manualSeeking) {
-        updateUIOnly(idx, !continuousMode);
+        updateUIOnly(idx);
       }
       audioNote.textContent = `يُشغّل: ${Math.floor(fullAudio.currentTime)}ث / ${Math.floor(dur)}ث`;
       rafId = requestAnimationFrame(animateWithAudio);
     }
 
-    fullAudio.addEventListener("play", () => {
-      setPointerAngle(12); // دفعة فورية لحظة الضغط على التشغيل
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(animateWithAudio);
+    startBtn.addEventListener("click", async () => {
+      if (fullAudio.paused) {
+        try {
+          await fullAudio.play();
+          startBtn.textContent = "إيقاف";
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(animateWithAudio);
+        } catch {
+          audioNote.textContent = "تعذر تشغيل الصوت — تحقق من اتصال الإنترنت أو الملف.";
+        }
+      } else {
+        fullAudio.pause();
+        startBtn.textContent = "ابدأ";
+        cancelAnimationFrame(rafId);
+        audioNote.textContent = "متوقف مؤقتاً";
+      }
     });
-    fullAudio.addEventListener("pause", () => {
-      cancelAnimationFrame(rafId);
-      audioNote.textContent = "متوقف مؤقتاً";
-    });
+
     fullAudio.addEventListener("ended", () => {
       cancelAnimationFrame(rafId);
+      startBtn.textContent = "ابدأ";
       setPointerAngle(0);
       audioNote.textContent = "انتهى التشغيل";
     });
     fullAudio.addEventListener("error", () => {
       audioNote.textContent = "تعذر تحميل ./asma-full.mp3";
-    });
-
-    modeBtn.addEventListener("click", () => {
-      continuousMode = !continuousMode;
-      modeBtn.textContent = continuousMode ? "الوضع: دوران مستمر" : "الوضع: قفز للأسماء";
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => selectIndex(currentIndex + 1, true));
@@ -370,7 +384,7 @@
     });
     searchInput.addEventListener("input", () => buildList(searchInput.value));
     buildWheel();
-    updateUIOnly(0, true);
+    selectIndex(0, false);
   </script>
 </body>
 </html>
