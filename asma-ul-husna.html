@@ -119,7 +119,7 @@
     </div>
 
     <audio id="fullAudio" preload="metadata">
-      <source src="./asma-full.mp3?v=4" type="audio/mpeg" />
+      <source src="./asma-full.mp3?v=5" type="audio/mpeg" />
     </audio>
 
     <div class="tasbeeh">
@@ -237,8 +237,8 @@
       ["الرَّشِيدُ", "الهادي إلى الصواب والحكمة."]
     ];
 
-    // إزاحة زمنية بالثواني لتقليل التقدم/التأخر بين الصوت والاسم
-    const TIMING_OFFSET = -1.2;
+    // إجمالي التعويض التدريجي في نهاية المقطع بالثواني (عدّلها إذا احتجت)
+    const DRIFT_SECONDS = 2.4;
 
     let currentIndex = 0, autoTimer = null, rafId = null, manualSeeking = false;
     const subhaCounts = {};
@@ -323,7 +323,9 @@
     function animateWithAudio() {
       if (fullAudio.paused || fullAudio.ended) return;
       const dur = Number.isFinite(fullAudio.duration) && fullAudio.duration > 0 ? fullAudio.duration : 157;
-      const adjustedTime = Math.min(Math.max(fullAudio.currentTime + TIMING_OFFSET, 0), dur - 0.01);
+      const progressRaw = Math.min(Math.max(fullAudio.currentTime / dur, 0), 1);
+      const driftCompensation = progressRaw * DRIFT_SECONDS;
+      const adjustedTime = Math.min(Math.max(fullAudio.currentTime + driftCompensation, 0), dur - 0.01);
       const exactPos = (adjustedTime / dur) * ASMA.length;
       const idx = Math.min(Math.floor(exactPos), ASMA.length - 1);
 
