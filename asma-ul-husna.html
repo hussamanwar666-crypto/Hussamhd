@@ -34,7 +34,6 @@
     svg.wheel { width: 100%; height: 100%; overflow: visible; }
     .ring-label { font-size: 10.5px; font-weight: 700; fill: var(--gold-soft); cursor: pointer; user-select: none; }
     .ring-label.active { fill: #ffffff; font-size: 12.5px; }
-    #pointer { transform-origin: 200px 200px; transition: transform 0.25s linear; }
     .center-hub {
       position: absolute; width: 96px; height: 96px; border-radius: 50%;
       background: radial-gradient(circle, #185740 0%, #09241a 85%);
@@ -94,7 +93,7 @@
       <circle cx="200" cy="200" r="154" fill="none" stroke="rgba(230,195,106,0.3)" stroke-width="1.5" />
       <circle cx="200" cy="200" r="118" fill="none" stroke="rgba(230,195,106,0.25)" stroke-width="1.5" />
       <g id="ringsGroup"></g>
-      <g id="pointer">
+      <g id="pointer" transform="rotate(0 200 200)">
         <polygon points="200,72 192,200 208,200" fill="#e6c36a" stroke="#071e16" stroke-width="2" />
         <circle cx="200" cy="200" r="12" fill="#f5df9e" stroke="#071e16" stroke-width="2" />
       </g>
@@ -113,11 +112,11 @@
       <button id="randomBtn">عشوائي</button>
     </div>
     <audio id="fullAudio" controls preload="metadata">
-      <source src="./asma-full.mp3" type="audio/mpeg" />
+      <source src="./asma-full.mp3?v=3" type="audio/mpeg" />
     </audio>
     <div class="audio-row">
-      <span id="audioNote">المشغّل الصوتي: ./asma-full.mp3</span>
-      <button type="button" id="syncBtn" style="padding:5px 10px;font-size:0.78rem;">مزامنة السهم: تشغيل</button>
+      <span id="audioNote">المشغّل الصوتي: جاهز</span>
+      <button type="button" id="modeBtn" style="padding:5px 10px;font-size:0.78rem;">الوضع: دوران مستمر</button>
     </div>
     <div class="tasbeeh">
       <button class="primary" id="subhaBtn">سبّح بهذا الاسم</button>
@@ -234,10 +233,7 @@
       ["الرَّشِيدُ", "الهادي إلى الصواب والحكمة."]
     ];
 
-    const SEED_TIMINGS = [0.8, 2.0, 3.3, 4.6, 6.0, 7.3, 8.8, 10.2, 11.8, 13.5];
-    let AUDIO_TIMINGS = [...SEED_TIMINGS];
-
-    let currentIndex = 0, autoTimer = null, syncEnabled = true, rafId = null, manualSeeking = false;
+    let currentIndex = 0, autoTimer = null, continuousMode = true, rafId = null, manualSeeking = false;
     const subhaCounts = {};
     const ringsGroup = document.getElementById("ringsGroup");
     const pointer = document.getElementById("pointer");
@@ -249,13 +245,17 @@
     const searchInput = document.getElementById("searchInput");
     const fullAudio = document.getElementById("fullAudio");
     const audioNote = document.getElementById("audioNote");
-    const syncBtn = document.getElementById("syncBtn");
+    const modeBtn = document.getElementById("modeBtn");
 
     const ringConfigs = [
       { start: 0, end: 33, radius: 172 },
       { start: 33, end: 66, radius: 136 },
       { start: 66, end: 99, radius: 100 }
     ];
+
+    function setPointerAngle(deg) {
+      pointer.setAttribute("transform", `rotate(${deg.toFixed(2)} 200 200)`);
+    }
 
     function buildWheel() {
       ringConfigs.forEach(({ start, end, radius }) => {
@@ -290,65 +290,68 @@
       });
     }
 
-    function selectIndex(idx, seekAudio = false) {
+    function updateUIOnly(idx, movePointer = true) {
       currentIndex = (idx + ASMA.length) % ASMA.length;
       const [name, meaning] = ASMA[currentIndex];
       counterEl.textContent = `${currentIndex + 1} / 99`;
-      nameEl.textContent = name; meaningEl.textContent = meaning;
+      nameEl.textContent = name;
+      meaningEl.textContent = meaning;
       subhaCountEl.textContent = `العدّاد: ${subhaCounts[currentIndex] || 0}`;
-      const ring = ringConfigs.find(r => currentIndex >= r.start && currentIndex < r.end);
-      pointer.style.transform = `rotate(${((currentIndex - ring.start) / (ring.end - ring.start)) * 360}deg)`;
+      if (movePointer) {
+        const ring = ringConfigs.find(r => currentIndex >= r.start && currentIndex < r.end);
+        const deg = ((currentIndex - ring.start) / (ring.end - ring.start)) * 360;
+        setPointerAngle(deg);
+      }
       document.querySelectorAll(".ring-label").forEach(el => el.classList.toggle("active", Number(el.dataset.index) === currentIndex));
       buildList(searchInput.value);
+    }
 
-      if (seekAudio && syncEnabled && fullAudio.duration) {
+    function selectIndex(idx, seekAudio = false) {
+      updateUIOnly(idx, true);
+      if (seekAudio && fullAudio.duration) {
         manualSeeking = true;
-        fullAudio.currentTime = Math.min(AUDIO_TIMINGS[currentIndex] || 0, fullAudio.duration - 0.5);
-        setTimeout(() => { manualSeeking = false; }, 350);
+        fullAudio.currentTime = (currentIndex / ASMA.length) * fullAudio.duration;
+        setTimeout(() => { manualSeeking = false; }, 250);
       }
     }
 
-    function buildTimings() {
-      const total = Number.isFinite(fullAudio.duration) && fullAudio.duration > 20 ? fullAudio.duration : 157;
-      const lastSeedIdx = SEED_TIMINGS.length - 1;
-      const lastSeedTime = SEED_TIMINGS[lastSeedIdx];
-      const remainingNames = ASMA.length - SEED_TIMINGS.length;
-      const step = (total - lastSeedTime) / remainingNames;
+    function animateWithAudio() {
+      if (fullAudio.paused || fullAudio.ended) return;
+      const dur = Number.isFinite(fullAudio.duration) && fullAudio.duration > 0 ? fullAudio.duration : 157;
+      const progress = Math.min(Math.max(fullAudio.currentTime / dur, 0), 0.9999);
+      const idx = Math.floor(progress * ASMA.length);
 
-      AUDIO_TIMINGS = ASMA.map((_, i) => {
-        if (i < SEED_TIMINGS.length) return SEED_TIMINGS[i];
-        return lastSeedTime + (i - lastSeedIdx) * step;
-      });
-      audioNote.textContent = `مزامنة نشطة (${Math.round(total)}ث • ~${step.toFixed(1)}ث/اسم)`;
-    }
-
-    function syncTick() {
-      if (syncEnabled && !manualSeeking && !fullAudio.paused) {
-        const t = fullAudio.currentTime;
-        let idx = 0;
-        for (let i = 0; i < AUDIO_TIMINGS.length; i++) {
-          if (t >= AUDIO_TIMINGS[i]) idx = i;
-          else break;
-        }
-        if (idx !== currentIndex) selectIndex(idx, false);
+      if (continuousMode) {
+        setPointerAngle(progress * 360 * 3);
       }
-      if (!fullAudio.paused) rafId = requestAnimationFrame(syncTick);
+      if (idx !== currentIndex && !manualSeeking) {
+        updateUIOnly(idx, !continuousMode);
+      }
+      audioNote.textContent = `يُشغّل: ${Math.floor(fullAudio.currentTime)}ث / ${Math.floor(dur)}ث`;
+      rafId = requestAnimationFrame(animateWithAudio);
     }
 
-    fullAudio.addEventListener("loadedmetadata", buildTimings);
     fullAudio.addEventListener("play", () => {
-      buildTimings();
+      setPointerAngle(12); // دفعة فورية لحظة الضغط على التشغيل
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(syncTick);
+      rafId = requestAnimationFrame(animateWithAudio);
     });
-    fullAudio.addEventListener("pause", () => cancelAnimationFrame(rafId));
-    fullAudio.addEventListener("ended", () => cancelAnimationFrame(rafId));
-    fullAudio.addEventListener("error", () => { audioNote.textContent = "تعذر تحميل ./asma-full.mp3"; });
+    fullAudio.addEventListener("pause", () => {
+      cancelAnimationFrame(rafId);
+      audioNote.textContent = "متوقف مؤقتاً";
+    });
+    fullAudio.addEventListener("ended", () => {
+      cancelAnimationFrame(rafId);
+      setPointerAngle(0);
+      audioNote.textContent = "انتهى التشغيل";
+    });
+    fullAudio.addEventListener("error", () => {
+      audioNote.textContent = "تعذر تحميل ./asma-full.mp3";
+    });
 
-    syncBtn.addEventListener("click", () => {
-      syncEnabled = !syncEnabled;
-      syncBtn.textContent = syncEnabled ? "مزامنة السهم: تشغيل" : "مزامنة السهم: إيقاف";
-      audioNote.textContent = syncEnabled ? "مزامنة الصوت: مفعّلة" : "مزامنة الصوت: متوقفة";
+    modeBtn.addEventListener("click", () => {
+      continuousMode = !continuousMode;
+      modeBtn.textContent = continuousMode ? "الوضع: دوران مستمر" : "الوضع: قفز للأسماء";
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => selectIndex(currentIndex + 1, true));
@@ -366,7 +369,8 @@
       subhaCounts[currentIndex] = 0; subhaCountEl.textContent = "العدّاد: 0";
     });
     searchInput.addEventListener("input", () => buildList(searchInput.value));
-    buildWheel(); selectIndex(0, false);
+    buildWheel();
+    updateUIOnly(0, true);
   </script>
 </body>
 </html>
