@@ -83,6 +83,12 @@
       cursor: pointer;
     }
 
+    .top-btn.wake-on {
+      background: rgba(45, 125, 53, 0.45);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
     .white-area {
       flex: 1;
       display: flex;
@@ -543,6 +549,7 @@
     <header class="top-bar">
       <h1 class="top-title">تحفيظ القرآن الكريم</h1>
       <div class="top-actions">
+        <button id="wakeLockBtn" class="top-btn wake-on" type="button" title="إبقاء الشاشة مضاءة">💡 شاشة</button>
         <button id="fontMinusBtn" class="top-btn" type="button" title="تصغير الخط">A-</button>
         <button id="fontPlusBtn" class="top-btn" type="button" title="تكبير الخط">A+</button>
         <button id="openSettingsBtn" class="top-btn" type="button">الإعدادات ⚙</button>
@@ -594,6 +601,10 @@
       <div>
         <div class="field-label">تلوين التجويد (محدود)</div>
         <button id="tajweedBtn" class="leather-btn" type="button">إيقاف</button>
+      </div>
+      <div>
+        <div class="field-label">إبقاء الشاشة مضاءة</div>
+        <button id="wakeSettingBtn" class="leather-btn" type="button">مفعل (شاشة مستمرة)</button>
       </div>
       <div>
         <div class="field-label">التحميل المسبق للنطاق</div>
@@ -821,6 +832,8 @@
       : RECITERS[0].id;
     let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
     let tajweedEnabled = localStorage.getItem("q_tajweed") === "1";
+    let keepScreenOn = localStorage.getItem("q_keep_screen") !== "0";
+    let wakeLockSentinel = null;
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
     let speedIdx = loadSavedInt("q_speed_idx", 2, SPEEDS.length);
     let ayahRepeatIdx = loadSavedInt("q_ayah_rep_idx", 0, AYAH_REPEATS.length);
@@ -855,10 +868,84 @@
     const audioStatus = document.getElementById("audioStatus");
     const playPauseBtn = document.getElementById("playPauseBtn");
     const tajweedBtn = document.getElementById("tajweedBtn");
+    const wakeLockBtn = document.getElementById("wakeLockBtn");
+    const wakeSettingBtn = document.getElementById("wakeSettingBtn");
     const downloadRangeBtn = document.getElementById("downloadRangeBtn");
     const downloadStatus = document.getElementById("downloadStatus");
     const clearAudioCacheBtn = document.getElementById("clearAudioCacheBtn");
     const cacheManageStatus = document.getElementById("cacheManageStatus");
+
+    function updateWakeButtons() {
+      wakeLockBtn.classList.toggle("wake-on", keepScreenOn);
+      wakeLockBtn.textContent = keepScreenOn ? "💡 شاشة" : "💤 شاشة";
+      wakeSettingBtn.textContent = keepScreenOn ? "مفعل (شاشة مستمرة)" : "متوقف";
+    }
+
+    async function requestWakeLock() {
+      if (!keepScreenOn) return;
+      try {
+        if ("wakeLock" in navigator && document.visibilityState === "visible") {
+          if (wakeLockSentinel) return;
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch {}
+    }
+
+    async function toggleKeepScreenOn() {
+      keepScreenOn = !keepScreenOn;
+      localStorage.setItem("q_keep_screen", keepScreenOn ? "1" : "0");
+      updateWakeButtons();
+      if (keepScreenOn) {
+        await requestWakeLock();
+        audioStatus.textContent = "تم تفعيل إبقاء الشاشة مضاءة";
+      } else {
+        await releaseWakeLock();
+        audioStatus.textContent = "تم إيقاف إبقاء الشاشة مضاءة";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && keepScreenOn) {
+        requestWakeLock();
+      }
+    });
+
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator)) return;
+      const sur = surahs.find((s) => s.number === currentSurah);
+      const rec = getReciterObj();
+      const ayah = rangeAyahs[currentIndex];
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: sur ? `سورة ${sur.name}${ayah ? ` — الآية ${ayah.numberInSurah}` : ""}` : "تحفيظ القرآن الكريم",
+        artist: rec ? rec.name : "القرآن الكريم",
+        album: "حسام شبكتي"
+      });
+      navigator.mediaSession.setActionHandler("play", () => playPauseBtn.click());
+      navigator.mediaSession.setActionHandler("pause", () => player.pause());
+      navigator.mediaSession.setActionHandler("previoustrack", () => document.getElementById("prevBtn").click());
+      navigator.mediaSession.setActionHandler("nexttrack", () => document.getElementById("nextBtn").click());
+    }
+
+    function preloadNextVerse() {
+      const rec = getReciterObj();
+      if (isMp3QuranReciter(rec)) return;
+      const nextAyah = rangeAyahs[currentIndex + 1];
+      if (!nextAyah) return;
+      const nextUrl = getAudioCandidates(nextAyah, rec)[0];
+      if (nextUrl) cacheUrl(AUDIO_CACHE_NAME, nextUrl).catch(() => {});
+    }
 
     function saveQueue() {
       try { localStorage.setItem("q_queue", JSON.stringify(surahQueue)); } catch {}
@@ -1088,12 +1175,12 @@
         if (seq !== playRequestSeq || playingBasmala || isMp3QuranReciter()) return;
         if (player.paused || segmentFinishedLock) return;
         const dur = player.duration;
-        if (Number.isFinite(dur) && dur > 0.5 && player.currentTime >= dur - 0.12) {
+        if (Number.isFinite(dur) && dur > 1.0 && player.currentTime >= dur - 0.08) {
           segmentFinishedLock = true;
           stopNormalVerseWatcher();
           handlePlaybackEnded();
         }
-      }, 150);
+      }, 400);
     }
 
     function stopSegmentWatcher() {
@@ -1118,7 +1205,7 @@
           player.pause();
           handlePlaybackEnded();
         }
-      }, 50);
+      }, 120);
     }
 
     player.addEventListener("timeupdate", () => {
@@ -1381,6 +1468,7 @@
       document.getElementById("toBtn").textContent = currentSurah ? String(toAyah) : "-";
       tajweedBtn.textContent = tajweedEnabled ? "تشغيل" : "إيقاف";
       tajweedLegend.classList.toggle("show", tajweedEnabled);
+      updateWakeButtons();
       document.getElementById("speedBtn").textContent = SPEEDS[speedIdx].label;
       document.getElementById("ayahRepeatBtn").textContent = formatRepeat(AYAH_REPEATS[ayahRepeatIdx]);
       document.getElementById("waitBtn").textContent = WAIT_MODES[waitIdx].label;
@@ -1439,6 +1527,9 @@
 
     function setPlayIcon(isPlaying) {
       playPauseBtn.textContent = isPlaying ? "❚❚" : "▶";
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+      }
     }
 
     async function seekAndPlayMp3QuranSegment(surahUrl, startSec, endSec, autoPlay, seq) {
@@ -1465,6 +1556,7 @@
         } catch {}
         applyPlaybackRate();
         if (autoPlay) {
+          requestWakeLock();
           player.play().then(() => {
             if (seq === playRequestSeq && activeSegmentEnd !== null) startSegmentWatcher();
           }).catch(() => {
@@ -1493,12 +1585,15 @@
       activeLoadedSurahUrl = "";
       activeSegmentEnd = null;
       activeSegmentDurationSec = 0;
-      player.pause();
-      player.src = url;
-      player.load();
+      if (player.src !== url) {
+        player.pause();
+        player.src = url;
+      }
       applyPlaybackRate();
+      requestWakeLock();
       player.play().then(() => {
         if (seq === playRequestSeq) {
+          preloadNextVerse();
           if (!isMp3QuranReciter() && !playingBasmala) startNormalVerseWatcher(seq);
           if (isFallback) {
             const ayah = rangeAyahs[currentIndex];
@@ -1583,6 +1678,7 @@
       playingBasmala = false;
       isFullSurahNoTiming = false;
       highlightVerse(idx);
+      updateMediaSession();
 
       const rec = getReciterObj();
       const ayah = rangeAyahs[currentIndex];
@@ -1695,6 +1791,7 @@
       stopSegmentWatcher();
       applyPlaybackRate();
       setPlayIcon(true);
+      requestWakeLock();
       if (activeSegmentEnd !== null && !segmentFinishedLock) {
         startSegmentWatcher();
       } else if (!isMp3QuranReciter() && !playingBasmala && !segmentFinishedLock) {
@@ -1799,6 +1896,8 @@
       showScreen("pickerScreen");
     }
 
+    wakeLockBtn.onclick = toggleKeepScreenOn;
+    wakeSettingBtn.onclick = toggleKeepScreenOn;
     document.getElementById("fontPlusBtn").onclick = () => { verseSize = Math.min(60, verseSize + 3); applyFontSize(); };
     document.getElementById("fontMinusBtn").onclick = () => { verseSize = Math.max(26, verseSize - 3); applyFontSize(); };
     document.getElementById("openSettingsBtn").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
@@ -1971,6 +2070,7 @@
           }
         } else {
           applyPlaybackRate();
+          requestWakeLock();
           player.play().then(() => {
             if (activeSegmentEnd !== null) startSegmentWatcher();
             else if (!isMp3QuranReciter() && !playingBasmala) startNormalVerseWatcher(playRequestSeq);
@@ -1998,6 +2098,7 @@
       rangeRepeatDone = 0;
       queuePos = -1;
       setPlayIcon(false);
+      releaseWakeLock();
       highlightVerse(0);
       audioStatus.textContent = "متوقف";
       refreshLabels();
@@ -2007,6 +2108,7 @@
     document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
 
     applyFontSize();
+    updateWakeButtons();
     refreshLabels();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
