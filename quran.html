@@ -784,7 +784,7 @@
       "مكية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مدنية","مدنية","مكية",
       "مكية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
       "مكية","مدنية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية",
-      "مكية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مكية","مدنية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية",
       "مكية","مكية","مكية","مكية","مكية","مكية","مدنية","مدنية","مدنية","مكية",
       "مكية","مكية","مكية","مكية","مدنية","مكية","مدنية","مدنية","مدنية","مدنية",
       "مدنية","مدنية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مكية","مكية",
@@ -840,6 +840,7 @@
     let isFullSurahNoTiming = false;
     let segmentFinishedLock = false;
     let segmentWatcher = null;
+    let normalVerseWatcher = null;
     let playRequestSeq = 0;
     let activeFallbackList = [];
     let activeFallbackIndex = 0;
@@ -1074,11 +1075,33 @@
       return map;
     }
 
+    function stopNormalVerseWatcher() {
+      if (normalVerseWatcher) {
+        clearInterval(normalVerseWatcher);
+        normalVerseWatcher = null;
+      }
+    }
+
+    function startNormalVerseWatcher(seq) {
+      stopNormalVerseWatcher();
+      normalVerseWatcher = setInterval(() => {
+        if (seq !== playRequestSeq || playingBasmala || isMp3QuranReciter()) return;
+        if (player.paused || segmentFinishedLock) return;
+        const dur = player.duration;
+        if (Number.isFinite(dur) && dur > 0.5 && player.currentTime >= dur - 0.12) {
+          segmentFinishedLock = true;
+          stopNormalVerseWatcher();
+          handlePlaybackEnded();
+        }
+      }, 150);
+    }
+
     function stopSegmentWatcher() {
       if (segmentWatcher) {
         clearInterval(segmentWatcher);
         segmentWatcher = null;
       }
+      stopNormalVerseWatcher();
       if (basmalaFallbackTimer) {
         clearTimeout(basmalaFallbackTimer);
         basmalaFallbackTimer = null;
@@ -1475,9 +1498,12 @@
       player.load();
       applyPlaybackRate();
       player.play().then(() => {
-        if (seq === playRequestSeq && isFallback) {
-          const ayah = rangeAyahs[currentIndex];
-          if (ayah) audioStatus.textContent = `تم التشغيل عبر مصدر بديل — الآية ${ayah.numberInSurah}`;
+        if (seq === playRequestSeq) {
+          if (!isMp3QuranReciter() && !playingBasmala) startNormalVerseWatcher(seq);
+          if (isFallback) {
+            const ayah = rangeAyahs[currentIndex];
+            if (ayah) audioStatus.textContent = `تم التشغيل عبر مصدر بديل — الآية ${ayah.numberInSurah}`;
+          }
         }
       }).catch(() => {
         if (seq !== playRequestSeq) return;
@@ -1671,6 +1697,8 @@
       setPlayIcon(true);
       if (activeSegmentEnd !== null && !segmentFinishedLock) {
         startSegmentWatcher();
+      } else if (!isMp3QuranReciter() && !playingBasmala && !segmentFinishedLock) {
+        startNormalVerseWatcher(playRequestSeq);
       }
       if (!playingBasmala && rangeAyahs[currentIndex]) {
         const rec = getReciterObj();
@@ -1935,6 +1963,7 @@
       if (!rangeAyahs.length) { refreshLabels(); showScreen("settingsScreen"); return; }
       if (player.paused) {
         if (segmentFinishedLock || !player.src || player.ended) {
+          segmentFinishedLock = false;
           if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1 && currentIndex === 0 && !isFullSurahNoTiming) {
             playBasmalaThenRange();
           } else {
@@ -1944,6 +1973,7 @@
           applyPlaybackRate();
           player.play().then(() => {
             if (activeSegmentEnd !== null) startSegmentWatcher();
+            else if (!isMp3QuranReciter() && !playingBasmala) startNormalVerseWatcher(playRequestSeq);
           }).catch(() => {
             audioStatus.textContent = "تعذّر تشغيل الصوت";
           });
