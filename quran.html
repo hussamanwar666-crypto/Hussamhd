@@ -865,10 +865,9 @@
     let rangeRepeatIdx = loadSavedInt("q_range_rep_idx", 4, RANGE_REPEATS.length);
     let waitIdx = loadSavedInt("q_wait_idx", 0, WAIT_MODES.length);
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
-    let playingBasmala = false, waitTimer = null, isHandlingPopState = false;
+    let playingBasmala = false, waitTimer = null, basmalaFallbackTimer = null, isHandlingPopState = false;
     let isDownloadingRange = false;
 
-    // حالة التوقيت الدقيق لقراء MP3Quran (العراقيين)
     const timingMemoryCache = new Map();
     let activeLoadedSurahUrl = "";
     let activeSegmentEnd = null;
@@ -1058,6 +1057,10 @@
       if (segmentWatcher) {
         clearInterval(segmentWatcher);
         segmentWatcher = null;
+      }
+      if (basmalaFallbackTimer) {
+        clearTimeout(basmalaFallbackTimer);
+        basmalaFallbackTimer = null;
       }
     }
 
@@ -1470,6 +1473,11 @@
         }
         const timings = await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
         if (seq !== playRequestSeq) return;
+        if (!timings.size) {
+          playingBasmala = false;
+          playVerse(0, true);
+          return;
+        }
         const t0 = timings.get(0);
         const t1 = timings.get(1);
         const surahUrl = buildMp3QuranSurahUrl(rec, currentSurah);
@@ -1496,9 +1504,18 @@
       player.src = buildBasmalaUrl();
       player.load();
       applyPlaybackRate();
+
+      basmalaFallbackTimer = setTimeout(() => {
+        if (seq === playRequestSeq && playingBasmala && player.paused) {
+          playingBasmala = false;
+          playVerse(0, true);
+        }
+      }, 4000);
+
       player.play().catch(() => {
-        audioStatus.textContent = "اضغط ▶ لتشغيل الصوت";
+        stopSegmentWatcher();
         playingBasmala = false;
+        playVerse(0, true);
       });
     }
 
@@ -1534,7 +1551,6 @@
         if (seg && seg.end > seg.start) {
           await seekAndPlayMp3QuranSegment(audioUrl, seg.start, seg.end, auto, seq);
         } else {
-          // في حال لم يتوفر توقيت للآيات لهذه السورة، نشغّل السورة كاملة بسلاسة
           isFullSurahNoTiming = true;
           activeSegmentEnd = null;
           activeSegmentDurationSec = 0;
@@ -1556,7 +1572,19 @@
       applyPlaybackRate();
       if (auto) {
         player.play().catch(() => {
-          audioStatus.textContent = "اضغط ▶ لتشغيل صوت القارئ";
+          if (rec.everyayahFolder && ayah.number) {
+            const fallbackId = rec.id.replace(/^ea\./, "ar.");
+            const fallbackUrl = `https://cdn.islamic.network/quran/audio/128/${fallbackId}/${ayah.number}.mp3`;
+            player.src = fallbackUrl;
+            player.load();
+            player.play().catch(() => {
+              audioStatus.textContent = `تعذّر تشغيل الآية ${ayah.numberInSurah} — جرّب قارئاً آخر`;
+              setPlayIcon(false);
+            });
+          } else {
+            audioStatus.textContent = "اضغط ▶ لتشغيل صوت القارئ";
+            setPlayIcon(false);
+          }
         });
       }
     }
@@ -1619,6 +1647,7 @@
     }
 
     player.onplay = async () => {
+      stopSegmentWatcher();
       applyPlaybackRate();
       setPlayIcon(true);
       if (activeSegmentEnd !== null && !segmentFinishedLock) {
@@ -1646,6 +1675,19 @@
       if (playingBasmala) {
         playingBasmala = false;
         playVerse(currentIndex, true);
+        return;
+      }
+      const rec = getReciterObj();
+      const ayah = rangeAyahs[currentIndex];
+      if (!isFullSurahNoTiming && rec && rec.everyayahFolder && ayah && !String(player.src || "").includes("cdn.islamic.network")) {
+        const fallbackId = rec.id.replace(/^ea\./, "ar.");
+        const fallbackUrl = `https://cdn.islamic.network/quran/audio/128/${fallbackId}/${ayah.number}.mp3`;
+        player.src = fallbackUrl;
+        player.load();
+        player.play().catch(() => {
+          audioStatus.textContent = "تعذّر تحميل صوت القارئ — تحقق من الاتصال أو جرّب قارئاً آخر";
+          setPlayIcon(false);
+        });
         return;
       }
       audioStatus.textContent = "تعذّر تحميل صوت القارئ — تحقق من الاتصال أو جرّب قارئاً آخر";
@@ -1786,6 +1828,7 @@
           clearWait();
           stopSegmentWatcher();
           playingBasmala = false;
+          segmentFinishedLock = false;
           isFullSurahNoTiming = false;
           activeLoadedSurahUrl = "";
           activeSegmentEnd = null;
