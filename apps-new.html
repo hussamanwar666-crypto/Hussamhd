@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
   <title>حسام شبكتي — متجر التطبيقات</title>
   <style>
     :root {
@@ -17,6 +18,9 @@
       --accent-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
       --radius: 22px;
       --focus-ring: #2563eb;
+      --danger: #dc2626;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-ink: #b45309;
     }
 
     html[data-theme="dark"] {
@@ -29,9 +33,15 @@
       --soft: #1e293b;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
       --focus-ring: #60a5fa;
+      --warn-ink: #fbbf24;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
 
     body {
       background: var(--bg-grad);
@@ -42,7 +52,11 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .app-card:focus-visible {
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .app-card:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
@@ -104,8 +118,10 @@
       letter-spacing: 1px;
       background: var(--accent-grad);
       -webkit-background-clip: text;
+      background-clip: text;
       color: transparent;
       direction: ltr;
+      display: inline-block;
     }
 
     .date-pill {
@@ -142,6 +158,7 @@
       color: var(--ink);
       font-size: 0.96rem;
       padding: 8px 10px;
+      min-width: 0;
     }
 
     .primary-btn {
@@ -160,6 +177,15 @@
       justify-content: center;
     }
 
+    .primary-btn[disabled],
+    .primary-btn.disabled {
+      background: var(--soft);
+      color: var(--muted);
+      cursor: not-allowed;
+      pointer-events: none;
+      border: 1px solid var(--card-border);
+    }
+
     .recent-box {
       background: var(--card);
       border: 1px solid var(--card-border);
@@ -170,8 +196,31 @@
       display: none;
     }
 
-    .recent-title { font-size: 0.88rem; font-weight: 800; margin-bottom: 8px; color: var(--muted); }
+    .recent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .recent-title { font-size: 0.88rem; font-weight: 800; color: var(--muted); }
+
+    .clear-recent-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .clear-recent-btn:hover { color: var(--danger); background: var(--soft); }
+
     .recent-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+
     .recent-chip {
       border: 1px solid var(--card-border);
       background: var(--soft);
@@ -230,7 +279,7 @@
     }
 
     .apps-grid.compact {
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
       gap: 10px;
     }
 
@@ -249,6 +298,8 @@
       cursor: pointer;
       transition: transform 0.18s ease;
     }
+
+    .apps-grid.compact .app-card { padding: 40px 10px 12px; }
 
     .app-card::before {
       content: "";
@@ -275,7 +326,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 2;
     }
+
+    .apps-grid.compact .fav-btn { top: 10px; right: 8px; width: 28px; height: 28px; font-size: 0.9rem; }
 
     .fav-btn.is-fav {
       color: #f59e0b;
@@ -294,7 +348,14 @@
       padding: 3px 8px;
       border-radius: 999px;
       direction: ltr;
+      max-width: calc(100% - 62px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      z-index: 2;
     }
+
+    .apps-grid.compact .version-badge { top: 11px; left: 8px; font-size: 0.68rem; padding: 2px 7px; max-width: calc(100% - 50px); }
 
     .app-icon-wrap {
       width: 76px;
@@ -306,25 +367,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 12px 0 10px;
+      margin: 18px 0 10px;
       font-size: 1.5rem;
       font-weight: 800;
       color: var(--card-accent, #2563eb);
+      flex-shrink: 0;
     }
 
-    .apps-grid.compact .app-icon-wrap { width: 60px; height: 60px; border-radius: 16px; }
+    .apps-grid.compact .app-icon-wrap { width: 58px; height: 58px; border-radius: 16px; margin: 4px 0 8px; }
     .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
-    .app-name { font-size: 1.06rem; font-weight: 800; margin-bottom: 4px; }
-    .apps-grid.compact .app-name { font-size: 0.92rem; }
+    .app-name { font-size: 1.06rem; font-weight: 800; margin-bottom: 4px; word-break: break-word; }
+    .apps-grid.compact .app-name { font-size: 0.9rem; margin-bottom: 8px; }
 
     .app-note {
       font-size: 0.86rem;
       color: var(--muted);
       line-height: 1.5;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       min-height: 2.5em;
@@ -332,8 +395,25 @@
 
     .apps-grid.compact .app-note { display: none; }
 
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .apps-grid.compact .code-pill { font-size: 0.72rem; padding: 3px 8px; margin-bottom: 8px; }
+
     .card-actions { display: flex; gap: 6px; width: 100%; margin-top: auto; flex-wrap: wrap; }
-    .card-actions .primary-btn { flex: 1; padding: 10px 10px; }
+    .card-actions .primary-btn { flex: 1; padding: 10px 10px; min-width: 72px; }
 
     .mini-btn {
       border: 1px solid var(--card-border);
@@ -349,6 +429,11 @@
       align-items: center;
       justify-content: center;
       min-height: 38px;
+    }
+
+    .mini-btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .empty { display: none; text-align: center; padding: 36px 16px; color: var(--muted); font-weight: 700; }
@@ -373,11 +458,19 @@
       border: 1px solid var(--card-border);
       border-radius: 26px 26px 20px 20px;
       padding: 18px 18px 22px;
-      box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
       text-align: center;
     }
 
-    .sheet-handle { width: 48px; height: 5px; border-radius: 999px; background: var(--muted); opacity: 0.35; margin: 0 auto 14px; }
+    .sheet-handle {
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.35;
+      margin: 0 auto 14px;
+    }
+
     .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .sheet-actions .primary-btn { grid-column: 1 / -1; padding: 12px; }
 
@@ -394,6 +487,13 @@
       font-weight: 700;
       display: none;
       z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    @media (max-width: 420px) {
+      .hero-top { justify-content: center; }
+      .apps-grid { grid-template-columns: 1fr; }
+      .apps-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -402,12 +502,12 @@
     <header class="hero">
       <div class="hero-top">
         <div class="brand">
-          <img class="avatar" src="./FB_IMG_1790162292059.jpg" alt="حسام" onerror="this.style.display='none'" />
+          <img id="brandAvatar" class="avatar" src="./FB_IMG_1790162292059.jpg" alt="حسام" />
           <span>حسام شبكتي</span>
         </div>
         <div class="top-actions">
-          <button id="viewToggle" class="icon-btn" type="button">شبكة سريعة</button>
-          <button id="themeToggle" class="icon-btn" type="button">🌙 داكن</button>
+          <button id="viewToggle" class="icon-btn" type="button" aria-label="تبديل وضع العرض">شبكة سريعة</button>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="تبديل المظهر">🌙 داكن</button>
         </div>
       </div>
       <div id="clock" class="clock">--:--:--</div>
@@ -416,29 +516,32 @@
     </header>
 
     <section class="panel">
+      <form id="codeForm" class="bar">
+        <input id="codeInput" type="text" placeholder="أدخل كود Downloader أو رابط مباشر..." autocomplete="off" aria-label="كود Downloader أو رابط مباشر" />
+        <button id="openCodeBtn" class="primary-btn" type="submit">فتح</button>
+      </form>
       <div class="bar">
-        <input id="codeInput" type="text" placeholder="أدخل كود Downloader أو رابط مباشر..." />
-        <button id="openCodeBtn" class="primary-btn" type="button">فتح</button>
-      </div>
-      <div class="bar">
-        <input id="searchInput" type="search" placeholder="ابحث عن تطبيق أو إصدار أو وصف..." />
+        <input id="searchInput" type="search" placeholder="ابحث عن تطبيق أو إصدار أو وصف..." aria-label="البحث عن تطبيق" />
       </div>
     </section>
 
-    <section id="recentBox" class="recent-box">
-      <div class="recent-title">الأخيرة على جهازك</div>
+    <section id="recentBox" class="recent-box" aria-label="التطبيقات الأخيرة">
+      <div class="recent-header">
+        <div class="recent-title">الأخيرة على جهازك</div>
+        <button id="clearRecentBtn" class="clear-recent-btn" type="button">مسح السجل</button>
+      </div>
       <div id="recentList" class="recent-list"></div>
     </section>
 
     <div class="toolbar">
-      <div id="filters" class="filters"></div>
+      <div id="filters" class="filters" role="tablist" aria-label="تصنيفات التطبيقات"></div>
       <div class="toolbar-right">
         <select id="sortSelect" class="sort-select" aria-label="ترتيب التطبيقات">
           <option value="default">الترتيب الافتراضي</option>
           <option value="newest">الأحدث إضافة</option>
           <option value="name">أبجدي (أ - ي)</option>
         </select>
-        <div id="countBadge" class="count-badge"></div>
+        <div id="countBadge" class="count-badge" aria-live="polite"></div>
       </div>
     </div>
 
@@ -447,12 +550,13 @@
   </div>
 
   <div id="sheetBackdrop" class="sheet-backdrop">
-    <div class="sheet" role="dialog" aria-modal="true">
+    <div id="sheetDialog" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
       <div class="sheet-handle"></div>
       <div id="sheetIcon" class="app-icon-wrap" style="margin:0 auto 10px;"></div>
       <h2 id="sheetName" class="app-name"></h2>
       <div id="sheetMeta" class="date-pill"></div>
       <p id="sheetNote" class="app-note" style="display:block;min-height:auto;margin-bottom:10px;"></p>
+      <button id="sheetCodeBtn" class="code-pill" type="button" style="display:none;margin:0 auto 10px;"></button>
       <div class="sheet-actions">
         <a id="sheetDownload" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer">تحميل التطبيق (APK)</a>
         <a id="sheetPlayer" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">المشغل</a>
@@ -463,71 +567,145 @@
     </div>
   </div>
 
-  <div id="toast" class="toast">تم النسخ</div>
+  <div id="toast" class="toast" role="status" aria-live="polite">تم النسخ</div>
 
   <script>
     const apps = [
-      { name: "SmartTube", category: "بث ومشاهدة", note: "يوتيوب للشاشات V32.68", version: "V32.68", color: "#dc2626", iconImg: "./smarttube.jpg", url: "https://www.mediafire.com/file/38fktdjaksvmkgz/SmartTube_32.68.apk/file" },
-      { name: "Otf TV", category: "بث ومشاهدة", note: "للموبايل والشاشة V3.2", version: "V3.2", color: "#0284c7", iconImg: "./otf-tv.webp", url: "https://drive.google.com/uc?export=download&id=1DjXmXiGYJrJN5oS0dTiEKQahcJWMOvuO" },
-      { name: "Reezn", category: "بث ومشاهدة", note: "تطبيق مميز", version: "APK", color: "#7c3aed", iconImg: "./reezn.webp", url: "https://www.mediafire.com/file/6br3ty884v6x30g/Reezn+(1)+(1).apk/file" },
-      { name: "ياسين الأسود", category: "بث ومشاهدة", note: "الإصدار 3.4", version: "v3.4", color: "#0284c7", iconImg: "./yacine.jpg", url: "https://www.mediafire.com/file/koagsnikp6ds7kw/Yacine_TV_Black_3.4.apk/file" },
-      { name: "CEE TV", category: "بث ومشاهدة", note: "تطبيق شاشات Android TV", version: "Leanback", color: "#2e7d32", iconImg: "./cee.jpg", url: "https://www.mediafire.com/file/asowblwa119g3ft/CEE%252BLeanback_Last%25282%2529.apk/file" },
-      { name: "سينمانا الأصلية", category: "سينما", note: "الإصدار 5.3.3 الأصلي", version: "v5.3.3", color: "#0d47a1", iconImg: "./cinemana .png", url: "https://www.mediafire.com/file/7cnmatdqx37odh4/cinemana_5.3.3.apk/file" },
-      { name: "Drama Live", category: "بث ومشاهدة", note: "الإصدار 13.0.3", version: "v13.0.3", color: "#00838f", iconImg: "./drama live .jpg", url: "https://www.mediafire.com/file/4a5r37eeyzcscaj/Drama_Live_13.0.3.apk/file" },
-      { name: "تركي مود", category: "سينما", note: "الإصدار 1.0.13", version: "v1.0.13", color: "#ad1457", iconImg: "./تركي مود.jpg", url: "https://www.mediafire.com/file/o5o90fmqn3fof2o/%25D8%25AA%25D8%25B1%25D9%2583%25D9%258A+%25D9%2588%25D8%25AF_1.0.13.apk/file" },
-      { name: "MBC Shahid", category: "سينما", note: "الإصدار 8.11.0", version: "v8.11.0", color: "#10b981", iconImg: "./mbc Shahid .webp", url: "https://www.mediafire.com/file/65nubsb5qpnc1lb/MBC+Shahid_8.11.0.apk/file" },
-      { name: "تطبيق AKO TV", category: "بث ومشاهدة", note: "مع المشغل الخاص V2.4.7", version: "V2.4.7", color: "#f43f5e", iconImg: "./AKO.png", url: "https://www.mediafire.com/file/vbissahmueuy9io/ako_tv_2.4.7.apk/file", playerUrl: "https://www.mediafire.com/file/jnaxqpisrmlggyc/akoplayer_8.3.18.apk/file", playerLabel: "المشغل" },
-      { name: "Cinema Box Android TV", category: "سينما", note: "للابلاغ والكيبل الضوئي V4.2.20", version: "V4.2.20", color: "#3b82f6", iconImg: "./cinema box .webp", url: "https://www.mediafire.com/file/ilgmihcor76c231/Cinema+Box+Android+TV_4.2.20.apk/file" },
-      { name: "متجر تطبيقات Bazaar", category: "أدوات", note: "الإصدار 30.1.0", version: "v30.1.0", color: "#ef4444", iconImg: "./bazaar.jpg", url: "https://www.mediafire.com/file/jq2sbuodcggfd6n/Bazaar_30.1.0.apk/file" },
-      { name: "FX File Explorer Pro", category: "أدوات", note: "مدير الملفات", version: "v9.0.1.2", color: "#475569", iconImg: "", url: "https://www.mediafire.com/file/8yukhh04er7x5jv/FX+File+Explorer+Pro_9.0.1.2+%25281%2529+%25281%2529.apk/file" },
-      { name: "SportzX", category: "بث ومشاهدة", note: "سبورتز اكس رياضة", version: "v3.2", color: "#16a34a", iconImg: "./sportz.png", url: "https://www.mediafire.com/file/bqpvz1pqxe2c121/SportzX_3.2.apk/file" },
-      { name: "Lookr", category: "بث ومشاهدة", note: "تطبيق مشاهدة", version: "v 3.0.16", color: "#2563eb", iconImg: "./LOOKR.jpg", url: "https://www.mediafire.com/file/8labyn85koyuk23/Lookr_3.0.16.0706.03+%281%29.apk/file" },
-      { name: "See Drama", category: "سينما", note: "دراما ومسلسلات", version: "v 5.46", color: "#db2777", iconImg: "./see drama .jpg", url: "https://www.mediafire.com/file/guvrpo3akry132p/SEE+DRAMA_5.46.apk/file" },
-      { name: "ATV Launcher", category: "أدوات", note: "واجهة شاشات التلفاز", version: "v 0.0.11", color: "#4f46e5", iconImg: "./ATV.png", url: "https://www.mediafire.com/file/kbthwcgp97e6htw/ATV+Launcher_0.0.11-free.apk/file" },
-      { name: "Aptoide (شاشات)", category: "أدوات", note: "متجر تطبيقات للشاشات", version: "v 4.3.0", color: "#ea580c", iconImg: "./Aptoide .jpg", url: "https://www.mediafire.com/file/32hrj42xo1p4kwg/Aptoide_4.3.0.apk/file" },
-      { name: "أفلامي", category: "سينما", note: "يعمل فقط على شبكة نور البداية", version: "TV v1", color: "#16a34a", iconImg: "./افلامي.jpg", url: "https://www.mediafire.com/file/4pfqvxbov6zj3op/aflaame-tv-1.apk/file" },
-      { name: "Ako", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "v2.4.37", color: "#dc2626", iconImg: "./AKO.png", url: "https://www.mediafire.com/file/21lam3ye7ig4gmk/ako_tv_2.4.37.apk/file" },
-      { name: "مشغل Ako", category: "مشغلات", note: "مشغل وسائط للتلفاز", version: "v8.3.38", color: "#d97706", iconImg: "./AKO.png", url: "https://www.mediafire.com/file/2st3kg39zz7s0jo/AKO_PLAYER_8.3.38_72.apk/file" },
-      { name: "عبود تيفي", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "APK", color: "#0284c7", iconImg: "./عبود تيفي.jpg", url: "https://www.mediafire.com/file/f3z76ao465htbdb/Abood-TV.apk/file" },
-      { name: "Zetflix", category: "سينما", note: "أفلام ومسلسلات", version: "v1.6.53", color: "#dc2626", iconImg: "./Zetflix.jpg", url: "https://www.mediafire.com/file/8kmf1ldszv9dlbg/Zetflix_1.6.53+(1).apk/file" },
-      { name: "Play Store", category: "أدوات", note: "متجر التطبيقات", version: "v1.0", color: "#2563eb", iconImg: "./Google play.jpg", url: "https://www.mediafire.com/file/iwl82caovzl9psu/Play+Store_1.0.apk/file" },
-      { name: "سينمانا", category: "سينما", note: "تطبيق سينمانا", version: "v5.3.3", color: "#0d47a1", iconImg: "./Cinemana.jpg", url: "https://www.mediafire.com/file/729xuq7jb53n3v5/سينمانا_5.3.3+(1).apk/file" },
-      { name: "HiTV", category: "سينما", note: "أفلام ومسلسلات آسيوية وعالمية", version: "v3.13.2", color: "#0ea5e9", iconImg: "./Hitv.jpg", url: "https://www.mediafire.com/file/o1373l6k0ixe0uj/HiTV_3.13.2+(1).apk/file" },
-      { name: "Riyo TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "v2.0.0", color: "#7c3aed", iconImg: "./Riyo tv.jpg", url: "https://www.mediafire.com/file/6358c9439shdufl/Riyo+TV_2.0.0.apk/file" },
-      { name: "Go tv max", category: "سينما", note: "أفلام مسلسلات مباريات", version: "v3.9", color: "#2563eb", iconImg: "./go tv max.jpg", url: "https://www.mediafire.com/file/ftkjfdkqi4tatvs/Go+Tv+Max+v3.9.apk/file" },
-      { name: "بغداديون TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "v6.3.1", color: "#0284c7", iconImg: "./بغداديون.jpg", url: "https://www.mediafire.com/file/huq1t7e9xk6mbtx/%25D8%25A8%25D8%25BA%25D8%25AF%25D8%25A7%25D8%25AF%25D9%258A%25D9%2588%25D9%2586-tv-6-3-1.apk/file" },
-      { name: "Movie VIP", category: "سينما", note: "أفلام ومسلسلات V4.0.6", version: "V4.0.6", color: "#9333ea", iconImg: "./movie box.jpg", url: "https://www.mediafire.com/file/fzuqoycn57u9no2/Movie+VIP_V4.0.6+(2).apk/file" },
-      { name: "Movie VIP (رابط بديل)", category: "سينما", note: "نسخة احتياطية V4.0.6", version: "V4.0.6", color: "#7c3aed", iconImg: "./movie box.jpg", url: "https://www.mediafire.com/file/ydjio5n6f2zkqxf/Movie+VIP_V4.0.6+(2).apk/file" },
-      { name: "FLASH TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة v2.0", version: "v2.0", color: "#ef4444", iconImg: "./flash tv.png", url: "https://www.mediafire.com/file/0uv951tf1kruj9p/FLASH+TV_2.0+(1).apk/file" },
-      { name: "Anime Lore", category: "سينما", note: "أنمي وأفلام ومسلسلات v1.1.13", version: "v1.1.13", color: "#e11d48", iconImg: "./anime lore .jpg", url: "https://www.mediafire.com/file/qwnr65iiupcbgk2/Anime+Lore_1.1.13.apk/file" },
-      { name: "ALBASHA TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة V6.0.5", version: "V6.0.5", color: "#059669", iconImg: "./albasha tv.jpg", url: "https://www.mediafire.com/file/0sve55mzby0tvio/ALBASHA_TV_V6.0.5+(1).apk/file" },
-      { name: "Anime Witcher", category: "سينما", note: "أنمي وأفلام ومسلسلات v1.5.0", version: "v1.5.0", color: "#9333ea", iconImg: "./anime wicher.jpg", url: "https://www.mediafire.com/file/v6jgvz2mm4nqvor/Anime-Witcher-v1.5.0.apk/file" },
-      { name: "Plusar TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "APK", color: "#0ea5e9", iconImg: "./plusar tv.png", url: "https://www.mediafire.com/file/rix24x1chkas2tg/Plusar-tv.apk/file" },
-      { name: "عالم الدراما", category: "سينما", note: "دراما ومسلسلات مع مشغل DW Player", version: "V4.2", color: "#db2777", iconImg: "./drama world .webp", url: "https://www.mediafire.com/file/ixrjy0c7plrig7r/عالم+الدراما_V4.2.apk/file", playerUrl: "https://play.google.com/store/apps/details?id=com.dwplayer.app", playerLabel: "DW Player" },
-      { name: "Prime TV OTT", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة 2.6.0", version: "v2.6.0", color: "#0284c7", iconImg: "./prime tv.jpg", url: "https://www.mediafire.com/file/23qd1ssy18srkds/PrimeTV+OTT_2.6.0.apk/file" },
-      { name: "Cinemana Z", category: "أفلام ومسلسلات", note: "تطبيق أفلام ومسلسلات", version: "5.3.3", color: "#dc2626", iconImg: "./cinemana z.png", url: "https://www.mediafire.com/file/v9yzi7f7par0gco/Cinemana-Z-5.3.3-by-66ZONE.apk/file" },
-      { name: "عراق ماكس برو", category: "بث ومشاهدة", note: "الإصدار 3.0.0", version: "v3.0.0", color: "#0284c7", iconImg: "./عراق ماكس برو.jpg", url: "https://www.mediafire.com/file/onnwbrvf2ibjz9c/%25D8%25B9%25D8%25B1%25D8%25A7%25D9%2582+%25D9%2585%25D8%25A7%25D9%2583%25D8%25B3+%25D8%25A8%25D8%25B1%25D9%2588_3.0.0.apk/file" },
-      { name: "عائلتنا TV", category: "بث ومشاهدة", note: "الإصدار 6.7.0", version: "v6.7.0", color: "#0284c7", iconImg: "./عائلتنا tv.jpg", url: "https://www.mediafire.com/file/az6iztm5hx7z5an/عائلتنا+TV_6.7.0.apk/file" },
-      { name: "BEST TV", category: "بث ومشاهدة", note: "الإصدار 9.8", version: "v9.8", color: "#0284c7", iconImg: "./best tv.jpg", url: "https://www.mediafire.com/file/8kx4bb7fkpnwb13/BEST+TV_9.8.apk/file" },
-      { name: "EGYBEST", category: "بث ومشاهدة", note: "الإصدار 28.0.0", version: "v28.0.0", color: "#dc2626", iconImg: "./Egybest .jpg", url: "https://www.mediafire.com/file/vx64e04v0jf9qpp/Egybest_28.0.0.apk/file" },
-      { name: "احمد ال علي", category: "بث ومشاهدة", note: "تطبيق احمد ال علي", version: "v1.0", color: "#0284c7", iconImg: "./احمد ال علي.jpg", url: "https://www.mediafire.com/file/rprsuut1uxeybtf/Ahmed-AL-Ali.apk/file" },
-      { name: "Cinemana X", category: "سينما", note: "الإصدار v2", version: "v2", color: "#1f2937", iconImg: "./cinemana x.png", url: "https://www.mediafire.com/file/msydrpkiqtmvfzx/Cinemana+X+(v2).apk/file" },
-      { name: "عائلتنا TV (تحديث)", category: "بث ومشاهدة", note: "الإصدار v6.8.2", version: "v6.8.2", color: "#059669", iconImg: "./عائلتنا.jpg", url: "https://www.mediafire.com/file/example/aailatna_6.8.2.apk/file" },
-      { name: "GENRAL TV", category: "بث ومشاهدة", note: "الإصدار 2.19", version: "v2.19", color: "#2563eb", iconImg: "./general tv.jpg", url: "https://www.mediafire.com/file/608lx1leskmuf2l/GENRAL+TV_2.19+(2).apk/file" },
-      { name: "Falcon TV", category: "بث ومشاهدة", note: "الإصدار 2.6", version: "v2.6", color: "#d97706", iconImg: "./falcon tv.jpg", url: "https://www.mediafire.com/file/cy8yvh9r5ucebav/Falcon+TV_2.6.apk/file" },
-      { name: "ميكس كرتون", category: "أطفال", note: "الإصدار 1.0.1 • كود التفعيل: 2727", version: "v1.0.1", color: "#f59e0b", iconImg: "./Mix-cartoon.jpg.jpg", url: "https://www.mediafire.com/file/b3w61w355nlmyef/ميكس+كرتون_1.0.1.apk/file" },
-      { name: "Google Chrome", category: "أدوات", note: "متصفح الإنترنت للشاشات والموبايل v95.0.4638.74", version: "v95.0.4638.74", color: "#2563eb", iconImg: "./Google Chrome.jpg", url: "https://www.mediafire.com/file/pwpg0k9l9kbrl9i/Google_Chrome_v95.0.4638.74.apk/file" },
-      { name: "Oscar TV", category: "بث ومشاهدة", note: "مع المشغل TDM 2.2.4", version: "v1.1.7", color: "#dc2626", iconImg: "./oscar tv.webp", url: "https://www.mediafire.com/file/h01anpcg549j7fj/Oscar+TV_1.1.7.apk/file", playerUrl: "https://www.mediafire.com/file/9sh1efjhvpfns7i/TDM_2.2.4.apk/file", playerLabel: "المشغل" },
-      { name: "سينمانا (إيرثلنك)", category: "سينما", note: "الإصدار 6.1.0 • يعمل فقط على شبكة إيرثلنك", version: "v6.1.0", color: "#0d47a1", iconImg: "./سينمانا.png", url: "https://www.mediafire.com/file/8pibmxrwrxj4w8m/سينمانا_6.1.0+(1).apk/file" },
-      { name: "ClipBox", category: "بث ومشاهدة", note: "تطبيق مشاهدة ووسائط", version: "v1.6.3.2", color: "#dc2626", iconImg: "./clip box.png", url: "https://www.mediafire.com/file/81amfhnxi7w898a/ClipBox_1.6.3.2.apk/file" },
-      { name: "BLACK BOX", category: "بث ومشاهدة", note: "تطبيق مشاهدة وبث", version: "APK", color: "#111827", iconImg: "./black box.png", url: "https://www.mediafire.com/file/1g7c0j3lpoqpj60/base+(1)+(3).apk/file" },
-      { name: "Sky Player TV", category: "مشغلات", note: "متوفر على Google Play • كود التفعيل: 27277", version: "Play Store", color: "#0284c7", iconImg: "./sky player.png", url: "https://play.google.com/store/apps/details?id=com.skyplayertv.madhoun" },
-      { name: "توجيه القبلة", category: "أدوات", note: "تطبيق لتحديد اتجاه القبلة", version: "v9.8", color: "#059669", iconImg: "./اتجاه القبلة.jpg", url: "https://www.mediafire.com/file/ld1yz7da5bt5hbi/توجيه+القبلة_9.8.apk/file" },
-      { name: "القرآن الكريم", category: "أدوات", note: "تطبيق القرآن الكريم", version: "v9.8", color: "#15803d", iconImg: "./quran-card.jpg", url: "https://www.mediafire.com/file/t156fud28ij9gqv/قران+الكريم_9.8.apk/file" },
-      { name: "ضبط إشارة ستلايت", category: "أدوات", note: "تطبيق لضبط إشارة الستالايت", version: "v9.8", color: "#0284c7", iconImg: "./تحديد موقع الستالايت.jpg", url: "https://www.mediafire.com/file/sn7gcpst4ydj378/ضبط+إشارة+ستلايت_9.8.apk/file" },
-      { name: "Be Live Pro", category: "بث ومشاهدة", note: "مع المشغل الخاص V20.22", version: "V20.22", color: "#111827", iconImg: "./belive tv.jpg", url: "https://www.mediafire.com/file/5yn02o74ovi8ah0/BeLivePro-20.22.apk/file", playerUrl: "https://www.mediafire.com/file/u5lou1mmas65fr3/BLPlayer-8.13.apk/file", playerLabel: "المشغل" },
-      { name: "Stardust TV", category: "سينما", note: "أفلام ومسلسلات V2.45.1", version: "v2.45.1", color: "#db2777", iconImg: "./stardust tv.jpg", url: "https://www.mediafire.com/file/bh5qxlj8u6xz0dr/Stardust-tv-v2.45.1.apk/file" }
+      { id: "smarttube", name: "SmartTube", category: "بث ومشاهدة", note: "يوتيوب للشاشات V32.68", version: "V32.68", color: "#dc2626", iconImg: "./smarttube.jpg", url: "https://www.mediafire.com/file/38fktdjaksvmkgz/SmartTube_32.68.apk/file" },
+      { id: "otf-tv", name: "Otf TV", category: "بث ومشاهدة", note: "للموبايل والشاشة V3.2", version: "V3.2", color: "#0284c7", iconImg: "./otf-tv.webp", url: "https://drive.google.com/uc?export=download&id=1DjXmXiGYJrJN5oS0dTiEKQahcJWMOvuO" },
+      { id: "reezn", name: "Reezn", category: "بث ومشاهدة", note: "تطبيق مميز", version: "APK", color: "#7c3aed", iconImg: "./reezn.webp", url: "https://www.mediafire.com/file/6br3ty884v6x30g/Reezn+(1)+(1).apk/file" },
+      { id: "yacine-black", name: "ياسين الأسود", category: "بث ومشاهدة", note: "الإصدار 3.4", version: "v3.4", color: "#0284c7", iconImg: "./yacine.jpg", url: "https://www.mediafire.com/file/koagsnikp6ds7kw/Yacine_TV_Black_3.4.apk/file" },
+      { id: "cee-tv", name: "CEE TV", category: "بث ومشاهدة", note: "تطبيق شاشات Android TV", version: "Leanback", color: "#2e7d32", iconImg: "./cee.jpg", url: "https://www.mediafire.com/file/asowblwa119g3ft/CEE%252BLeanback_Last%25282%2529.apk/file" },
+      { id: "cinemana-original", name: "سينمانا الأصلية", category: "سينما", note: "الإصدار 5.3.3 الأصلي", version: "v5.3.3", color: "#0d47a1", iconImg: "./cinemana .png", url: "https://www.mediafire.com/file/7cnmatdqx37odh4/cinemana_5.3.3.apk/file" },
+      { id: "drama-live", name: "Drama Live", category: "بث ومشاهدة", note: "الإصدار 13.0.3", version: "v13.0.3", color: "#00838f", iconImg: "./drama live .jpg", url: "https://www.mediafire.com/file/4a5r37eeyzcscaj/Drama_Live_13.0.3.apk/file" },
+      { id: "turki-mod", name: "تركي مود", category: "سينما", note: "الإصدار 1.0.13", version: "v1.0.13", color: "#ad1457", iconImg: "./تركي مود.jpg", url: "https://www.mediafire.com/file/o5o90fmqn3fof2o/%25D8%25AA%25D8%25B1%25D9%2583%25D9%258A+%25D9%2588%25D8%25AF_1.0.13.apk/file" },
+      { id: "mbc-shahid", name: "MBC Shahid", category: "سينما", note: "الإصدار 8.11.0", version: "v8.11.0", color: "#10b981", iconImg: "./mbc Shahid .webp", url: "https://www.mediafire.com/file/65nubsb5qpnc1lb/MBC+Shahid_8.11.0.apk/file" },
+      { id: "ako-tv", name: "تطبيق AKO TV", category: "بث ومشاهدة", note: "مع المشغل الخاص V2.4.7", version: "V2.4.7", color: "#f43f5e", iconImg: "./AKO.png", url: "https://www.mediafire.com/file/vbissahmueuy9io/ako_tv_2.4.7.apk/file", playerUrl: "https://www.mediafire.com/file/jnaxqpisrmlggyc/akoplayer_8.3.18.apk/file", playerLabel: "المشغل" },
+      { id: "cinema-box-tv", name: "Cinema Box Android TV", category: "سينما", note: "للابلاغ والكيبل الضوئي V4.2.20", version: "V4.2.20", color: "#3b82f6", iconImg: "./cinema box .webp", url: "https://www.mediafire.com/file/ilgmihcor76c231/Cinema+Box+Android+TV_4.2.20.apk/file" },
+      { id: "bazaar", name: "متجر تطبيقات Bazaar", category: "أدوات", note: "الإصدار 30.1.0", version: "v30.1.0", color: "#ef4444", iconImg: "./bazaar.jpg", url: "https://www.mediafire.com/file/jq2sbuodcggfd6n/Bazaar_30.1.0.apk/file" },
+      { id: "fx-explorer", name: "FX File Explorer Pro", category: "أدوات", note: "مدير الملفات", version: "v9.0.1.2", color: "#475569", iconImg: "", url: "https://www.mediafire.com/file/8yukhh04er7x5jv/FX+File+Explorer+Pro_9.0.1.2+%25281%2529+%25281%2529.apk/file" },
+      { id: "sportzx", name: "SportzX", category: "بث ومشاهدة", note: "سبورتز اكس رياضة", version: "v3.2", color: "#16a34a", iconImg: "./sportz.png", url: "https://www.mediafire.com/file/bqpvz1pqxe2c121/SportzX_3.2.apk/file" },
+      { id: "lookr", name: "Lookr", category: "بث ومشاهدة", note: "تطبيق مشاهدة", version: "v3.0.16", color: "#2563eb", iconImg: "./LOOKR.jpg", url: "https://www.mediafire.com/file/8labyn85koyuk23/Lookr_3.0.16.0706.03+%281%29.apk/file" },
+      { id: "see-drama", name: "See Drama", category: "سينما", note: "دراما ومسلسلات", version: "v5.46", color: "#db2777", iconImg: "./see drama .jpg", url: "https://www.mediafire.com/file/guvrpo3akry132p/SEE+DRAMA_5.46.apk/file" },
+      { id: "atv-launcher", name: "ATV Launcher", category: "أدوات", note: "واجهة شاشات التلفاز", version: "v0.0.11", color: "#4f46e5", iconImg: "./ATV.png", url: "https://www.mediafire.com/file/kbthwcgp97e6htw/ATV+Launcher_0.0.11-free.apk/file" },
+      { id: "aptoide-tv", name: "Aptoide (شاشات)", category: "أدوات", note: "متجر تطبيقات للشاشات", version: "v4.3.0", color: "#ea580c", iconImg: "./Aptoide .jpg", url: "https://www.mediafire.com/file/32hrj42xo1p4kwg/Aptoide_4.3.0.apk/file" },
+      { id: "aflamy", name: "أفلامي", category: "سينما", note: "يعمل فقط على شبكة نور البداية", version: "TV v1", color: "#16a34a", iconImg: "./افلامي.jpg", url: "https://www.mediafire.com/file/4pfqvxbov6zj3op/aflaame-tv-1.apk/file" },
+      { id: "ako-v2", name: "Ako", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "v2.4.37", color: "#dc2626", iconImg: "./AKO.png", url: "https://www.mediafire.com/file/21lam3ye7ig4gmk/ako_tv_2.4.37.apk/file" },
+      { id: "ako-player", name: "مشغل Ako", category: "مشغلات", note: "مشغل وسائط للتلفاز", version: "v8.3.38", color: "#d97706", iconImg: "./AKO.png", url: "https://www.mediafire.com/file/2st3kg39zz7s0jo/AKO_PLAYER_8.3.38_72.apk/file" },
+      { id: "abood-tv", name: "عبود تيفي", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "APK", color: "#0284c7", iconImg: "./عبود تيفي.jpg", url: "https://www.mediafire.com/file/f3z76ao465htbdb/Abood-TV.apk/file" },
+      { id: "zetflix", name: "Zetflix", category: "سينما", note: "أفلام ومسلسلات", version: "v1.6.53", color: "#dc2626", iconImg: "./Zetflix.jpg", url: "https://www.mediafire.com/file/8kmf1ldszv9dlbg/Zetflix_1.6.53+(1).apk/file" },
+      { id: "play-store", name: "Play Store", category: "أدوات", note: "متجر التطبيقات", version: "v1.0", color: "#2563eb", iconImg: "./Google play.jpg", url: "https://www.mediafire.com/file/iwl82caovzl9psu/Play+Store_1.0.apk/file" },
+      { id: "cinemana", name: "سينمانا", category: "سينما", note: "تطبيق سينمانا", version: "v5.3.3", color: "#0d47a1", iconImg: "./Cinemana.jpg", url: "https://www.mediafire.com/file/729xuq7jb53n3v5/سينمانا_5.3.3+(1).apk/file" },
+      { id: "hitv", name: "HiTV", category: "سينما", note: "أفلام ومسلسلات آسيوية وعالمية", version: "v3.13.2", color: "#0ea5e9", iconImg: "./Hitv.jpg", url: "https://www.mediafire.com/file/o1373l6k0ixe0uj/HiTV_3.13.2+(1).apk/file" },
+      { id: "riyo-tv", name: "Riyo TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "v2.0.0", color: "#7c3aed", iconImg: "./Riyo tv.jpg", url: "https://www.mediafire.com/file/6358c9439shdufl/Riyo+TV_2.0.0.apk/file" },
+      { id: "go-tv-max", name: "Go tv max", category: "سينما", note: "أفلام مسلسلات مباريات", version: "v3.9", color: "#2563eb", iconImg: "./go tv max.jpg", url: "https://www.mediafire.com/file/ftkjfdkqi4tatvs/Go+Tv+Max+v3.9.apk/file" },
+      { id: "baghdadyoon-tv", name: "بغداديون TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "v6.3.1", color: "#0284c7", iconImg: "./بغداديون.jpg", url: "https://www.mediafire.com/file/huq1t7e9xk6mbtx/%25D8%25A8%25D8%25BA%25D8%25AF%25D8%25A7%25D8%25AF%25D9%258A%25D9%2588%25D9%2586-tv-6-3-1.apk/file" },
+      { id: "movie-vip", name: "Movie VIP", category: "سينما", note: "أفلام ومسلسلات V4.0.6", version: "V4.0.6", color: "#9333ea", iconImg: "./movie box.jpg", url: "https://www.mediafire.com/file/fzuqoycn57u9no2/Movie+VIP_V4.0.6+(2).apk/file" },
+      { id: "movie-vip-backup", name: "Movie VIP (رابط بديل)", category: "سينما", note: "نسخة احتياطية V4.0.6", version: "V4.0.6", color: "#7c3aed", iconImg: "./movie box.jpg", url: "https://www.mediafire.com/file/ydjio5n6f2zkqxf/Movie+VIP_V4.0.6+(2).apk/file" },
+      { id: "flash-tv", name: "FLASH TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة v2.0", version: "v2.0", color: "#ef4444", iconImg: "./flash tv.png", url: "https://www.mediafire.com/file/0uv951tf1kruj9p/FLASH+TV_2.0+(1).apk/file" },
+      { id: "anime-lore", name: "Anime Lore", category: "سينما", note: "أنمي وأفلام ومسلسلات v1.1.13", version: "v1.1.13", color: "#e11d48", iconImg: "./anime lore .jpg", url: "https://www.mediafire.com/file/qwnr65iiupcbgk2/Anime+Lore_1.1.13.apk/file" },
+      { id: "albasha-tv", name: "ALBASHA TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة V6.0.5", version: "V6.0.5", color: "#059669", iconImg: "./albasha tv.jpg", url: "https://www.mediafire.com/file/0sve55mzby0tvio/ALBASHA_TV_V6.0.5+(1).apk/file" },
+      { id: "anime-witcher", name: "Anime Witcher", category: "سينما", note: "أنمي وأفلام ومسلسلات v1.5.0", version: "v1.5.0", color: "#9333ea", iconImg: "./anime wicher.jpg", url: "https://www.mediafire.com/file/v6jgvz2mm4nqvor/Anime-Witcher-v1.5.0.apk/file" },
+      { id: "plusar-tv", name: "Plusar TV", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة", version: "APK", color: "#0ea5e9", iconImg: "./plusar tv.png", url: "https://www.mediafire.com/file/rix24x1chkas2tg/Plusar-tv.apk/file" },
+      { id: "drama-world", name: "عالم الدراما", category: "سينما", note: "دراما ومسلسلات مع مشغل DW Player", version: "V4.2", color: "#db2777", iconImg: "./drama world .webp", url: "https://www.mediafire.com/file/ixrjy0c7plrig7r/عالم+الدراما_V4.2.apk/file", playerUrl: "https://play.google.com/store/apps/details?id=com.dwplayer.app", playerLabel: "DW Player" },
+      { id: "prime-tv-ott", name: "Prime TV OTT", category: "بث ومشاهدة", note: "تطبيق بث ومشاهدة 2.6.0", version: "v2.6.0", color: "#0284c7", iconImg: "./prime tv.jpg", url: "https://www.mediafire.com/file/23qd1ssy18srkds/PrimeTV+OTT_2.6.0.apk/file" },
+      { id: "cinemana-z", name: "Cinemana Z", category: "سينما", note: "تطبيق أفلام ومسلسلات", version: "v5.3.3", color: "#dc2626", iconImg: "./cinemana z.png", url: "https://www.mediafire.com/file/v9yzi7f7par0gco/Cinemana-Z-5.3.3-by-66ZONE.apk/file" },
+      { id: "iraq-max-pro", name: "عراق ماكس برو", category: "بث ومشاهدة", note: "الإصدار 3.0.0", version: "v3.0.0", color: "#0284c7", iconImg: "./عراق ماكس برو.jpg", url: "https://www.mediafire.com/file/onnwbrvf2ibjz9c/%25D8%25B9%25D8%25B1%25D8%25A7%25D9%2582+%25D9%2585%25D8%25A7%25D9%2583%25D8%25B3+%25D8%25A8%25D8%25B1%25D9%2588_3.0.0.apk/file" },
+      { id: "aailatna-tv", name: "عائلتنا TV", category: "بث ومشاهدة", note: "الإصدار 6.7.0", version: "v6.7.0", color: "#0284c7", iconImg: "./عائلتنا tv.jpg", url: "https://www.mediafire.com/file/az6iztm5hx7z5an/عائلتنا+TV_6.7.0.apk/file" },
+      { id: "best-tv", name: "BEST TV", category: "بث ومشاهدة", note: "الإصدار 9.8", version: "v9.8", color: "#0284c7", iconImg: "./best tv.jpg", url: "https://www.mediafire.com/file/8kx4bb7fkpnwb13/BEST+TV_9.8.apk/file" },
+      { id: "egybest", name: "EGYBEST", category: "بث ومشاهدة", note: "الإصدار 28.0.0", version: "v28.0.0", color: "#dc2626", iconImg: "./Egybest .jpg", url: "https://www.mediafire.com/file/vx64e04v0jf9qpp/Egybest_28.0.0.apk/file" },
+      { id: "ahmed-al-ali", name: "احمد ال علي", category: "بث ومشاهدة", note: "تطبيق احمد ال علي", version: "v1.0", color: "#0284c7", iconImg: "./احمد ال علي.jpg", url: "https://www.mediafire.com/file/rprsuut1uxeybtf/Ahmed-AL-Ali.apk/file" },
+      { id: "cinemana-x", name: "Cinemana X", category: "سينما", note: "الإصدار v2", version: "v2", color: "#1f2937", iconImg: "./cinemana x.png", url: "https://www.mediafire.com/file/msydrpkiqtmvfzx/Cinemana+X+(v2).apk/file" },
+      // تم تعطيل الرابط الوهمي السابق (example) — ضع رابط MediaFire الصحيح هنا عند توفره
+      { id: "aailatna-tv-update", name: "عائلتنا TV (تحديث)", category: "بث ومشاهدة", note: "الإصدار v6.8.2 • سيتم إضافة الرابط قريباً", version: "v6.8.2", color: "#059669", iconImg: "./عائلتنا.jpg", url: "" },
+      { id: "general-tv", name: "GENRAL TV", category: "بث ومشاهدة", note: "الإصدار 2.19", version: "v2.19", color: "#2563eb", iconImg: "./general tv.jpg", url: "https://www.mediafire.com/file/608lx1leskmuf2l/GENRAL+TV_2.19+(2).apk/file" },
+      { id: "falcon-tv", name: "Falcon TV", category: "بث ومشاهدة", note: "الإصدار 2.6", version: "v2.6", color: "#d97706", iconImg: "./falcon tv.jpg", url: "https://www.mediafire.com/file/cy8yvh9r5ucebav/Falcon+TV_2.6.apk/file" },
+      { id: "mix-cartoon", name: "ميكس كرتون", category: "أطفال", note: "الإصدار 1.0.1 • تطبيق أطفال وكرتون", version: "v1.0.1", color: "#f59e0b", iconImg: "./Mix-cartoon.jpg.jpg", activationCode: "2727", url: "https://www.mediafire.com/file/b3w61w355nlmyef/ميكس+كرتون_1.0.1.apk/file" },
+      { id: "google-chrome", name: "Google Chrome", category: "أدوات", note: "متصفح الإنترنت للشاشات والموبايل v95.0.4638.74", version: "v95.0.4638.74", color: "#2563eb", iconImg: "./Google Chrome.jpg", url: "https://www.mediafire.com/file/pwpg0k9l9kbrl9i/Google_Chrome_v95.0.4638.74.apk/file" },
+      { id: "oscar-tv", name: "Oscar TV", category: "بث ومشاهدة", note: "مع المشغل TDM 2.2.4", version: "v1.1.7", color: "#dc2626", iconImg: "./oscar tv.webp", url: "https://www.mediafire.com/file/h01anpcg549j7fj/Oscar+TV_1.1.7.apk/file", playerUrl: "https://www.mediafire.com/file/9sh1efjhvpfns7i/TDM_2.2.4.apk/file", playerLabel: "المشغل" },
+      { id: "cinemana-earthlink", name: "سينمانا (إيرثلنك)", category: "سينما", note: "الإصدار 6.1.0 • يعمل فقط على شبكة إيرثلنك", version: "v6.1.0", color: "#0d47a1", iconImg: "./سينمانا.png", url: "https://www.mediafire.com/file/8pibmxrwrxj4w8m/سينمانا_6.1.0+(1).apk/file" },
+      { id: "clipbox", name: "ClipBox", category: "بث ومشاهدة", note: "تطبيق مشاهدة ووسائط", version: "v1.6.3.2", color: "#dc2626", iconImg: "./clip box.png", url: "https://www.mediafire.com/file/81amfhnxi7w898a/ClipBox_1.6.3.2.apk/file" },
+      { id: "black-box", name: "BLACK BOX", category: "بث ومشاهدة", note: "تطبيق مشاهدة وبث", version: "APK", color: "#111827", iconImg: "./black box.png", url: "https://www.mediafire.com/file/1g7c0j3lpoqpj60/base+(1)+(3).apk/file" },
+      { id: "sky-player-tv", name: "Sky Player TV", category: "مشغلات", note: "متوفر على Google Play", version: "Play Store", color: "#0284c7", iconImg: "./sky player.png", activationCode: "27277", url: "https://play.google.com/store/apps/details?id=com.skyplayertv.madhoun" },
+      { id: "qibla", name: "توجيه القبلة", category: "أدوات", note: "تطبيق لتحديد اتجاه القبلة", version: "v9.8", color: "#059669", iconImg: "./اتجاه القبلة.jpg", url: "https://www.mediafire.com/file/ld1yz7da5bt5hbi/توجيه+القبلة_9.8.apk/file" },
+      { id: "quran", name: "القرآن الكريم", category: "أدوات", note: "تطبيق القرآن الكريم", version: "v9.8", color: "#15803d", iconImg: "./quran-card.jpg", url: "https://www.mediafire.com/file/t156fud28ij9gqv/قران+الكريم_9.8.apk/file" },
+      { id: "satellite-finder", name: "ضبط إشارة ستلايت", category: "أدوات", note: "تطبيق لضبط إشارة الستالايت", version: "v9.8", color: "#0284c7", iconImg: "./تحديد موقع الستالايت.jpg", url: "https://www.mediafire.com/file/sn7gcpst4ydj378/ضبط+إشارة+ستلايت_9.8.apk/file" },
+      { id: "be-live-pro", name: "Be Live Pro", category: "بث ومشاهدة", note: "مع المشغل الخاص V20.22", version: "V20.22", color: "#111827", iconImg: "./belive tv.jpg", url: "https://www.mediafire.com/file/5yn02o74ovi8ah0/BeLivePro-20.22.apk/file", playerUrl: "https://www.mediafire.com/file/u5lou1mmas65fr3/BLPlayer-8.13.apk/file", playerLabel: "المشغل" },
+      { id: "stardust-tv", name: "Stardust TV", category: "سينما", note: "أفلام ومسلسلات V2.45.1", version: "v2.45.1", color: "#db2777", iconImg: "./stardust tv.jpg", url: "https://www.mediafire.com/file/bh5qxlj8u6xz0dr/Stardust-tv-v2.45.1.apk/file" }
     ];
+
+    const STORAGE_KEYS = {
+      theme: "hs_theme",
+      view: "hs_view",
+      favs: "hs_favs_ids",
+      recent: "hs_recent_ids",
+      legacyFavs: "hs_favs",
+      legacyRecent: "hs_recent"
+    };
+
+    const appById = new Map(apps.map(app => [app.id, app]));
+    const appByName = new Map(apps.map(app => [app.name, app]));
+
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : raw;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // تجاهل الخطأ في وضع التصفح الخاص أو عند امتلاء التخزين
+      }
+    }
+
+    function readJsonArray(key, legacyKey) {
+      try {
+        const raw = readStorage(key, null);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.filter(id => appById.has(id));
+        }
+        // ترحيل تلقائي من التخزين القديم المعتمد على اسم التطبيق
+        if (legacyKey) {
+          const legacyRaw = readStorage(legacyKey, null);
+          if (legacyRaw !== null) {
+            const legacy = JSON.parse(legacyRaw);
+            if (Array.isArray(legacy)) {
+              const migrated = [...new Set(
+                legacy
+                  .map(name => appByName.get(name)?.id)
+                  .filter(Boolean)
+              )];
+              writeStorage(key, JSON.stringify(migrated));
+              return migrated;
+            }
+          }
+        }
+      } catch {
+        return [];
+      }
+      return [];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      if (typeof url !== "string") return "";
+      const trimmed = url.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+    }
 
     const appsGrid = document.getElementById("appsGrid");
     const searchInput = document.getElementById("searchInput");
@@ -537,12 +715,20 @@
     const countBadge = document.getElementById("countBadge");
     const recentBox = document.getElementById("recentBox");
     const recentList = document.getElementById("recentList");
+    const clearRecentBtn = document.getElementById("clearRecentBtn");
     const toast = document.getElementById("toast");
+    const brandAvatar = document.getElementById("brandAvatar");
+
+    if (brandAvatar) {
+      brandAvatar.addEventListener("error", () => {
+        brandAvatar.style.display = "none";
+      }, { once: true });
+    }
 
     let activeCategory = "الكل";
-    let isCompact = localStorage.getItem("hs_view") === "compact";
-    let favorites = JSON.parse(localStorage.getItem("hs_favs") || "[]");
-    let recent = JSON.parse(localStorage.getItem("hs_recent") || "[]");
+    let isCompact = readStorage(STORAGE_KEYS.view, "full") === "compact";
+    let favorites = readJsonArray(STORAGE_KEYS.favs, STORAGE_KEYS.legacyFavs);
+    let recent = readJsonArray(STORAGE_KEYS.recent, STORAGE_KEYS.legacyRecent);
 
     function updateClock() {
       const now = new Date();
@@ -556,21 +742,27 @@
 
     const themeToggle = document.getElementById("themeToggle");
     function applyTheme(theme) {
-      document.documentElement.dataset.theme = theme;
-      themeToggle.textContent = theme === "dark" ? "☀️ فاتح" : "🌙 داكن";
-      localStorage.setItem("hs_theme", theme);
+      const normalized = theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = normalized;
+      themeToggle.textContent = normalized === "dark" ? "☀️ فاتح" : "🌙 داكن";
+      writeStorage(STORAGE_KEYS.theme, normalized);
     }
-    applyTheme(localStorage.getItem("hs_theme") || "light");
-    themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
 
     const viewToggle = document.getElementById("viewToggle");
     function applyView() {
       appsGrid.classList.toggle("compact", isCompact);
       viewToggle.textContent = isCompact ? "بطاقات كبيرة" : "شبكة سريعة";
-      localStorage.setItem("hs_view", isCompact ? "compact" : "full");
+      writeStorage(STORAGE_KEYS.view, isCompact ? "compact" : "full");
     }
     applyView();
-    viewToggle.addEventListener("click", () => { isCompact = !isCompact; applyView(); });
+    viewToggle.addEventListener("click", () => {
+      isCompact = !isCompact;
+      applyView();
+    });
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -579,57 +771,113 @@
       showToast._t = setTimeout(() => { toast.style.display = "none"; }, 1800);
     }
 
-    function copyText(text, msg = "تم النسخ بنجاح") {
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast(msg));
-      else showToast("تعذر النسخ التلقائي");
+    function fallbackCopy(text, msg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(ok ? msg : "تعذر النسخ التلقائي");
+      } catch {
+        showToast("تعذر النسخ التلقائي");
+      }
     }
 
-    function markRecent(name) {
-      recent = [name, ...recent.filter(n => n !== name)].slice(0, 6);
-      localStorage.setItem("hs_recent", JSON.stringify(recent));
+    function copyText(text, msg = "تم النسخ بنجاح") {
+      if (!text) return showToast("لا يوجد رابط للنسخ");
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(msg))
+          .catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function markRecent(id) {
+      if (!appById.has(id)) return;
+      recent = [id, ...recent.filter(itemId => itemId !== id)].slice(0, 6);
+      writeStorage(STORAGE_KEYS.recent, JSON.stringify(recent));
       renderRecent();
     }
 
     function renderRecent() {
-      const valid = recent.filter(n => apps.some(a => a.name === n));
-      if (!valid.length) { recentBox.style.display = "none"; return; }
+      const validApps = recent.map(id => appById.get(id)).filter(Boolean);
+      if (!validApps.length) {
+        recentBox.style.display = "none";
+        return;
+      }
       recentBox.style.display = "block";
-      recentList.innerHTML = valid.map(n => `<button class="recent-chip" type="button" data-recent="${n}">${n}</button>`).join("");
+      recentList.innerHTML = validApps
+        .map(app => `<button class="recent-chip" type="button" data-recent-id="${escapeHtml(app.id)}">${escapeHtml(app.name)}</button>`)
+        .join("");
     }
 
-    recentList.addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-recent]");
-      if (!chip) return;
-      const found = apps.find(a => a.name === chip.dataset.recent);
-      if (found) openSheet(found);
+    clearRecentBtn.addEventListener("click", () => {
+      recent = [];
+      writeStorage(STORAGE_KEYS.recent, "[]");
+      renderRecent();
+      showToast("تم مسح السجل");
     });
 
-    function toggleFavorite(name) {
-      if (favorites.includes(name)) {
-        favorites = favorites.filter(n => n !== name);
+    recentList.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-recent-id]");
+      if (!chip) return;
+      const found = appById.get(chip.dataset.recentId);
+      if (found) openSheet(found, chip);
+    });
+
+    function toggleFavorite(id) {
+      if (!appById.has(id)) return;
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(itemId => itemId !== id);
         showToast("تمت الإزالة من المفضلة");
       } else {
-        favorites.push(name);
+        favorites.push(id);
         showToast("تمت الإضافة للمفضلة ★");
       }
-      localStorage.setItem("hs_favs", JSON.stringify(favorites));
+      writeStorage(STORAGE_KEYS.favs, JSON.stringify(favorites));
       renderApps();
     }
 
-    function imgTag(app) {
-      const fallback = app.name.trim().charAt(0) || "A";
+    function imgHtml(app) {
+      const fallback = escapeHtml(app.name.trim().charAt(0) || "A");
       if (!app.iconImg) return fallback;
-      const clean = app.iconImg.replace(/\s+\.(jpg|jpeg|png|webp)$/i, ".$1");
-      return `<img src="${app.iconImg}" alt="${app.name}" loading="lazy" data-alt="${clean}"
-        onerror="if(this.dataset.alt && this.src!==this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt='';}else{this.parentElement.textContent='${fallback}';}" />`;
+      const src = escapeHtml(app.iconImg);
+      const altSrc = escapeHtml(app.iconImg.replace(/\s+\.(jpg|jpeg|png|webp)$/i, ".$1"));
+      const alt = escapeHtml(app.name);
+      return `<img src="${src}" alt="${alt}" loading="lazy" data-alt-src="${altSrc}" data-fallback-letter="${fallback}" />`;
+    }
+
+    function attachImageFallbacks(root) {
+      root.querySelectorAll("img[data-fallback-letter]").forEach(img => {
+        img.addEventListener("error", function handleError() {
+          const altSrc = img.dataset.altSrc;
+          if (altSrc && img.getAttribute("src") !== altSrc) {
+            img.dataset.altSrc = "";
+            img.setAttribute("src", altSrc);
+            return;
+          }
+          const parent = img.parentElement;
+          if (parent) parent.textContent = img.dataset.fallbackLetter || "A";
+        });
+      });
     }
 
     const categories = ["الكل", "المفضلة ★", ...new Set(apps.map(a => a.category))];
+
     function renderFilters() {
-      filtersEl.innerHTML = categories.map(cat =>
-        `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}" type="button">${cat}</button>`
-      ).join("");
+      filtersEl.innerHTML = categories.map(cat => {
+        const isActive = cat === activeCategory;
+        return `<button class="filter-btn ${isActive ? "active" : ""}" data-cat="${escapeHtml(cat)}" type="button" role="tab" aria-selected="${isActive}">${escapeHtml(cat)}</button>`;
+      }).join("");
     }
+
     filtersEl.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
@@ -644,14 +892,20 @@
     function getFilteredApps() {
       const q = searchInput.value.trim().toLowerCase();
       let list = apps.filter(app => {
-        const matchCat = activeCategory === "الكل" || (activeCategory === "المفضلة ★" ? favorites.includes(app.name) : app.category === activeCategory);
+        const matchCat =
+          activeCategory === "الكل" ||
+          (activeCategory === "المفضلة ★" ? favorites.includes(app.id) : app.category === activeCategory);
+
         const matchText = !q ||
           app.name.toLowerCase().includes(q) ||
           (app.note || "").toLowerCase().includes(q) ||
           (app.version || "").toLowerCase().includes(q) ||
-          (app.category || "").toLowerCase().includes(q);
+          (app.category || "").toLowerCase().includes(q) ||
+          (app.activationCode || "").toLowerCase().includes(q);
+
         return matchCat && matchText;
       });
+
       if (sortSelect.value === "newest") list = [...list].reverse();
       if (sortSelect.value === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "ar"));
       return list;
@@ -662,87 +916,214 @@
       countBadge.textContent = `عدد التطبيقات: ${list.length}`;
       emptyState.style.display = list.length ? "none" : "block";
 
-      appsGrid.innerHTML = list.map((app) => {
-        const isFav = favorites.includes(app.name);
+      appsGrid.innerHTML = list.map(app => {
+        const isFav = favorites.includes(app.id);
+        const appUrl = safeUrl(app.url);
+        const playerUrl = safeUrl(app.playerUrl);
+        const accent = /^#[0-9a-f]{3,8}$/i.test(app.color || "") ? app.color : "#2563eb";
+        const safeId = escapeHtml(app.id);
+
         return `
-          <article class="app-card" tabindex="0" data-idx="${apps.indexOf(app)}" style="--card-accent:${app.color || "#2563eb"}">
-            <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav="${app.name}" title="المفضلة" data-stop="1">${isFav ? "★" : "☆"}</button>
-            <span class="version-badge">${app.version || ""}</span>
-            <div class="app-icon-wrap">${imgTag(app)}</div>
-            <h3 class="app-name">${app.name}</h3>
-            <p class="app-note">${app.note || ""}</p>
+          <article class="app-card" tabindex="0" role="button" aria-label="عرض تفاصيل ${escapeHtml(app.name)}" data-id="${safeId}" style="--card-accent:${accent}">
+            <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav="${safeId}" title="${isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}" aria-label="${isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}" aria-pressed="${isFav}" data-stop="1">${isFav ? "★" : "☆"}</button>
+            <span class="version-badge">${escapeHtml(app.version || "")}</span>
+            <div class="app-icon-wrap">${imgHtml(app)}</div>
+            <h3 class="app-name">${escapeHtml(app.name)}</h3>
+            <p class="app-note">${escapeHtml(app.note || "")}</p>
+            ${app.activationCode ? `<button class="code-pill" type="button" data-copy-code="${escapeHtml(app.activationCode)}" data-stop="1" title="اضغط لنسخ كود التفعيل">كود: ${escapeHtml(app.activationCode)} ⧉</button>` : ""}
             <div class="card-actions">
-              <a class="primary-btn" href="${app.url}" target="_blank" rel="noopener noreferrer" data-recent-name="${app.name}" data-stop="1">تحميل</a>
-              ${app.playerUrl ? `<a class="mini-btn" href="${app.playerUrl}" target="_blank" rel="noopener noreferrer" data-stop="1">${app.playerLabel || "المشغل"}</a>` : ""}
-              <button class="mini-btn" type="button" data-copy="${app.url}" data-stop="1">نسخ</button>
+              ${appUrl
+                ? `<a class="primary-btn" href="${escapeHtml(appUrl)}" target="_blank" rel="noopener noreferrer" data-recent-id="${safeId}" data-stop="1">تحميل</a>`
+                : `<button class="primary-btn" type="button" disabled data-stop="1">قريباً</button>`}
+              ${playerUrl
+                ? `<a class="mini-btn" href="${escapeHtml(playerUrl)}" target="_blank" rel="noopener noreferrer" data-stop="1">${escapeHtml(app.playerLabel || "المشغل")}</a>`
+                : ""}
+              ${appUrl
+                ? `<button class="mini-btn" type="button" data-copy="${escapeHtml(appUrl)}" data-stop="1">نسخ</button>`
+                : ""}
             </div>
           </article>
         `;
       }).join("");
+
+      attachImageFallbacks(appsGrid);
     }
 
     const sheetBackdrop = document.getElementById("sheetBackdrop");
-    let currentSheetApp = null;
+    const sheetDialog = document.getElementById("sheetDialog");
+    const sheetDownload = document.getElementById("sheetDownload");
+    const sheetPlayer = document.getElementById("sheetPlayer");
+    const sheetCopy = document.getElementById("sheetCopy");
+    const sheetShare = document.getElementById("sheetShare");
+    const sheetClose = document.getElementById("sheetClose");
+    const sheetCodeBtn = document.getElementById("sheetCodeBtn");
+    const sheetIcon = document.getElementById("sheetIcon");
 
-    function openSheet(app) {
+    let currentSheetApp = null;
+    let lastFocusedEl = null;
+
+    function openSheet(app, triggerEl = null) {
       currentSheetApp = app;
-      markRecent(app.name);
-      document.getElementById("sheetIcon").innerHTML = imgTag(app);
+      lastFocusedEl = triggerEl || document.activeElement;
+      markRecent(app.id);
+
+      sheetIcon.innerHTML = imgHtml(app);
+      attachImageFallbacks(sheetIcon);
       document.getElementById("sheetName").textContent = app.name;
       document.getElementById("sheetMeta").textContent = `${app.category} • ${app.version || ""}`;
       document.getElementById("sheetNote").textContent = app.note || "";
-      document.getElementById("sheetDownload").href = app.url;
 
-      const playerEl = document.getElementById("sheetPlayer");
-      if (app.playerUrl) {
-        playerEl.style.display = "inline-flex";
-        playerEl.href = app.playerUrl;
-        playerEl.textContent = app.playerLabel || "المشغل";
+      if (app.activationCode) {
+        sheetCodeBtn.style.display = "inline-flex";
+        sheetCodeBtn.textContent = `نسخ كود التفعيل: ${app.activationCode}`;
       } else {
-        playerEl.style.display = "none";
+        sheetCodeBtn.style.display = "none";
       }
+
+      const appUrl = safeUrl(app.url);
+      if (appUrl) {
+        sheetDownload.href = appUrl;
+        sheetDownload.classList.remove("disabled");
+        sheetDownload.removeAttribute("aria-disabled");
+        sheetDownload.textContent = "تحميل التطبيق (APK)";
+        sheetCopy.disabled = false;
+        sheetShare.disabled = false;
+      } else {
+        sheetDownload.removeAttribute("href");
+        sheetDownload.classList.add("disabled");
+        sheetDownload.setAttribute("aria-disabled", "true");
+        sheetDownload.textContent = "الرابط غير متوفر حالياً";
+        sheetCopy.disabled = true;
+        sheetShare.disabled = true;
+      }
+
+      const playerUrl = safeUrl(app.playerUrl);
+      if (playerUrl) {
+        sheetPlayer.style.display = "inline-flex";
+        sheetPlayer.href = playerUrl;
+        sheetPlayer.textContent = app.playerLabel || "المشغل";
+      } else {
+        sheetPlayer.style.display = "none";
+      }
+
       sheetBackdrop.classList.add("open");
+      if (appUrl) sheetDownload.focus();
+      else sheetClose.focus();
     }
+
+    function closeSheet() {
+      if (!sheetBackdrop.classList.contains("open")) return;
+      sheetBackdrop.classList.remove("open");
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    sheetCodeBtn.addEventListener("click", () => {
+      if (currentSheetApp?.activationCode) {
+        copyText(currentSheetApp.activationCode, "تم نسخ كود التفعيل");
+      }
+    });
 
     appsGrid.addEventListener("click", (e) => {
       const favBtn = e.target.closest("[data-fav]");
-      if (favBtn) { e.stopPropagation(); toggleFavorite(favBtn.dataset.fav); return; }
+      if (favBtn) {
+        e.stopPropagation();
+        toggleFavorite(favBtn.dataset.fav);
+        return;
+      }
+      const codeBtn = e.target.closest("[data-copy-code]");
+      if (codeBtn) {
+        e.stopPropagation();
+        copyText(codeBtn.dataset.copyCode, "تم نسخ كود التفعيل");
+        return;
+      }
       const copyBtn = e.target.closest("[data-copy]");
-      if (copyBtn) { e.stopPropagation(); copyText(copyBtn.dataset.copy, "تم نسخ الرابط بنجاح"); return; }
-      const dlLink = e.target.closest("[data-recent-name]");
-      if (dlLink) { markRecent(dlLink.dataset.recentName); return; }
+      if (copyBtn) {
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copy, "تم نسخ الرابط بنجاح");
+        return;
+      }
+      const dlLink = e.target.closest("[data-recent-id]");
+      if (dlLink) {
+        markRecent(dlLink.dataset.recentId);
+        return;
+      }
       if (e.target.closest("[data-stop]")) return;
-      const card = e.target.closest("[data-idx]");
-      if (card) openSheet(apps[Number(card.dataset.idx)]);
+
+      const card = e.target.closest("[data-id]");
+      if (card) {
+        const app = appById.get(card.dataset.id);
+        if (app) openSheet(app, card);
+      }
     });
 
     appsGrid.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const card = e.target.closest("[data-idx]");
-        if (card) openSheet(apps[Number(card.dataset.idx)]);
-      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target.closest("[data-stop]")) return;
+      const card = e.target.closest("[data-id]");
+      if (!card) return;
+      e.preventDefault();
+      const app = appById.get(card.dataset.id);
+      if (app) openSheet(app, card);
     });
 
-    document.getElementById("sheetCopy").addEventListener("click", () => {
-      if (currentSheetApp) copyText(currentSheetApp.url, "تم نسخ الرابط بنجاح");
+    sheetCopy.addEventListener("click", () => {
+      const url = safeUrl(currentSheetApp?.url);
+      if (url) copyText(url, "تم نسخ الرابط بنجاح");
     });
 
-    document.getElementById("sheetShare").addEventListener("click", () => {
+    sheetShare.addEventListener("click", () => {
       if (!currentSheetApp) return;
+      const url = safeUrl(currentSheetApp.url);
+      if (!url) return showToast("لا يوجد رابط للمشاركة");
       if (navigator.share) {
-        navigator.share({ title: currentSheetApp.name, text: currentSheetApp.note || "", url: currentSheetApp.url }).catch(() => {});
+        navigator.share({
+          title: currentSheetApp.name,
+          text: currentSheetApp.note || "",
+          url
+        }).catch(() => {});
       } else {
-        copyText(currentSheetApp.url, "تم نسخ الرابط للمشاركة");
+        copyText(url, "تم نسخ الرابط للمشاركة");
       }
     });
 
-    document.getElementById("sheetClose").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
-    sheetBackdrop.addEventListener("click", (e) => { if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open"); });
+    sheetClose.addEventListener("click", closeSheet);
+    sheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === sheetBackdrop) closeSheet();
+    });
 
-    document.getElementById("openCodeBtn").addEventListener("click", () => {
+    document.addEventListener("keydown", (e) => {
+      if (!sheetBackdrop.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeSheet();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusable = [...sheetDialog.querySelectorAll('a[href]:not(.disabled), button:not([disabled])')]
+          .filter(el => el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    document.getElementById("codeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
       const val = document.getElementById("codeInput").value.trim();
       if (!val) return showToast("أدخل الكود أو الرابط أولاً");
-      const target = val.startsWith("http") ? val : `https://aftvnews.com/${encodeURIComponent(val)}`;
+      const target = /^https?:\/\//i.test(val)
+        ? val
+        : `https://aftvnews.com/${encodeURIComponent(val)}`;
       window.open(target, "_blank", "noopener,noreferrer");
     });
 
