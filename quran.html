@@ -867,8 +867,12 @@
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
     let playingBasmala = false, waitTimer = null, basmalaFallbackTimer = null, isHandlingPopState = false;
     let isDownloadingRange = false;
+    let isFallbackPlaying = false;
 
     const timingMemoryCache = new Map();
+    const mp3QuranServerCache = new Map();
+    let mp3QuranRecitersFetchPromise = null;
+
     let activeLoadedSurahUrl = "";
     let activeSegmentEnd = null;
     let activeSegmentDurationSec = 0;
@@ -982,9 +986,51 @@
       return text;
     }
 
+    async function resolveMp3QuranServer(rec) {
+      if (!rec || !rec.mp3quranReadId) return rec ? (rec.server || "") : "";
+      if (mp3QuranServerCache.has(rec.id)) return mp3QuranServerCache.get(rec.id);
+
+      if (!mp3QuranRecitersFetchPromise) {
+        mp3QuranRecitersFetchPromise = (async () => {
+          try {
+            const res = await fetch("https://www.mp3quran.net/api/v3/reciters?language=ar");
+            if (res && res.ok) {
+              const data = await res.json();
+              return Array.isArray(data.reciters) ? data.reciters : [];
+            }
+          } catch {}
+          return [];
+        })();
+      }
+
+      const list = await mp3QuranRecitersFetchPromise;
+      for (const item of list) {
+        const moshafList = Array.isArray(item.moshaf) ? item.moshaf : [];
+        const match = moshafList.find((m) => Number(m.id) === Number(rec.mp3quranReadId));
+        if (match && match.server) {
+          const server = match.server.endsWith("/") ? match.server : `${match.server}/`;
+          mp3QuranServerCache.set(rec.id, server);
+          return server;
+        }
+      }
+
+      const fallback = rec.server || "";
+      mp3QuranServerCache.set(rec.id, fallback);
+      return fallback;
+    }
+
     function buildMp3QuranSurahUrl(rec, surahNumber) {
+      const cachedServer = mp3QuranServerCache.get(rec.id) || rec.server || "";
+      const base = cachedServer.endsWith("/") ? cachedServer : `${cachedServer}/`;
       const sPad = String(surahNumber).padStart(3, "0");
-      return `${rec.server}${sPad}.mp3`;
+      return `${base}${sPad}.mp3`;
+    }
+
+    async function buildMp3QuranSurahUrlAsync(rec, surahNumber) {
+      const server = await resolveMp3QuranServer(rec);
+      const base = server.endsWith("/") ? server : `${server}/`;
+      const sPad = String(surahNumber).padStart(3, "0");
+      return `${base}${sPad}.mp3`;
     }
 
     function buildBasmalaUrl() {
@@ -998,19 +1044,31 @@
       return `https://cdn.islamic.network/quran/audio/128/${rec.id}/1.mp3`;
     }
 
-    function buildAudioUrl(ayahNumber, numberInSurah = null, surahNumber = currentSurah) {
-      const rec = getReciterObj();
-      if (rec.audioUrl) return rec.audioUrl;
-      if (rec.surahUrl) return rec.surahUrl;
-      if (isMp3QuranReciter(rec) && surahNumber) {
-        return buildMp3QuranSurahUrl(rec, surahNumber);
+    function getAudioCandidates(ayah, rec = getReciterObj()) {
+      const candidates = [];
+      const sPad = String(currentSurah || 1).padStart(3, "0");
+      const aPad = String(ayah.numberInSurah || 1).padStart(3, "0");
+
+      if (rec.audioUrl) candidates.push(rec.audioUrl);
+      if (rec.surahUrl) candidates.push(rec.surahUrl);
+
+      if (isMp3QuranReciter(rec) && currentSurah) {
+        candidates.push(buildMp3QuranSurahUrl(rec, currentSurah));
       }
-      if (rec.everyayahFolder && surahNumber && numberInSurah) {
-        const sPad = String(surahNumber).padStart(3, "0");
-        const aPad = String(numberInSurah).padStart(3, "0");
-        return `https://everyayah.com/data/${rec.everyayahFolder}/${sPad}${aPad}.mp3`;
+
+      if (rec.everyayahFolder && currentSurah && ayah.numberInSurah) {
+        candidates.push(`https://everyayah.com/data/${rec.everyayahFolder}/${sPad}${aPad}.mp3`);
       }
-      return `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahNumber}.mp3`;
+
+      const islamicId = rec.id.startsWith("ea.") ? rec.id.replace(/^ea\./, "ar.") : rec.id;
+      if (ayah.number) {
+        candidates.push(`https://cdn.islamic.network/quran/audio/128/${islamicId}/${ayah.number}.mp3`);
+      }
+      if (rec.id !== "ar.alafasy" && ayah.number) {
+        candidates.push(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayah.number}.mp3`);
+      }
+
+      return [...new Set(candidates.filter(Boolean))];
     }
 
     async function fetchMp3QuranTiming(readId, surahNum) {
@@ -1149,10 +1207,6 @@
       }
       const rec = getReciterObj();
       if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          downloadStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ";
-          return;
-        }
         const u = buildMp3QuranSurahUrl(rec, currentSurah);
         const cached = await isCachedIn(AUDIO_CACHE_NAME, u);
         downloadStatus.textContent = cached
@@ -1162,7 +1216,7 @@
       }
       let cached = 0;
       for (const a of rangeAyahs) {
-        const u = buildAudioUrl(a.number, a.numberInSurah);
+        const u = getAudioCandidates(a, rec)[0];
         if (u && await isCachedIn(AUDIO_CACHE_NAME, u)) cached++;
       }
       downloadStatus.textContent = `محفوظ محلياً: ${cached} / ${rangeAyahs.length} آية`;
@@ -1215,15 +1269,10 @@
       downloadRangeBtn.disabled = true;
 
       if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          downloadStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ";
-          downloadRangeBtn.disabled = false;
-          isDownloadingRange = false;
-          return;
-        }
         downloadStatus.textContent = "جاري حفظ ملف السورة والتوقيت محلياً...";
         await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
-        const ok = await cacheUrl(AUDIO_CACHE_NAME, buildMp3QuranSurahUrl(rec, currentSurah));
+        const surahUrl = await buildMp3QuranSurahUrlAsync(rec, currentSurah);
+        const ok = await cacheUrl(AUDIO_CACHE_NAME, surahUrl);
         downloadStatus.textContent = ok
           ? "تم حفظ السورة والتوقيت محلياً بنجاح"
           : "تعذر حفظ ملف السورة حالياً";
@@ -1237,7 +1286,7 @@
         urlsToCache.push({ label: "البسملة", url: buildBasmalaUrl() });
       }
       rangeAyahs.forEach((a) => {
-        const u = buildAudioUrl(a.number, a.numberInSurah);
+        const u = getAudioCandidates(a, rec)[0];
         if (u) urlsToCache.push({ label: `الآية ${a.numberInSurah}`, url: u });
       });
 
@@ -1452,6 +1501,56 @@
       }
     }
 
+    async function playWithFallback(urls, seq, ayah, rec) {
+      isFallbackPlaying = true;
+      for (let i = 0; i < urls.length; i++) {
+        if (seq !== playRequestSeq) {
+          isFallbackPlaying = false;
+          return false;
+        }
+        const url = urls[i];
+        const cached = await isCachedIn(AUDIO_CACHE_NAME, url);
+        audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
+
+        const ok = await new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            player.removeEventListener("playing", onOk);
+            player.removeEventListener("error", onErr);
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(false), 5500);
+          const onOk = () => finish(true);
+          const onErr = () => finish(false);
+
+          player.addEventListener("playing", onOk, { once: true });
+          player.addEventListener("error", onErr, { once: true });
+
+          player.pause();
+          player.src = url;
+          player.load();
+          applyPlaybackRate();
+          player.play().catch(() => finish(false));
+        });
+
+        if (ok) {
+          isFallbackPlaying = false;
+          if (i > 0) {
+            audioStatus.textContent = `تم التشغيل عبر مصدر بديل — الآية ${ayah.numberInSurah}`;
+          }
+          return true;
+        }
+      }
+
+      isFallbackPlaying = false;
+      audioStatus.textContent = `تعذّر تشغيل صوت ${rec.name} — جرّب قارئاً آخر أو تحقق من الشبكة`;
+      setPlayIcon(false);
+      return false;
+    }
+
     async function playBasmalaThenRange() {
       clearWait();
       stopSegmentWatcher();
@@ -1465,12 +1564,8 @@
       }
 
       if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          playingBasmala = false;
-          audioStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ — جرّب قارئاً آخر";
-          setPlayIcon(false);
-          return;
-        }
+        const surahUrl = await buildMp3QuranSurahUrlAsync(rec, currentSurah);
+        if (seq !== playRequestSeq) return;
         const timings = await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
         if (seq !== playRequestSeq) return;
         if (!timings.size) {
@@ -1480,7 +1575,6 @@
         }
         const t0 = timings.get(0);
         const t1 = timings.get(1);
-        const surahUrl = buildMp3QuranSurahUrl(rec, currentSurah);
         if (t0 && t0.end > t0.start) {
           audioStatus.textContent = "جاري تشغيل البسملة...";
           await seekAndPlayMp3QuranSegment(surahUrl, t0.start, t0.end, true, seq);
@@ -1530,62 +1624,63 @@
 
       const rec = getReciterObj();
       const ayah = rangeAyahs[currentIndex];
-      const audioUrl = buildAudioUrl(ayah.number, ayah.numberInSurah);
-      if (!audioUrl) {
-        audioStatus.textContent = "بانتظار ربط مصدر صوتي";
-        setPlayIcon(false);
-        return;
-      }
 
       if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          audioStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ — جرّب قارئاً آخر";
-          setPlayIcon(false);
-          return;
-        }
-        const cached = await isCachedIn(AUDIO_CACHE_NAME, audioUrl);
-        audioStatus.textContent = `جاري تجهيز تلاوة ${rec.name} — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
+        const surahUrl = await buildMp3QuranSurahUrlAsync(rec, currentSurah);
+        if (seq !== playRequestSeq) return;
         const timings = await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
         if (seq !== playRequestSeq) return;
         const seg = timings.get(ayah.numberInSurah);
+
         if (seg && seg.end > seg.start) {
-          await seekAndPlayMp3QuranSegment(audioUrl, seg.start, seg.end, auto, seq);
-        } else {
-          isFullSurahNoTiming = true;
-          activeSegmentEnd = null;
-          activeSegmentDurationSec = 0;
-          audioStatus.textContent = `تشغيل السورة كاملة بصوت ${rec.name} (بدون تقسيم آيات لهذه السورة)`;
-          await seekAndPlayMp3QuranSegment(audioUrl, 0, null, auto, seq);
+          const cached = await isCachedIn(AUDIO_CACHE_NAME, surahUrl);
+          audioStatus.textContent = `جاري تجهيز تلاوة ${rec.name} — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
+          await seekAndPlayMp3QuranSegment(surahUrl, seg.start, seg.end, auto, seq);
+          return;
         }
-        return;
+
+        // تجربة تشغيل السورة كاملة من MP3Quran، وإذا فشل ننتقل للبدائل
+        isFullSurahNoTiming = true;
+        activeSegmentEnd = null;
+        activeSegmentDurationSec = 0;
+        const okFull = await new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            player.removeEventListener("playing", onOk);
+            player.removeEventListener("error", onErr);
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(false), 5000);
+          const onOk = () => finish(true);
+          const onErr = () => finish(false);
+          player.addEventListener("playing", onOk, { once: true });
+          player.addEventListener("error", onErr, { once: true });
+          seekAndPlayMp3QuranSegment(surahUrl, 0, null, auto, seq).catch(() => finish(false));
+        });
+
+        if (okFull || seq !== playRequestSeq) return;
+        isFullSurahNoTiming = false;
       }
 
       activeLoadedSurahUrl = "";
       activeSegmentEnd = null;
       activeSegmentDurationSec = 0;
-      const cached = await isCachedIn(AUDIO_CACHE_NAME, audioUrl);
-      audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
+      const candidates = getAudioCandidates(ayah, rec);
+      if (!candidates.length) {
+        audioStatus.textContent = "بانتظار ربط مصدر صوتي";
+        setPlayIcon(false);
+        return;
+      }
 
-      player.pause();
-      player.src = audioUrl;
-      player.load();
-      applyPlaybackRate();
       if (auto) {
-        player.play().catch(() => {
-          if (rec.everyayahFolder && ayah.number) {
-            const fallbackId = rec.id.replace(/^ea\./, "ar.");
-            const fallbackUrl = `https://cdn.islamic.network/quran/audio/128/${fallbackId}/${ayah.number}.mp3`;
-            player.src = fallbackUrl;
-            player.load();
-            player.play().catch(() => {
-              audioStatus.textContent = `تعذّر تشغيل الآية ${ayah.numberInSurah} — جرّب قارئاً آخر`;
-              setPlayIcon(false);
-            });
-          } else {
-            audioStatus.textContent = "اضغط ▶ لتشغيل صوت القارئ";
-            setPlayIcon(false);
-          }
-        });
+        await playWithFallback(candidates, seq, ayah, rec);
+      } else {
+        player.pause();
+        player.src = candidates[0];
+        player.load();
       }
     }
 
@@ -1656,7 +1751,8 @@
       if (!playingBasmala && rangeAyahs[currentIndex]) {
         const rec = getReciterObj();
         const ayah = rangeAyahs[currentIndex];
-        const cached = await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(ayah.number, ayah.numberInSurah));
+        const firstUrl = getAudioCandidates(ayah, rec)[0];
+        const cached = firstUrl ? await isCachedIn(AUDIO_CACHE_NAME, firstUrl) : false;
         if (isFullSurahNoTiming) {
           audioStatus.textContent = `تلاوة السورة كاملة: ${rec.name}${cached ? " (محفوظ محلياً)" : ""}`;
         } else {
@@ -1672,22 +1768,10 @@
 
     player.onerror = () => {
       stopSegmentWatcher();
+      if (isFallbackPlaying) return;
       if (playingBasmala) {
         playingBasmala = false;
         playVerse(currentIndex, true);
-        return;
-      }
-      const rec = getReciterObj();
-      const ayah = rangeAyahs[currentIndex];
-      if (!isFullSurahNoTiming && rec && rec.everyayahFolder && ayah && !String(player.src || "").includes("cdn.islamic.network")) {
-        const fallbackId = rec.id.replace(/^ea\./, "ar.");
-        const fallbackUrl = `https://cdn.islamic.network/quran/audio/128/${fallbackId}/${ayah.number}.mp3`;
-        player.src = fallbackUrl;
-        player.load();
-        player.play().catch(() => {
-          audioStatus.textContent = "تعذّر تحميل صوت القارئ — تحقق من الاتصال أو جرّب قارئاً آخر";
-          setPlayIcon(false);
-        });
         return;
       }
       audioStatus.textContent = "تعذّر تحميل صوت القارئ — تحقق من الاتصال أو جرّب قارئاً آخر";
@@ -1830,6 +1914,7 @@
           playingBasmala = false;
           segmentFinishedLock = false;
           isFullSurahNoTiming = false;
+          isFallbackPlaying = false;
           activeLoadedSurahUrl = "";
           activeSegmentEnd = null;
           activeSegmentDurationSec = 0;
@@ -1944,6 +2029,7 @@
       playRequestSeq += 1;
       playingBasmala = false;
       segmentFinishedLock = false;
+      isFallbackPlaying = false;
       activeSegmentEnd = null;
       player.pause();
       try { player.currentTime = 0; } catch {}
