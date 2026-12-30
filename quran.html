@@ -272,7 +272,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
     }
 
     .audio-status:empty { display: none; }
@@ -474,19 +473,6 @@
       border-color: var(--gold);
     }
 
-    .picker-group-header {
-      text-align: center;
-      font-family: Tahoma, Arial, sans-serif;
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--crimson-bg);
-      background: #f5e5dc;
-      border: 1px dashed var(--gold);
-      border-radius: 8px;
-      padding: 7px 10px;
-      margin-top: 6px;
-    }
-
     .dock {
       position: fixed;
       left: 0;
@@ -663,115 +649,38 @@
     </footer>
   </div>
 
-  <audio id="player" preload="auto" playsinline></audio>
+  <audio id="player" preload="none" playsinline></audio>
 
   <script>
     const AUDIO_CACHE_NAME = "quran-audio-v1";
     const API_CACHE_NAME = "quran-api-v1";
 
-    const WALEED_DULAIMI_SURAHS = [
-      1,8,11,12,17,19,31,37,39,41,45,48,49,50,51,52,53,54,63,70,75,
-      78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,
-      101,102,103,104,105,106,107,108,109,110,111,112,113,114
-    ];
-
     const RAW_RECITERS = [
-      // === قراء عراقيون (تلاوة آية بآية بتوقيت MP3Quran الدقيق) ===
-      {
-        id: "iq.raad_kurdi",
-        name: "رعد محمد الكردي",
-        group: "قراء عراقيون",
-        mp3quranReadId: 221,
-        server: "https://cdn.mp3quran.net/audio/raad-kurdi/r1/"
-      },
-      {
-        id: "iq.shirzad_taher",
-        name: "شيرزاد عبد الرحمن طاهر",
-        group: "قراء عراقيون",
-        mp3quranReadId: 38,
-        server: "https://cdn.mp3quran.net/audio/shirzad-taher/r1/"
-      },
-      {
-        id: "iq.mustafa_azzawi",
-        name: "مصطفى رعد العزاوي",
-        group: "قراء عراقيون",
-        mp3quranReadId: 127,
-        server: "https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/"
-      },
-      {
-        id: "iq.peshawa_kurdi",
-        name: "بيشه وا قادر الكردي",
-        group: "قراء عراقيون",
-        mp3quranReadId: 268,
-        server: "https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/"
-      },
-      {
-        id: "iq.waleed_dulaimi",
-        name: "وليد الدليمي (58 سورة)",
-        group: "قراء عراقيون",
-        mp3quranReadId: 90,
-        server: "https://cdn.mp3quran.net/audio/waleed-dulaimi/r1/",
-        surahList: WALEED_DULAIMI_SURAHS
-      },
+      { id: "ar.alafasy", name: "مشاري العفاسي" },
+      { id: "ar.husary", name: "محمود خليل الحصري" },
+      { id: "ar.minshawi", name: "محمد صديق المنشاوي" },
+      { id: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد" },
+      { id: "ar.mahermuaiqly", name: "ماهر المعيقلي" },
+      { id: "ar.sudais", name: "عبد الرحمن السديس" },
+      { id: "ar.yasseraldossari", name: "ياسر الدوسري" },
 
-      // === القراء الأساسيون (آية بآية) ===
-      { id: "ar.alafasy", name: "مشاري العفاسي", group: "قراء مشهورون" },
-      { id: "ar.husary", name: "محمود خليل الحصري", group: "قراء مشهورون" },
-      { id: "ar.minshawi", name: "محمد صديق المنشاوي", group: "قراء مشهورون" },
-      { id: "ea.abdulbasit_murattal", name: "عبد الباسط عبد الصمد", group: "قراء مشهورون", everyayahFolder: "Abdul_Basit_Murattal_192kbps" },
-      { id: "ar.mahermuaiqly", name: "ماهر المعيقلي", group: "قراء مشهورون" },
-      { id: "ea.yasser_dussary", name: "ياسر الدوسري", group: "قراء مشهورون", everyayahFolder: "Yasser_Ad-Dussary_128kbps" },
-
-      // === للتحفيظ والتجويد (المعلم والمجود - EveryAyah) ===
-      { id: "ea.husary_muallim", name: "محمود خليل الحصري (المعلم)", group: "التحفيظ والمصحف المجود", everyayahFolder: "Husary_Muallim_128kbps" },
-      { id: "ea.husary_mujawwad", name: "محمود خليل الحصري (مجود)", group: "التحفيظ والمصحف المجود", everyayahFolder: "Husary_128kbps_Mujawwad" },
-      { id: "ea.minshawi_mujawwad", name: "محمد صديق المنشاوي (مجود)", group: "التحفيظ والمصحف المجود", everyayahFolder: "Minshawy_Mujawwad_192kbps" },
-      { id: "ea.abdulbasit_mujawwad", name: "عبد الباسط عبد الصمد (مجود)", group: "التحفيظ والمصحف المجود", everyayahFolder: "Abdul_Basit_Mujawwad_128kbps" },
-      { id: "ea.ayman_sowaid", name: "أيمن سويد", group: "التحفيظ والمصحف المجود", everyayahFolder: "Ayman_Sowaid_64kbps" },
-
-      // === قراء إضافيون (آية بآية - EveryAyah) ===
-      { id: "ea.ghamadi", name: "سعد الغامدي", group: "قراء إضافيون", everyayahFolder: "Ghamadi_40kbps" },
-      { id: "ea.nasser_qatami", name: "ناصر القطامي", group: "قراء إضافيون", everyayahFolder: "Nasser_Alqatami_128kbps" },
-      { id: "ea.shuraim", name: "سعود الشريم", group: "قراء إضافيون", everyayahFolder: "Saood_ash-Shuraym_128kbps" },
-      { id: "ea.hudhaify", name: "علي الحذيفي", group: "قراء إضافيون", everyayahFolder: "Hudhaify_128kbps" },
-      { id: "ea.shaatree", name: "أبو بكر الشاطري", group: "قراء إضافيون", everyayahFolder: "Abu_Bakr_Ash-Shaatree_128kbps" },
-      { id: "ea.ajamy", name: "أحمد بن علي العجمي", group: "قراء إضافيون", everyayahFolder: "ahmed_ibn_ali_al_ajamy_128kbps" },
-      { id: "ea.fares_abbad", name: "فارس عباد", group: "قراء إضافيون", everyayahFolder: "Fares_Abbad_64kbps" },
-      { id: "ea.muhammad_ayyoub", name: "محمد أيوب", group: "قراء إضافيون", everyayahFolder: "Muhammad_Ayyoub_128kbps" },
-      { id: "ea.muhammad_jibreel", name: "محمد جبريل", group: "قراء إضافيون", everyayahFolder: "Muhammad_Jibreel_128kbps" },
-      { id: "ea.abdullah_basfar", name: "عبد الله بصفر", group: "قراء إضافيون", everyayahFolder: "Abdullah_Basfar_64kbps" },
-      { id: "ea.hani_rifai", name: "هاني الرفاعي", group: "قراء إضافيون", everyayahFolder: "Hani_Rifai_64kbps" },
-      { id: "ea.salah_budair", name: "صلاح البدير", group: "قراء إضافيون", everyayahFolder: "Salah_Al_Budair_128kbps" },
-      { id: "ea.salah_bukhatir", name: "صلاح بو خاطر", group: "قراء إضافيون", everyayahFolder: "Salaah_AbdulRahman_Bukhatir_128kbps" },
-      { id: "ea.sahl_yassin", name: "سهل ياسين", group: "قراء إضافيون", everyayahFolder: "Sahl_Yassin_128kbps" },
-      { id: "ea.khalid_qahtani", name: "خالد القحطاني", group: "قراء إضافيون", everyayahFolder: "Khaalid_Abdullaah_al-Qahtaanee_192kbps" },
-      { id: "ea.ali_jaber", name: "علي جابر", group: "قراء إضافيون", everyayahFolder: "Ali_Jaber_64kbps" },
-      { id: "ea.juhaynee", name: "عبد الله عواد الجهني", group: "قراء إضافيون", everyayahFolder: "Abdullaah_3awwaad_Al-Juhaynee_128kbps" },
-      { id: "ea.matroud", name: "عبد الله المطرود", group: "قراء إضافيون", everyayahFolder: "Abdullah_Matroud_128kbps" },
-      { id: "ea.muhsin_qasim", name: "عبد المحسن القاسم", group: "قراء إضافيون", everyayahFolder: "Muhsin_Al_Qasim_192kbps" },
-      { id: "ea.mustafa_ismail", name: "مصطفى إسماعيل", group: "قراء إضافيون", everyayahFolder: "Mustafa_Ismail_48kbps" },
-      { id: "ea.mahmoud_banna", name: "محمود علي البنا", group: "قراء إضافيون", everyayahFolder: "mahmoud_ali_al_banna_32kbps" },
-      { id: "ea.tablaway", name: "محمد الطبلاوي", group: "قراء إضافيون", everyayahFolder: "Mohammad_al_Tablaway_128kbps" },
-      { id: "ea.khalefa_tunaiji", name: "خليفة الطنيجي", group: "قراء إضافيون", everyayahFolder: "khalefa_al_tunaiji_64kbps" },
-      { id: "ea.ibrahim_akhdar", name: "إبراهيم الأخضر", group: "قراء إضافيون", everyayahFolder: "Ibrahim_Akhdar_32kbps" },
-      { id: "ea.ahmed_neana", name: "أحمد نعينع", group: "قراء إضافيون", everyayahFolder: "Ahmed_Neana_128kbps" },
-      { id: "ea.akram_alaqimy", name: "أكرم العلاقمي", group: "قراء إضافيون", everyayahFolder: "Akram_AlAlaqimy_128kbps" },
-      { id: "ea.ali_suesy", name: "علي حجاج السويسي", group: "قراء إضافيون", everyayahFolder: "Ali_Hajjaj_AlSuesy_128kbps" },
-      { id: "ea.muhammad_abdulkareem", name: "محمد عبد الكريم", group: "قراء إضافيون", everyayahFolder: "Muhammad_AbdulKareem_128kbps" },
-      { id: "ea.nabil_rifai", name: "نبيل الرفاعي", group: "قراء إضافيون", everyayahFolder: "Nabil_Rifa3i_48kbps" },
-      { id: "ea.yaser_salamah", name: "ياسر سلامة", group: "قراء إضافيون", everyayahFolder: "Yaser_Salamah_128kbps" },
-      { id: "ea.aziz_alili", name: "عزيز عليلي", group: "قراء إضافيون", everyayahFolder: "aziz_alili_128kbps" },
-
-      // المستبعدون
-      { id: "ar.sudais", name: "عبد الرحمن السديس" }
+      // قراء عراقيون (ضع رابط ملف MP3 أو مجلد سور لكل قارئ عند توفره)
+      { id: "iq.abdullah_sabawi", name: "الشيخ عبد الله السبعاوي", surahUrl: "" },
+      { id: "iq.hafez_khalil", name: "حافظ خليل", surahUrl: "" },
+      { id: "iq.abdulrazzaq_daini", name: "عبد الرزاق الديني", surahUrl: "" },
+      { id: "iq.mustafa_alawi", name: "مصطفى العلوي", surahUrl: "" },
+      { id: "iq.sheikh_sherzad", name: "الشيخ شيرزاد", surahUrl: "" },
+      { id: "iq.mustafa_azzawi", name: "مصطفى العزاوي", surahUrl: "" }
     ];
 
     function isExcludedReciter(reciter) {
       const id = String((reciter && reciter.id) || "").toLowerCase();
       const name = String((reciter && reciter.name) || "").trim();
-      const blockedNames = ["السديس"];
-      if (id.includes("sudais")) return true;
+      const blockedNames = ["السديس", "السبعاوي"];
+      const iraqiKeywords = ["عراقي", "العراقي", "العزاوي", "الديني", "السبعاوي"];
+      if (id.startsWith("iq.") || id.includes("sudais")) return true;
       if (blockedNames.some((n) => name.includes(n))) return true;
+      if (iraqiKeywords.some((k) => name.includes(k))) return true;
       return false;
     }
 
@@ -833,26 +742,11 @@
       "مكية","مكية","مكية","مكية"
     ];
 
-    function loadSavedInt(key, fallback, maxLen) {
-      const val = Number(localStorage.getItem(key));
-      if (Number.isInteger(val) && val >= 0 && val < maxLen) return val;
-      return fallback;
-    }
-
-    function loadSavedQueue() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem("q_queue") || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
     let surahs = SURAH_NAMES_FALLBACK.map((name, idx) => ({ number: idx + 1, name }));
     let allAyahs = [];
     let rangeAyahs = [];
     let currentSurah = null;
-    let surahQueue = loadSavedQueue();
+    let surahQueue = [];
     let queuePos = -1;
     let currentReciter = RECITERS.some((r) => r.id === localStorage.getItem("q_reciter"))
       ? localStorage.getItem("q_reciter")
@@ -860,23 +754,10 @@
     let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
     let tajweedEnabled = localStorage.getItem("q_tajweed") === "1";
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
-    let speedIdx = loadSavedInt("q_speed_idx", 2, SPEEDS.length);
-    let ayahRepeatIdx = loadSavedInt("q_ayah_rep_idx", 0, AYAH_REPEATS.length);
-    let rangeRepeatIdx = loadSavedInt("q_range_rep_idx", 4, RANGE_REPEATS.length);
-    let waitIdx = loadSavedInt("q_wait_idx", 0, WAIT_MODES.length);
+    let speedIdx = 2, ayahRepeatIdx = 0, rangeRepeatIdx = 4, waitIdx = 0;
     let ayahRepeatDone = 0, rangeRepeatDone = 0;
-    let playingBasmala = false, waitTimer = null, isHandlingPopState = false;
+    let playingBasmala = false, audioRetryTried = false, waitTimer = null, isHandlingPopState = false;
     let isDownloadingRange = false;
-
-    // حالة التوقيت الدقيق لقراء MP3Quran (العراقيين)
-    const timingMemoryCache = new Map();
-    let activeLoadedSurahUrl = "";
-    let activeSegmentEnd = null;
-    let activeSegmentDurationSec = 0;
-    let isFullSurahNoTiming = false;
-    let segmentFinishedLock = false;
-    let segmentWatcher = null;
-    let playRequestSeq = 0;
 
     const player = document.getElementById("player");
     const mushafFrame = document.getElementById("mushafFrame");
@@ -893,16 +774,8 @@
     const clearAudioCacheBtn = document.getElementById("clearAudioCacheBtn");
     const cacheManageStatus = document.getElementById("cacheManageStatus");
 
-    function saveQueue() {
-      try { localStorage.setItem("q_queue", JSON.stringify(surahQueue)); } catch {}
-    }
-
     function getReciterObj() {
       return RECITERS.find((r) => r.id === currentReciter) || RECITERS[0];
-    }
-
-    function isMp3QuranReciter(rec = getReciterObj()) {
-      return Boolean(rec && rec.mp3quranReadId && rec.server);
     }
 
     function escapeHtml(str) {
@@ -916,8 +789,8 @@
     function colorizeLimitedTajweed(text) {
       const safe = escapeHtml(text);
       return safe
-        .replace(/([نم][\u064B-\u0650]?\u0651)/g, '<span class="tj-ghunnah">$1</span>')
-        .replace(/([قطبجد][\u0652\u06E1])/g, '<span class="tj-qalqalah">$1</span>');
+        .replace(/([نم]\u0651)/g, '<span class="tj-ghunnah">$1</span>')
+        .replace(/([قطبجد]\u0652)/g, '<span class="tj-qalqalah">$1</span>');
     }
 
     function applyPlaybackRate() {
@@ -957,8 +830,7 @@
 
     function formatRepeat(n) {
       if (n === 1) return "بدون تكرار";
-      if (n === 2) return "تكرار مرتين";
-      if (n >= 999) return "تكرار مستمر";
+      if (n === 999) return "تكرار مستمر";
       return `تكرار ${n} مرات`;
     }
 
@@ -983,107 +855,15 @@
       return text;
     }
 
-    function buildMp3QuranSurahUrl(rec, surahNumber) {
-      const sPad = String(surahNumber).padStart(3, "0");
-      return `${rec.server}${sPad}.mp3`;
-    }
-
-    function buildBasmalaUrl() {
-      const rec = getReciterObj();
-      if (rec.everyayahFolder) {
-        return `https://everyayah.com/data/${rec.everyayahFolder}/001001.mp3`;
-      }
-      if (isMp3QuranReciter(rec)) {
-        return buildMp3QuranSurahUrl(rec, 1);
-      }
-      return `https://cdn.islamic.network/quran/audio/128/${rec.id}/1.mp3`;
-    }
-
-    function buildAudioUrl(ayahNumber, numberInSurah = null, surahNumber = currentSurah) {
+    function buildAudioUrl(ayahNumber, useSurahFallback = false) {
       const rec = getReciterObj();
       if (rec.audioUrl) return rec.audioUrl;
       if (rec.surahUrl) return rec.surahUrl;
-      if (isMp3QuranReciter(rec) && surahNumber) {
-        return buildMp3QuranSurahUrl(rec, surahNumber);
-      }
-      if (rec.everyayahFolder && surahNumber && numberInSurah) {
-        const sPad = String(surahNumber).padStart(3, "0");
-        const aPad = String(numberInSurah).padStart(3, "0");
-        return `https://everyayah.com/data/${rec.everyayahFolder}/${sPad}${aPad}.mp3`;
+      if (useSurahFallback && currentSurah) {
+        return `https://cdn.islamic.network/quran/audio-surah/128/${currentReciter}/${currentSurah}.mp3`;
       }
       return `https://cdn.islamic.network/quran/audio/128/${currentReciter}/${ayahNumber}.mp3`;
     }
-
-    async function fetchMp3QuranTiming(readId, surahNum) {
-      const key = `${readId}:${surahNum}`;
-      if (timingMemoryCache.has(key)) return timingMemoryCache.get(key);
-
-      const url = `https://www.mp3quran.net/api/v3/ayat_timing?surah=${surahNum}&read=${readId}`;
-      let arr = null;
-      try {
-        const res = await fetch(url);
-        if (res && res.ok) {
-          if ("caches" in window) {
-            const cache = await caches.open(API_CACHE_NAME);
-            cache.put(url, res.clone()).catch(() => {});
-          }
-          arr = await res.json();
-        }
-      } catch {}
-
-      if (!arr && "caches" in window) {
-        try {
-          const cache = await caches.open(API_CACHE_NAME);
-          const hit = await cache.match(url, { ignoreSearch: false });
-          if (hit) arr = await hit.json();
-        } catch {}
-      }
-
-      const map = new Map();
-      if (Array.isArray(arr)) {
-        arr.forEach((item) => {
-          const ayahNum = Number(item.ayah);
-          const start = Number(item.start_time) / 1000;
-          const end = Number(item.end_time) / 1000;
-          if (Number.isFinite(ayahNum) && Number.isFinite(start) && Number.isFinite(end) && end > start) {
-            map.set(ayahNum, { start, end });
-          }
-        });
-      }
-      timingMemoryCache.set(key, map);
-      return map;
-    }
-
-    function stopSegmentWatcher() {
-      if (segmentWatcher) {
-        clearInterval(segmentWatcher);
-        segmentWatcher = null;
-      }
-    }
-
-    function startSegmentWatcher() {
-      stopSegmentWatcher();
-      segmentWatcher = setInterval(() => {
-        if (activeSegmentEnd === null || segmentFinishedLock || player.paused) return;
-        if (player.currentTime >= activeSegmentEnd - 0.05) {
-          segmentFinishedLock = true;
-          stopSegmentWatcher();
-          player.pause();
-          handlePlaybackEnded();
-        }
-      }, 50);
-    }
-
-    player.addEventListener("timeupdate", () => {
-      if (activeSegmentEnd !== null && !segmentFinishedLock && !player.paused) {
-        if (player.currentTime >= activeSegmentEnd - 0.05) {
-          segmentFinishedLock = true;
-          stopSegmentWatcher();
-          player.pause();
-          handlePlaybackEnded();
-        }
-      }
-    });
 
     async function isCachedIn(cacheName, url) {
       if (!("caches" in window) || !url) return false;
@@ -1102,17 +882,9 @@
         const cache = await caches.open(cacheName);
         const existing = await cache.match(url, { ignoreSearch: true });
         if (existing) return true;
-        try {
-          const res = await fetch(url);
-          if (res && res.ok) {
-            await cache.put(url, res.clone());
-            return true;
-          }
-          if (res && !res.ok) return false;
-        } catch {}
-        const opaqueRes = await fetch(url, { mode: "no-cors" });
-        if (opaqueRes && opaqueRes.type === "opaque") {
-          await cache.put(url, opaqueRes.clone());
+        const res = await fetch(url, { mode: "no-cors" });
+        if (res && (res.ok || res.type === "opaque")) {
+          await cache.put(url, res.clone());
           return true;
         }
       } catch {}
@@ -1144,22 +916,9 @@
         downloadStatus.textContent = "اختر سورة ونطاقاً ثم اضغط للتحميل";
         return;
       }
-      const rec = getReciterObj();
-      if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          downloadStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ";
-          return;
-        }
-        const u = buildMp3QuranSurahUrl(rec, currentSurah);
-        const cached = await isCachedIn(AUDIO_CACHE_NAME, u);
-        downloadStatus.textContent = cached
-          ? "ملف السورة محفوظ محلياً (مناسب للقراء العراقيين)"
-          : "اضغط لتحميل ملف السورة الكامل مع التوقيت محلياً";
-        return;
-      }
       let cached = 0;
       for (const a of rangeAyahs) {
-        const u = buildAudioUrl(a.number, a.numberInSurah);
+        const u = buildAudioUrl(a.number, false);
         if (u && await isCachedIn(AUDIO_CACHE_NAME, u)) cached++;
       }
       downloadStatus.textContent = `محفوظ محلياً: ${cached} / ${rangeAyahs.length} آية`;
@@ -1207,34 +966,15 @@
         }
       }
 
-      const rec = getReciterObj();
       isDownloadingRange = true;
       downloadRangeBtn.disabled = true;
 
-      if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          downloadStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ";
-          downloadRangeBtn.disabled = false;
-          isDownloadingRange = false;
-          return;
-        }
-        downloadStatus.textContent = "جاري حفظ ملف السورة والتوقيت محلياً...";
-        await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
-        const ok = await cacheUrl(AUDIO_CACHE_NAME, buildMp3QuranSurahUrl(rec, currentSurah));
-        downloadStatus.textContent = ok
-          ? "تم حفظ السورة والتوقيت محلياً بنجاح"
-          : "تعذر حفظ ملف السورة حالياً";
-        downloadRangeBtn.disabled = false;
-        isDownloadingRange = false;
-        return;
-      }
-
       const urlsToCache = [];
       if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
-        urlsToCache.push({ label: "البسملة", url: buildBasmalaUrl() });
+        urlsToCache.push({ label: "البسملة", url: `https://cdn.islamic.network/quran/audio/128/${currentReciter}/1.mp3` });
       }
       rangeAyahs.forEach((a) => {
-        const u = buildAudioUrl(a.number, a.numberInSurah);
+        const u = buildAudioUrl(a.number, false);
         if (u) urlsToCache.push({ label: `الآية ${a.numberInSurah}`, url: u });
       });
 
@@ -1266,7 +1006,6 @@
         chip.innerHTML = `${idx + 1}. ${s ? s.name : item.surah} (${item.from}-${item.to}) <button type="button" aria-label="حذف">×</button>`;
         chip.querySelector("button").onclick = () => {
           surahQueue.splice(idx, 1);
-          saveQueue();
           renderQueueChips();
           refreshLabels();
         };
@@ -1319,7 +1058,6 @@
           fromInput.value = String(norm.from);
           toInput.value = String(norm.to);
           surahQueue.push({ surah: s.number, from: norm.from, to: norm.to });
-          saveQueue();
           renderQueueChips();
           refreshLabels();
         };
@@ -1403,97 +1141,15 @@
       playPauseBtn.textContent = isPlaying ? "❚❚" : "▶";
     }
 
-    async function seekAndPlayMp3QuranSegment(surahUrl, startSec, endSec, autoPlay, seq) {
-      segmentFinishedLock = false;
-      activeSegmentEnd = endSec;
-      activeSegmentDurationSec = (endSec !== null && Number.isFinite(endSec) && endSec > startSec)
-        ? (endSec - startSec)
-        : 0;
-
-      const needLoad = activeLoadedSurahUrl !== surahUrl || !player.src;
-      if (needLoad) {
-        activeLoadedSurahUrl = surahUrl;
-        player.pause();
-        player.src = surahUrl;
-        player.load();
-      }
-
-      const startAtTime = () => {
-        if (seq !== playRequestSeq) return;
-        try {
-          if (Math.abs((player.currentTime || 0) - startSec) > 0.08 || needLoad) {
-            player.currentTime = Math.max(0, startSec);
-          }
-        } catch {}
-        applyPlaybackRate();
-        if (autoPlay) {
-          player.play().then(() => {
-            if (seq === playRequestSeq && activeSegmentEnd !== null) startSegmentWatcher();
-          }).catch(() => {
-            if (seq === playRequestSeq) {
-              audioStatus.textContent = "اضغط ▶ لتشغيل صوت القارئ";
-              setPlayIcon(false);
-            }
-          });
-        }
-      };
-
-      if (player.readyState >= 1 && !needLoad) {
-        startAtTime();
-      } else {
-        const onMeta = () => {
-          player.removeEventListener("loadedmetadata", onMeta);
-          startAtTime();
-        };
-        player.addEventListener("loadedmetadata", onMeta, { once: true });
-      }
-    }
-
-    async function playBasmalaThenRange() {
-      clearWait();
-      stopSegmentWatcher();
-      const seq = ++playRequestSeq;
-      const rec = getReciterObj();
+    function playBasmalaThenRange() {
       playingBasmala = true;
-      isFullSurahNoTiming = false;
-
+      audioRetryTried = false;
       if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
         basmalaEl.classList.add("show");
       }
-
-      if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          playingBasmala = false;
-          audioStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ — جرّب قارئاً آخر";
-          setPlayIcon(false);
-          return;
-        }
-        const timings = await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
-        if (seq !== playRequestSeq) return;
-        const t0 = timings.get(0);
-        const t1 = timings.get(1);
-        const surahUrl = buildMp3QuranSurahUrl(rec, currentSurah);
-        if (t0 && t0.end > t0.start) {
-          audioStatus.textContent = "جاري تشغيل البسملة...";
-          await seekAndPlayMp3QuranSegment(surahUrl, t0.start, t0.end, true, seq);
-          return;
-        }
-        if (t1 && t1.start > 0.5) {
-          audioStatus.textContent = "جاري تشغيل البسملة...";
-          await seekAndPlayMp3QuranSegment(surahUrl, 0, t1.start, true, seq);
-          return;
-        }
-        playingBasmala = false;
-        playVerse(0, true);
-        return;
-      }
-
-      activeLoadedSurahUrl = "";
-      activeSegmentEnd = null;
-      activeSegmentDurationSec = 0;
       audioStatus.textContent = "جاري تشغيل البسملة...";
       player.pause();
-      player.src = buildBasmalaUrl();
+      player.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3`;
       player.load();
       applyPlaybackRate();
       player.play().catch(() => {
@@ -1505,48 +1161,18 @@
     async function playVerse(idx, auto = true) {
       if (!rangeAyahs.length) return;
       clearWait();
-      stopSegmentWatcher();
-      const seq = ++playRequestSeq;
       playingBasmala = false;
-      isFullSurahNoTiming = false;
+      audioRetryTried = false;
       highlightVerse(idx);
 
-      const rec = getReciterObj();
       const ayah = rangeAyahs[currentIndex];
-      const audioUrl = buildAudioUrl(ayah.number, ayah.numberInSurah);
+      const audioUrl = buildAudioUrl(ayah.number, false);
       if (!audioUrl) {
         audioStatus.textContent = "بانتظار ربط مصدر صوتي";
         setPlayIcon(false);
         return;
       }
 
-      if (isMp3QuranReciter(rec)) {
-        if (rec.surahList && !rec.surahList.includes(currentSurah)) {
-          audioStatus.textContent = "هذه السورة غير متوفرة بصوت هذا القارئ — جرّب قارئاً آخر";
-          setPlayIcon(false);
-          return;
-        }
-        const cached = await isCachedIn(AUDIO_CACHE_NAME, audioUrl);
-        audioStatus.textContent = `جاري تجهيز تلاوة ${rec.name} — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
-        const timings = await fetchMp3QuranTiming(rec.mp3quranReadId, currentSurah);
-        if (seq !== playRequestSeq) return;
-        const seg = timings.get(ayah.numberInSurah);
-        if (seg && seg.end > seg.start) {
-          await seekAndPlayMp3QuranSegment(audioUrl, seg.start, seg.end, auto, seq);
-        } else {
-          // في حال لم يتوفر توقيت للآيات لهذه السورة، نشغّل السورة كاملة بسلاسة
-          isFullSurahNoTiming = true;
-          activeSegmentEnd = null;
-          activeSegmentDurationSec = 0;
-          audioStatus.textContent = `تشغيل السورة كاملة بصوت ${rec.name} (بدون تقسيم آيات لهذه السورة)`;
-          await seekAndPlayMp3QuranSegment(audioUrl, 0, null, auto, seq);
-        }
-        return;
-      }
-
-      activeLoadedSurahUrl = "";
-      activeSegmentEnd = null;
-      activeSegmentDurationSec = 0;
       const cached = await isCachedIn(AUDIO_CACHE_NAME, audioUrl);
       audioStatus.textContent = `جاري تحميل صوت القارئ — الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
 
@@ -1561,47 +1187,57 @@
       }
     }
 
-    function handlePlaybackEnded() {
-      stopSegmentWatcher();
+    player.onplay = async () => {
+      applyPlaybackRate();
+      setPlayIcon(true);
+      if (!playingBasmala && rangeAyahs[currentIndex]) {
+        const ayah = rangeAyahs[currentIndex];
+        const cached = await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(ayah.number, false));
+        audioStatus.textContent = `يُتلى الآن: الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
+      }
+    };
+    player.onpause = () => setPlayIcon(false);
+    player.onerror = () => {
       if (playingBasmala) {
         playingBasmala = false;
-        playVerse(0, true);
+        playVerse(currentIndex, true);
         return;
       }
+      const ayah = rangeAyahs[currentIndex];
+      if (!audioRetryTried && ayah) {
+        audioRetryTried = true;
+        audioStatus.textContent = "إعادة محاولة تحميل صوت القارئ...";
+        player.pause();
+        player.src = buildAudioUrl(ayah.number, true);
+        player.load();
+        applyPlaybackRate();
+        player.play().catch(() => {
+          audioStatus.textContent = "تعذّر تشغيل هذا القارئ — جرّب قارئاً آخر";
+          setPlayIcon(false);
+        });
+        return;
+      }
+      audioStatus.textContent = "تعذّر تحميل صوت القارئ — جرّب قارئاً آخر";
+      setPlayIcon(false);
+    };
 
-      const rawDurSec = activeSegmentDurationSec > 0
-        ? activeSegmentDurationSec
-        : (Number.isFinite(player.duration) && player.duration > 0 ? player.duration : 2.5);
-      const durMs = (rawDurSec / (SPEEDS[speedIdx].rate || 1)) * 1000;
+    player.onended = () => {
+      if (playingBasmala) { playingBasmala = false; playVerse(0, true); return; }
+      const durMs = Number.isFinite(player.duration) && player.duration > 0 ? player.duration * 1000 : 2500;
       const mode = WAIT_MODES[waitIdx].id;
-      const delayMs = isFullSurahNoTiming
-        ? 0
-        : (mode === "half" ? durMs * 0.5 : mode === "same" ? durMs : mode === "one_half" ? durMs * 1.5 : 0);
+      const delayMs = mode === "half" ? durMs * 0.5 : mode === "same" ? durMs : mode === "one_half" ? durMs * 1.5 : 0;
 
       const advance = () => {
-        if (!isFullSurahNoTiming) {
-          ayahRepeatDone += 1;
-          if (ayahRepeatDone < AYAH_REPEATS[ayahRepeatIdx]) {
-            playVerse(currentIndex, true);
-            return;
-          }
-          ayahRepeatDone = 0;
-          if (currentIndex < rangeAyahs.length - 1) {
-            playVerse(currentIndex + 1, true);
-            return;
-          }
-        }
-
+        ayahRepeatDone += 1;
+        if (ayahRepeatDone < AYAH_REPEATS[ayahRepeatIdx]) { playVerse(currentIndex, true); return; }
+        ayahRepeatDone = 0;
+        if (currentIndex < rangeAyahs.length - 1) { playVerse(currentIndex + 1, true); return; }
         rangeRepeatDone += 1;
         if (rangeRepeatDone < RANGE_REPEATS[rangeRepeatIdx]) {
-          if (!isFullSurahNoTiming && currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) {
-            playBasmalaThenRange();
-          } else {
-            playVerse(0, true);
-          }
+          if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) playBasmalaThenRange();
+          else playVerse(0, true);
           return;
         }
-
         rangeRepeatDone = 0;
         if (surahQueue.length && queuePos >= 0 && queuePos + 1 < surahQueue.length) {
           queuePos += 1;
@@ -1616,55 +1252,10 @@
 
       if (delayMs > 0) waitTimer = setTimeout(advance, delayMs);
       else advance();
-    }
-
-    player.onplay = async () => {
-      applyPlaybackRate();
-      setPlayIcon(true);
-      if (activeSegmentEnd !== null && !segmentFinishedLock) {
-        startSegmentWatcher();
-      }
-      if (!playingBasmala && rangeAyahs[currentIndex]) {
-        const rec = getReciterObj();
-        const ayah = rangeAyahs[currentIndex];
-        const cached = await isCachedIn(AUDIO_CACHE_NAME, buildAudioUrl(ayah.number, ayah.numberInSurah));
-        if (isFullSurahNoTiming) {
-          audioStatus.textContent = `تلاوة السورة كاملة: ${rec.name}${cached ? " (محفوظ محلياً)" : ""}`;
-        } else {
-          audioStatus.textContent = `يُتلى الآن: الآية ${ayah.numberInSurah}${cached ? " (محفوظ محلياً)" : ""}`;
-        }
-      }
-    };
-
-    player.onpause = () => {
-      stopSegmentWatcher();
-      setPlayIcon(false);
-    };
-
-    player.onerror = () => {
-      stopSegmentWatcher();
-      if (playingBasmala) {
-        playingBasmala = false;
-        playVerse(currentIndex, true);
-        return;
-      }
-      audioStatus.textContent = "تعذّر تحميل صوت القارئ — تحقق من الاتصال أو جرّب قارئاً آخر";
-      setPlayIcon(false);
-    };
-
-    player.onended = () => {
-      if (segmentFinishedLock) return;
-      segmentFinishedLock = true;
-      handlePlaybackEnded();
     };
 
     async function loadSurah(num, autoPlay = false, customFrom = null, customTo = null) {
       clearWait();
-      stopSegmentWatcher();
-      activeLoadedSurahUrl = "";
-      activeSegmentEnd = null;
-      activeSegmentDurationSec = 0;
-      isFullSurahNoTiming = false;
       currentSurah = num;
       ayahRepeatDone = 0;
       rangeRepeatDone = 0;
@@ -1689,19 +1280,11 @@
       }
     }
 
-    function openPicker(title, items, selectedValue, onSelect, returnScreen = "settingsScreen") {
+    function openPicker(title, items, selectedValue, onSelect) {
       document.getElementById("pickerTitle").textContent = title;
       const list = document.getElementById("pickerList");
       list.innerHTML = "";
-      let lastGroup = null;
       items.forEach((it) => {
-        if (it.group && it.group !== lastGroup) {
-          lastGroup = it.group;
-          const hdr = document.createElement("div");
-          hdr.className = "picker-group-header";
-          hdr.textContent = it.group;
-          list.appendChild(hdr);
-        }
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "list-card" + (it.value === selectedValue ? " selected" : "");
@@ -1709,7 +1292,7 @@
         btn.onclick = () => {
           onSelect(it.value);
           refreshLabels();
-          if (returnScreen) showScreen(returnScreen);
+          showScreen("settingsScreen");
         };
         list.appendChild(btn);
       });
@@ -1737,7 +1320,6 @@
     document.getElementById("clearQueueBtn").onclick = () => {
       surahQueue = [];
       queuePos = -1;
-      saveQueue();
       renderQueueChips();
       refreshLabels();
     };
@@ -1757,13 +1339,7 @@
         return;
       }
       if (!currentSurah || !allAyahs.length) {
-        openPicker(
-          "السورة",
-          surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })),
-          currentSurah,
-          (v) => loadSurah(v, true),
-          "readerScreen"
-        );
+        openPicker("السورة", surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })), currentSurah, (v) => loadSurah(v, true));
         return;
       }
       rebuildRangeView();
@@ -1777,19 +1353,15 @@
     document.getElementById("reciterBtn").onclick = () =>
       openPicker(
         "القارئ",
-        RECITERS.map((r) => ({ value: r.id, label: r.name, group: r.group })),
+        RECITERS.map((r) => ({ value: r.id, label: r.name })),
         currentReciter,
         (v) => {
           const wasPlaying = !player.paused;
           currentReciter = v;
           localStorage.setItem("q_reciter", v);
           clearWait();
-          stopSegmentWatcher();
           playingBasmala = false;
-          isFullSurahNoTiming = false;
-          activeLoadedSurahUrl = "";
-          activeSegmentEnd = null;
-          activeSegmentDurationSec = 0;
+          audioRetryTried = false;
           ayahRepeatDone = 0;
           rangeRepeatDone = 0;
           player.pause();
@@ -1804,8 +1376,7 @@
         "السورة",
         surahs.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })),
         currentSurah,
-        (v) => { queuePos = -1; loadSurah(v, false); },
-        "settingsScreen"
+        (v) => { queuePos = -1; loadSurah(v, false); }
       );
     document.getElementById("fromBtn").onclick = () => {
       if (!allAyahs.length) return;
@@ -1829,60 +1400,23 @@
         speedIdx,
         (v) => {
           speedIdx = v;
-          localStorage.setItem("q_speed_idx", String(v));
           applyPlaybackRate();
           if (rangeAyahs.length) audioStatus.textContent = `السرعة: ${SPEEDS[speedIdx].label}`;
         }
       );
-    document.getElementById("ayahRepeatBtn").onclick = () =>
-      openPicker(
-        "التكرار لكل آية",
-        AYAH_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })),
-        ayahRepeatIdx,
-        (v) => {
-          ayahRepeatIdx = v;
-          localStorage.setItem("q_ayah_rep_idx", String(v));
-          ayahRepeatDone = 0;
-        }
-      );
-    document.getElementById("waitBtn").onclick = () =>
-      openPicker(
-        "الانتظار بعد كل آية",
-        WAIT_MODES.map((m, i) => ({ value: i, label: m.label })),
-        waitIdx,
-        (v) => {
-          waitIdx = v;
-          localStorage.setItem("q_wait_idx", String(v));
-        }
-      );
-    document.getElementById("rangeRepeatBtn").onclick = () =>
-      openPicker(
-        "تكرار الفقرة",
-        RANGE_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })),
-        rangeRepeatIdx,
-        (v) => {
-          rangeRepeatIdx = v;
-          localStorage.setItem("q_range_rep_idx", String(v));
-          rangeRepeatDone = 0;
-        }
-      );
+    document.getElementById("ayahRepeatBtn").onclick = () => openPicker("التكرار لكل آية", AYAH_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), ayahRepeatIdx, (v) => { ayahRepeatIdx = v; ayahRepeatDone = 0; });
+    document.getElementById("waitBtn").onclick = () => openPicker("الانتظار بعد كل آية", WAIT_MODES.map((m, i) => ({ value: i, label: m.label })), waitIdx, (v) => { waitIdx = v; });
+    document.getElementById("rangeRepeatBtn").onclick = () => openPicker("تكرار الفقرة", RANGE_REPEATS.map((n, i) => ({ value: i, label: formatRepeat(n) })), rangeRepeatIdx, (v) => { rangeRepeatIdx = v; rangeRepeatDone = 0; });
 
     playPauseBtn.onclick = () => {
       if (!rangeAyahs.length) { refreshLabels(); showScreen("settingsScreen"); return; }
       if (player.paused) {
-        if (segmentFinishedLock || !player.src || player.ended) {
-          if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1 && currentIndex === 0 && !isFullSurahNoTiming) {
-            playBasmalaThenRange();
-          } else {
-            playVerse(currentIndex, true);
-          }
+        if (!player.src || player.ended) {
+          if (currentSurah !== 1 && currentSurah !== 9 && fromAyah === 1) playBasmalaThenRange();
+          else playVerse(currentIndex, true);
         } else {
           applyPlaybackRate();
-          player.play().then(() => {
-            if (activeSegmentEnd !== null) startSegmentWatcher();
-          }).catch(() => {
-            audioStatus.textContent = "تعذّر تشغيل الصوت";
-          });
+          player.play().catch(() => { audioStatus.textContent = "تعذّر تشغيل الصوت"; });
         }
       } else {
         player.pause();
@@ -1890,21 +1424,9 @@
     };
 
     document.getElementById("stopBtn").onclick = () => {
-      clearWait();
-      stopSegmentWatcher();
-      playRequestSeq += 1;
-      playingBasmala = false;
-      segmentFinishedLock = false;
-      activeSegmentEnd = null;
-      player.pause();
-      try { player.currentTime = 0; } catch {}
-      ayahRepeatDone = 0;
-      rangeRepeatDone = 0;
-      queuePos = -1;
-      setPlayIcon(false);
-      highlightVerse(0);
-      audioStatus.textContent = "متوقف";
-      refreshLabels();
+      clearWait(); playingBasmala = false; audioRetryTried = false;
+      player.pause(); player.currentTime = 0; ayahRepeatDone = 0; rangeRepeatDone = 0; queuePos = -1;
+      setPlayIcon(false); highlightVerse(0); audioStatus.textContent = "متوقف"; refreshLabels();
     };
     document.getElementById("prevBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.max(0, currentIndex - 1), true); } };
     document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
