@@ -1,0 +1,24 @@
+{
+  "name": "حسام شبكتي — متجر التطبيقات",
+  "short_name": "حسام شبكتي",
+  "start_url": "./apps-new.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./FB_IMG_1790162292059.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "./FB_IMG_1790162292059.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
