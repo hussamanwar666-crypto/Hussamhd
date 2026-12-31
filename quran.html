@@ -39,6 +39,10 @@
       padding-bottom: 104px;
     }
 
+    body.day-mode {
+      background-color: #f4efe6;
+    }
+
     .screen { display: none; flex: 1; flex-direction: column; }
     .screen.active { display: flex; }
 
@@ -102,6 +106,10 @@
       background: #ffffff;
     }
 
+    body.day-mode .white-area {
+      background: #f4efe6;
+    }
+
     .mushaf-frame {
       width: 100%;
       background:
@@ -114,6 +122,11 @@
         inset 0 0 28px rgba(0, 0, 0, 0.55),
         0 10px 26px rgba(43, 2, 5, 0.28);
       position: relative;
+    }
+
+    body.day-mode .mushaf-frame {
+      background: radial-gradient(circle at 50% 35%, #fffdf8 0%, #fbf5e9 65%, #f0e4ce 100%);
+      box-shadow: inset 0 0 24px rgba(124, 12, 20, 0.08), 0 10px 24px rgba(43, 2, 5, 0.12);
     }
 
     .mushaf-frame::before {
@@ -148,6 +161,14 @@
 
     .surah-banner.show { display: block; }
 
+    body.day-mode .surah-banner,
+    body.day-mode .tajweed-legend {
+      background: rgba(124, 12, 20, 0.07);
+      color: #4b070c;
+      border-color: rgba(124, 12, 20, 0.35);
+      text-shadow: none;
+    }
+
     .tajweed-legend {
       display: none;
       flex-wrap: wrap;
@@ -170,6 +191,10 @@
       align-items: center;
       gap: 5px;
       color: var(--text-white);
+    }
+
+    body.day-mode .legend-item {
+      color: #2b0205;
     }
 
     .legend-dot {
@@ -203,6 +228,12 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
 
+    body.day-mode .basmala,
+    body.day-mode .verses {
+      color: #2b0205;
+      text-shadow: none;
+    }
+
     .verse {
       display: inline;
       cursor: pointer;
@@ -218,8 +249,15 @@
       text-shadow: 0 0 10px rgba(255, 215, 120, 0.45);
     }
 
+    body.day-mode .verse.active {
+      color: #8f0b13;
+      text-shadow: none;
+    }
+
     .tj-ghunnah { color: #8affb0; }
     .tj-qalqalah { color: #ffbe76; }
+    body.day-mode .tj-ghunnah { color: #166534; }
+    body.day-mode .tj-qalqalah { color: #b45309; }
 
     .ayah-badge {
       display: inline-flex;
@@ -279,6 +317,12 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+    }
+
+    body.day-mode .audio-status {
+      background: #fbf5e9;
+      color: #5d060b;
+      border-color: #7c0c14;
     }
 
     .audio-status:empty { display: none; }
@@ -549,6 +593,7 @@
     <header class="top-bar">
       <h1 class="top-title">تحفيظ القرآن الكريم</h1>
       <div class="top-actions">
+        <button id="themeModeBtn" class="top-btn" type="button" title="الوضع الليلي والنهاري">☀ نهاري</button>
         <button id="wakeLockBtn" class="top-btn wake-on" type="button" title="إبقاء الشاشة مضاءة">💡 شاشة</button>
         <button id="fontMinusBtn" class="top-btn" type="button" title="تصغير الخط">A-</button>
         <button id="fontPlusBtn" class="top-btn" type="button" title="تكبير الخط">A+</button>
@@ -597,6 +642,10 @@
       <div>
         <div class="field-label">إلى الآية</div>
         <button id="toBtn" class="leather-btn" type="button">-</button>
+      </div>
+      <div>
+        <div class="field-label">الوضع الليلي والنهاري</div>
+        <button id="themeSettingBtn" class="leather-btn" type="button">الوضع الليلي (عنابي)</button>
       </div>
       <div>
         <div class="field-label">تلوين التجويد (محدود)</div>
@@ -832,6 +881,7 @@
       : RECITERS[0].id;
     let verseSize = Number(localStorage.getItem("q_verse_size") || 34);
     let tajweedEnabled = localStorage.getItem("q_tajweed") === "1";
+    let isDayMode = localStorage.getItem("q_theme_mode") === "day";
     let keepScreenOn = localStorage.getItem("q_keep_screen") !== "0";
     let wakeLockSentinel = null;
     let fromAyah = 1, toAyah = 1, currentIndex = 0;
@@ -868,12 +918,30 @@
     const audioStatus = document.getElementById("audioStatus");
     const playPauseBtn = document.getElementById("playPauseBtn");
     const tajweedBtn = document.getElementById("tajweedBtn");
+    const themeModeBtn = document.getElementById("themeModeBtn");
+    const themeSettingBtn = document.getElementById("themeSettingBtn");
     const wakeLockBtn = document.getElementById("wakeLockBtn");
     const wakeSettingBtn = document.getElementById("wakeSettingBtn");
     const downloadRangeBtn = document.getElementById("downloadRangeBtn");
     const downloadStatus = document.getElementById("downloadStatus");
     const clearAudioCacheBtn = document.getElementById("clearAudioCacheBtn");
     const cacheManageStatus = document.getElementById("cacheManageStatus");
+
+    function applyThemeMode() {
+      document.body.classList.toggle("day-mode", isDayMode);
+      if (themeModeBtn) {
+        themeModeBtn.textContent = isDayMode ? "🌙 ليلي" : "☀ نهاري";
+      }
+      if (themeSettingBtn) {
+        themeSettingBtn.textContent = isDayMode ? "الوضع النهاري (ورقي)" : "الوضع الليلي (عنابي)";
+      }
+      localStorage.setItem("q_theme_mode", isDayMode ? "day" : "night");
+    }
+
+    function toggleThemeMode() {
+      isDayMode = !isDayMode;
+      applyThemeMode();
+    }
 
     function updateWakeButtons() {
       wakeLockBtn.classList.toggle("wake-on", keepScreenOn);
@@ -1468,6 +1536,7 @@
       document.getElementById("toBtn").textContent = currentSurah ? String(toAyah) : "-";
       tajweedBtn.textContent = tajweedEnabled ? "تشغيل" : "إيقاف";
       tajweedLegend.classList.toggle("show", tajweedEnabled);
+      applyThemeMode();
       updateWakeButtons();
       document.getElementById("speedBtn").textContent = SPEEDS[speedIdx].label;
       document.getElementById("ayahRepeatBtn").textContent = formatRepeat(AYAH_REPEATS[ayahRepeatIdx]);
@@ -1896,6 +1965,8 @@
       showScreen("pickerScreen");
     }
 
+    themeModeBtn.onclick = toggleThemeMode;
+    themeSettingBtn.onclick = toggleThemeMode;
     wakeLockBtn.onclick = toggleKeepScreenOn;
     wakeSettingBtn.onclick = toggleKeepScreenOn;
     document.getElementById("fontPlusBtn").onclick = () => { verseSize = Math.min(60, verseSize + 3); applyFontSize(); };
@@ -2108,6 +2179,7 @@
     document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
 
     applyFontSize();
+    applyThemeMode();
     updateWakeButtons();
     refreshLabels();
     if ("serviceWorker" in navigator) {
