@@ -11,10 +11,16 @@
   "theme_color": "#390408",
   "icons": [
     {
-      "src": "./quran-192.png",
+      "src": "./quran-icon.jpg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
+    },
+    {
+      "src": "./quran-icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
