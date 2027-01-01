@@ -1069,6 +1069,27 @@
       }
     }
 
+    function autoPlayFirstAdhkar() {
+      const items = ADHKAR_DATA[currentAdhkarPeriod] || [];
+      if (!items.length) return;
+      const first = items[0];
+      if (activeAdhkarAudioId === first.id && !adhkarPlayer.paused) return;
+
+      const qPlayer = document.getElementById("player");
+      if (qPlayer && !qPlayer.paused) qPlayer.pause();
+
+      activeAdhkarAudioId = first.id;
+      adhkarPlayer.src = first.audio;
+      adhkarAudioBanner.textContent = `تشغيل تلقائي لصوت العفاسي: ${first.note}...`;
+      renderAdhkarList();
+
+      adhkarPlayer.play().catch(() => {
+        activeAdhkarAudioId = null;
+        adhkarAudioBanner.textContent = "المتصفح أوقف التشغيل التلقائي — اضغط ▶ العفاسي للبدء";
+        renderAdhkarList();
+      });
+    }
+
     function toggleAdhkarAudio(item) {
       if (activeAdhkarAudioId === item.id && !adhkarPlayer.paused) {
         stopAdhkarAudio();
@@ -2413,11 +2434,24 @@
       showScreen("pickerScreen");
     }
 
-    document.getElementById("openAdhkarBtn").onclick = () => showScreen("adhkarScreen");
+    document.getElementById("openAdhkarBtn").onclick = () => {
+      showScreen("adhkarScreen");
+      autoPlayFirstAdhkar();
+    };
     document.getElementById("goReaderFromAdhkarBtn").onclick = () => { stopAdhkarAudio(); showScreen("readerScreen"); };
     document.getElementById("openSettingsFromAdhkarBtn").onclick = () => { stopAdhkarAudio(); refreshLabels(); showScreen("settingsScreen"); };
-    document.getElementById("morningTabBtn").onclick = () => { stopAdhkarAudio(); currentAdhkarPeriod = "morning"; renderAdhkarList(); };
-    document.getElementById("eveningTabBtn").onclick = () => { stopAdhkarAudio(); currentAdhkarPeriod = "evening"; renderAdhkarList(); };
+    document.getElementById("morningTabBtn").onclick = () => {
+      stopAdhkarAudio();
+      currentAdhkarPeriod = "morning";
+      renderAdhkarList();
+      autoPlayFirstAdhkar();
+    };
+    document.getElementById("eveningTabBtn").onclick = () => {
+      stopAdhkarAudio();
+      currentAdhkarPeriod = "evening";
+      renderAdhkarList();
+      autoPlayFirstAdhkar();
+    };
     document.getElementById("resetAdhkarBtn").onclick = resetCurrentAdhkarPeriod;
 
     themeModeBtn.onclick = toggleThemeMode;
