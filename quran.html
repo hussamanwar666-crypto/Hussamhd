@@ -49,6 +49,54 @@
       --asma-opacity: 0.065;
     }
 
+    /* شاشة البداية بصورة وصاحب الإعداد */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, #8d0e17 0%, #390408 62%, #1b0103 100%);
+      color: #fffaf5;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-avatar {
+      width: 148px;
+      height: 176px;
+      border-radius: 22px;
+      object-fit: cover;
+      object-position: top center;
+      border: 3px solid #f5d399;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      background: #2b0205;
+    }
+
+    .splash-role {
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      color: #e6c387;
+      letter-spacing: 0.4px;
+    }
+
+    .splash-name {
+      font-size: 26px;
+      font-weight: 700;
+      color: #f5d399;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
     /* طبقة خلفية أسماء الله الحسنى الشفافة */
     .asma-bg-layer {
       position: fixed;
@@ -625,6 +673,12 @@
   </style>
 </head>
 <body>
+  <div id="splashScreen" class="splash-screen" aria-hidden="true">
+    <img src="./my-photo.jpg" alt="حسام أنور سليمان الحمداني" class="splash-avatar" />
+    <div class="splash-role">إعداد</div>
+    <div class="splash-name">حسام أنور سليمان الحمداني</div>
+  </div>
+
   <div class="asma-bg-layer" id="asmaBgLayer" aria-hidden="true"></div>
 
   <section id="readerScreen" class="screen active">
@@ -764,6 +818,17 @@
   <audio id="player" preload="auto" playsinline></audio>
 
   <script>
+    (function initSplash() {
+      const splash = document.getElementById("splashScreen");
+      if (!splash) return;
+      const hideSplash = () => splash.classList.add("hide");
+      splash.addEventListener("click", hideSplash);
+      window.addEventListener("load", () => {
+        setTimeout(hideSplash, 2000);
+      });
+      setTimeout(hideSplash, 3500);
+    })();
+
     const AUDIO_CACHE_NAME = "quran-audio-v1";
     const API_CACHE_NAME = "quran-api-v1";
 
