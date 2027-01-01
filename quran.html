@@ -643,7 +643,7 @@
         <button id="resetAdhkarBtn" class="adhkar-tab" type="button" title="إعادة العداد">↺</button>
       </div>
       <div id="adhkarAudioBanner" class="adhkar-audio-banner">
-        صوت الأذكار: مشاري العفاسي (مستقل عن مشغّل القرآن — مع بدائل تلقائية)
+        صوت الأذكار: ملفات MP3 المحلية أولاً، ثم قراءة نصية احتياطية (TTS) بدون أي خلط مع القرآن
       </div>
       <div id="adhkarList" class="list-page" style="padding:0;margin:0;max-width:none;"></div>
     </div>
@@ -735,29 +735,11 @@
     const AUDIO_CACHE_NAME = "quran-audio-v1";
     const API_CACHE_NAME = "quran-api-v1";
 
+    // صوت الأذكار: ملفات MP3 المحلية فقط (بدون أي بدائل قرآنية لتجنب الخلط مع الفاتحة)
     const ADHKAR_AUDIO_BASE = "./adhkar-audio/alafasy/";
-    const ALAFASY_AYAH_BASE = "https://cdn.islamic.network/quran/audio/128/ar.alafasy/";
-    const ALAFASY_EVERYAYAH_BASE = "https://everyayah.com/data/Alafasy_128kbps/";
-    const ALAFASY_SURAH_BASE = "https://server8.mp3quran.net/afs/";
 
-    function buildAdhkarFallbacks(id) {
-      const map = {
-        m1: [`${ALAFASY_SURAH_BASE}001.mp3`, `${ALAFASY_AYAH_BASE}1.mp3`],
-        m2: [`${ALAFASY_EVERYAYAH_BASE}001002.mp3`, `${ALAFASY_AYAH_BASE}2.mp3`],
-        m3: [`${ALAFASY_EVERYAYAH_BASE}001003.mp3`, `${ALAFASY_AYAH_BASE}3.mp3`],
-        m4: [`${ALAFASY_EVERYAYAH_BASE}001004.mp3`, `${ALAFASY_AYAH_BASE}4.mp3`],
-        m5: [`${ALAFASY_EVERYAYAH_BASE}001005.mp3`, `${ALAFASY_AYAH_BASE}5.mp3`],
-        m6: [`${ALAFASY_EVERYAYAH_BASE}001006.mp3`, `${ALAFASY_AYAH_BASE}6.mp3`],
-        m7: [`${ALAFASY_EVERYAYAH_BASE}001007.mp3`, `${ALAFASY_AYAH_BASE}7.mp3`],
-        e1: [`${ALAFASY_SURAH_BASE}001.mp3`, `${ALAFASY_AYAH_BASE}1.mp3`],
-        e2: [`${ALAFASY_EVERYAYAH_BASE}001002.mp3`, `${ALAFASY_AYAH_BASE}2.mp3`],
-        e3: [`${ALAFASY_EVERYAYAH_BASE}001003.mp3`, `${ALAFASY_AYAH_BASE}3.mp3`],
-        e4: [`${ALAFASY_EVERYAYAH_BASE}001004.mp3`, `${ALAFASY_AYAH_BASE}4.mp3`],
-        e5: [`${ALAFASY_EVERYAYAH_BASE}001005.mp3`, `${ALAFASY_AYAH_BASE}5.mp3`],
-        e6: [`${ALAFASY_EVERYAYAH_BASE}001006.mp3`, `${ALAFASY_AYAH_BASE}6.mp3`],
-        e7: [`${ALAFASY_EVERYAYAH_BASE}001007.mp3`, `${ALAFASY_AYAH_BASE}7.mp3`]
-      };
-      return map[id] || [];
+    function buildAdhkarFallbacks(_id) {
+      return [];
     }
 
     const ASMA_AL_HUSNA = [
@@ -813,62 +795,96 @@
     let adhkarRemaining = {};
     let activeAdhkarAudioId = null;
     let activeAdhkarItem = null;
-    let activeAdhkarCandidates = [];
-    let activeAdhkarCandIdx = 0;
+    let activeAdhkarMode = null; // "mp3" | "tts" | null
+
+    function supportsArabicTts() {
+      return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+    }
+
+    function stopTts() {
+      if (!supportsArabicTts()) return;
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
 
     function stopAdhkarAudio() {
       adhkarPlayer.pause();
       try { adhkarPlayer.currentTime = 0; } catch {}
+      stopTts();
       activeAdhkarAudioId = null;
       activeAdhkarItem = null;
-      activeAdhkarCandidates = [];
-      activeAdhkarCandIdx = 0;
-      adhkarAudioBanner.textContent = "صوت الأذكار: مشاري العفاسي (مستقل عن مشغّل القرآن — مع بدائل تلقائية)";
+      activeAdhkarMode = null;
+      adhkarAudioBanner.textContent = "صوت الأذكار: ملفات MP3 المحلية أولاً، ثم قراءة نصية احتياطية (TTS) بدون أي خلط مع القرآن";
       if (document.getElementById("adhkarScreen").classList.contains("active")) {
         renderAdhkarList();
       }
     }
 
-    function playAdhkarCandidate(item, candidates, idx, isAuto) {
-      if (idx >= candidates.length) {
+    function speakDhikrFallbackTts(item, isAuto) {
+      if (!supportsArabicTts()) {
         activeAdhkarAudioId = null;
-        adhkarAudioBanner.textContent = isAuto
-          ? "المتصفح أوقف التشغيل التلقائي أو تعذّر الوصول للملف — اضغط ▶ العفاسي"
-          : `تعذّر تشغيل صوت العفاسي (${item.id}) من جميع المصادر`;
+        activeAdhkarMode = null;
+        adhkarAudioBanner.textContent = `ملف ${item.audio} غير متوفر ولا يدعم المتصفح القراءة النصية`;
         renderAdhkarList();
         return;
       }
+      stopTts();
+      const utter = new SpeechSynthesisUtterance(item.text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.92;
       activeAdhkarItem = item;
-      activeAdhkarCandidates = candidates;
-      activeAdhkarCandIdx = idx;
       activeAdhkarAudioId = item.id;
-      const url = candidates[idx];
-      const sourceLabel = idx === 0 ? "محلي" : `بديل ${idx}`;
-      adhkarAudioBanner.textContent = `${isAuto ? "تشغيل تلقائي" : "جاري التشغيل"} لصوت العفاسي (${item.note} • ${sourceLabel})...`;
+      activeAdhkarMode = "tts";
+      adhkarAudioBanner.textContent = `${isAuto ? "تشغيل تلقائي احتياطي" : "قراءة نصية احتياطية"} (${item.note}) — ارفع ${item.audio} لصوت العفاسي`;
       renderAdhkarList();
-      adhkarPlayer.src = url;
-      adhkarPlayer.play().catch(() => {
-        playAdhkarCandidate(item, candidates, idx + 1, isAuto);
-      });
+
+      utter.onend = () => {
+        if (activeAdhkarAudioId === item.id && activeAdhkarMode === "tts") stopAdhkarAudio();
+      };
+      utter.onerror = () => {
+        if (activeAdhkarAudioId === item.id && activeAdhkarMode === "tts") {
+          activeAdhkarAudioId = null;
+          activeAdhkarMode = null;
+          adhkarAudioBanner.textContent = `تعذّر تشغيل صوت الذكر — ارفع ملف MP3 إلى ${item.audio}`;
+          renderAdhkarList();
+        }
+      };
+
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch {
+        activeAdhkarAudioId = null;
+        activeAdhkarMode = null;
+        adhkarAudioBanner.textContent = `تعذّر تشغيل صوت الذكر — ارفع ملف MP3 إلى ${item.audio}`;
+        renderAdhkarList();
+      }
     }
 
     function startAdhkarItem(item, isAuto) {
       const qPlayer = document.getElementById("player");
       if (qPlayer && !qPlayer.paused) qPlayer.pause();
-      const candidates = [item.audio, ...(item.fallbacks || [])].filter(Boolean);
-      playAdhkarCandidate(item, candidates, 0, isAuto);
+      stopTts();
+      activeAdhkarItem = item;
+      activeAdhkarAudioId = item.id;
+      activeAdhkarMode = "mp3";
+      adhkarAudioBanner.textContent = `${isAuto ? "تشغيل تلقائي" : "جاري التشغيل"} (${item.note} • MP3 محلي)...`;
+      renderAdhkarList();
+      adhkarPlayer.src = item.audio;
+      adhkarPlayer.play().catch(() => {
+        speakDhikrFallbackTts(item, isAuto);
+      });
     }
 
     function autoPlayFirstAdhkar() {
       const items = ADHKAR_DATA[currentAdhkarPeriod] || [];
       if (!items.length) return;
       const first = items[0];
-      if (activeAdhkarAudioId === first.id && !adhkarPlayer.paused) return;
+      if (activeAdhkarAudioId === first.id && (!adhkarPlayer.paused || activeAdhkarMode === "tts")) return;
       startAdhkarItem(first, true);
     }
 
     function toggleAdhkarAudio(item) {
-      if (activeAdhkarAudioId === item.id && !adhkarPlayer.paused) {
+      const isPlayingThis = activeAdhkarAudioId === item.id && (!adhkarPlayer.paused || activeAdhkarMode === "tts");
+      if (isPlayingThis) {
         stopAdhkarAudio();
         return;
       }
@@ -878,7 +894,7 @@
     adhkarPlayer.addEventListener("ended", stopAdhkarAudio);
     adhkarPlayer.addEventListener("error", () => {
       if (!activeAdhkarItem) return;
-      playAdhkarCandidate(activeAdhkarItem, activeAdhkarCandidates, activeAdhkarCandIdx + 1, false);
+      speakDhikrFallbackTts(activeAdhkarItem, false);
     });
 
     function loadAdhkarCounters() {
@@ -907,7 +923,7 @@
       items.forEach((item) => {
         if (typeof adhkarRemaining[item.id] !== "number") adhkarRemaining[item.id] = item.count;
         const rem = adhkarRemaining[item.id];
-        const isPlayingThis = activeAdhkarAudioId === item.id && !adhkarPlayer.paused;
+        const isPlayingThis = activeAdhkarAudioId === item.id && (!adhkarPlayer.paused || activeAdhkarMode === "tts");
 
         const card = document.createElement("div");
         card.className = "dhikr-card" + (rem <= 0 ? " done" : "") + (isPlayingThis ? " playing" : "");
@@ -926,7 +942,7 @@
         const audioBtn = document.createElement("button");
         audioBtn.type = "button";
         audioBtn.className = "dhikr-audio-btn" + (isPlayingThis ? " playing" : "");
-        audioBtn.textContent = isPlayingThis ? "■ إيقاف" : "▶ العفاسي";
+        audioBtn.textContent = isPlayingThis ? "■ إيقاف" : "▶ صوت الذكر";
         audioBtn.onclick = () => toggleAdhkarAudio(item);
 
         const btn = document.createElement("button");
