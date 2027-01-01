@@ -403,6 +403,112 @@
 
     .audio-status:empty { display: none; }
 
+    /* شاشة أذكار الصباح والمساء */
+    .adhkar-body {
+      max-width: 780px;
+      width: 100%;
+      margin: 14px auto 28px;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .adhkar-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    .adhkar-tab {
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
+      color: var(--text-white);
+      border: 2px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .adhkar-tab.active {
+      background: linear-gradient(180deg, #2d7d35, #17491d);
+      border-color: var(--gold-bright);
+      color: #fffdf5;
+    }
+
+    .dhikr-card {
+      background: rgba(57, 4, 8, 0.92);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    body.day-mode .dhikr-card {
+      background: #fffdf8;
+      color: #2b0205;
+      border-color: #7c0c14;
+    }
+
+    .dhikr-card.done {
+      opacity: 0.72;
+      border-color: #2d7d35;
+    }
+
+    .dhikr-text {
+      font-size: 25px;
+      line-height: 2.05;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-white);
+    }
+
+    body.day-mode .dhikr-text {
+      color: #2b0205;
+    }
+
+    .dhikr-note {
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 12px;
+      color: var(--gold-bright);
+      text-align: center;
+    }
+
+    body.day-mode .dhikr-note {
+      color: #5d060b;
+    }
+
+    .dhikr-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dhikr-count-btn {
+      flex: 1;
+      background: linear-gradient(180deg, #7c0c14, var(--crimson-deep));
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .dhikr-card.done .dhikr-count-btn {
+      background: linear-gradient(180deg, #2d7d35, #17491d);
+      color: #fffdf5;
+      border-color: #f0d79c;
+    }
+
     .settings-body {
       max-width: 660px;
       width: 100%;
@@ -685,6 +791,7 @@
     <header class="top-bar">
       <h1 class="top-title">تحفيظ القرآن الكريم</h1>
       <div class="top-actions">
+        <button id="openAdhkarBtn" class="top-btn" type="button" title="أذكار الصباح والمساء">📿 الأذكار</button>
         <button id="themeModeBtn" class="top-btn" type="button" title="الوضع الليلي والنهاري">☀ نهاري</button>
         <button id="wakeLockBtn" class="top-btn wake-on" type="button" title="إبقاء الشاشة مضاءة">💡 شاشة</button>
         <button id="fontMinusBtn" class="top-btn" type="button" title="تصغير الخط">A-</button>
@@ -705,6 +812,23 @@
       </div>
       <div id="audioStatus" class="audio-status"></div>
     </main>
+  </section>
+
+  <section id="adhkarScreen" class="screen">
+    <header class="top-bar">
+      <button id="goReaderFromAdhkarBtn" class="back-btn" type="button" title="العودة للمصحف">↩ المصحف</button>
+      <h1 class="top-title">أذكار الصباح والمساء</h1>
+      <button id="openSettingsFromAdhkarBtn" class="top-btn" type="button">⚙</button>
+    </header>
+
+    <div class="adhkar-body">
+      <div class="adhkar-tabs">
+        <button id="morningTabBtn" class="adhkar-tab active" type="button">☀ أذكار الصباح</button>
+        <button id="eveningTabBtn" class="adhkar-tab" type="button">🌙 أذكار المساء</button>
+        <button id="resetAdhkarBtn" class="adhkar-tab" type="button" title="إعادة العداد">↺</button>
+      </div>
+      <div id="adhkarList" class="list-page" style="padding:0;margin:0;max-width:none;"></div>
+    </div>
   </section>
 
   <section id="settingsScreen" class="screen">
@@ -858,6 +982,96 @@
       layer.appendChild(frag);
     })();
 
+    const ADHKAR_DATA = {
+      morning: [
+        { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مسلم" },
+        { id: "m2", text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1, note: "الترمذي" },
+        { id: "m3", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.", count: 1, note: "سيد الاستغفار — البخاري" },
+        { id: "m4", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ العَفْوَ وَالعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي.", count: 1, note: "أبو داود وابن ماجه" },
+        { id: "m5", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ.", count: 3, note: "أبو داود والترمذي" },
+        { id: "m6", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3, note: "أبو داود والترمذي" },
+        { id: "m7", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مسلم" }
+      ],
+      evening: [
+        { id: "e1", text: "أَمْسَيْنَا وَأَمْسَى المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مسلم" },
+        { id: "e2", text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ المَصِيرُ.", count: 1, note: "الترمذي" },
+        { id: "e3", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.", count: 1, note: "سيد الاستغفار — البخاري" },
+        { id: "e4", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, note: "مسلم" },
+        { id: "e5", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ.", count: 3, note: "أبو داود والترمذي" },
+        { id: "e6", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3, note: "أبو داود والترمذي" },
+        { id: "e7", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مسلم" }
+      ]
+    };
+
+    let currentAdhkarPeriod = "morning";
+    let adhkarRemaining = {};
+
+    function loadAdhkarCounters() {
+      try {
+        adhkarRemaining = JSON.parse(localStorage.getItem("q_adhkar_rem") || "{}");
+      } catch {
+        adhkarRemaining = {};
+      }
+    }
+
+    function saveAdhkarCounters() {
+      try { localStorage.setItem("q_adhkar_rem", JSON.stringify(adhkarRemaining)); } catch {}
+    }
+
+    function resetCurrentAdhkarPeriod() {
+      (ADHKAR_DATA[currentAdhkarPeriod] || []).forEach((item) => {
+        adhkarRemaining[item.id] = item.count;
+      });
+      saveAdhkarCounters();
+      renderAdhkarList();
+    }
+
+    function renderAdhkarList() {
+      const list = document.getElementById("adhkarList");
+      if (!list) return;
+      const items = ADHKAR_DATA[currentAdhkarPeriod] || [];
+      list.innerHTML = "";
+
+      items.forEach((item) => {
+        if (typeof adhkarRemaining[item.id] !== "number") {
+          adhkarRemaining[item.id] = item.count;
+        }
+        const rem = adhkarRemaining[item.id];
+        const card = document.createElement("div");
+        card.className = "dhikr-card" + (rem <= 0 ? " done" : "");
+
+        const textEl = document.createElement("div");
+        textEl.className = "dhikr-text";
+        textEl.textContent = item.text;
+
+        const footer = document.createElement("div");
+        footer.className = "dhikr-footer";
+
+        const noteEl = document.createElement("div");
+        noteEl.className = "dhikr-note";
+        noteEl.textContent = `${item.note} • التكرار: ${item.count}`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dhikr-count-btn";
+        btn.textContent = rem > 0 ? `المتبقي: ${rem} (انقر)` : "✓ مكتمل";
+        btn.onclick = () => {
+          if (adhkarRemaining[item.id] > 0) {
+            adhkarRemaining[item.id] -= 1;
+            saveAdhkarCounters();
+            renderAdhkarList();
+          }
+        };
+
+        footer.append(noteEl, btn);
+        card.append(textEl, footer);
+        list.appendChild(card);
+      });
+
+      document.getElementById("morningTabBtn").classList.toggle("active", currentAdhkarPeriod === "morning");
+      document.getElementById("eveningTabBtn").classList.toggle("active", currentAdhkarPeriod === "evening");
+    }
+
     const WALEED_DULAIMI_SURAHS = [
       1,8,11,12,17,19,31,37,39,41,45,48,49,50,51,52,53,54,63,70,75,
       78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,
@@ -973,7 +1187,7 @@
     const SURAH_REVELATION = [
       "مكية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مدنية","مدنية","مكية",
       "مكية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
-      "مكية","مدنية","مكية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية",
+      "مكية","مدنية","مدنية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية",
       "مكية","مكية","مدنية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية",
       "مكية","مكية","مكية","مكية","مكية","مكية","مدنية","مدنية","مدنية","مكية",
       "مكية","مكية","مكية","مكية","مدنية","مكية","مدنية","مدنية","مدنية","مدنية",
@@ -1190,6 +1404,7 @@
     function showScreen(id, pushHistory = true) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
+      if (id === "adhkarScreen") renderAdhkarList();
       if (pushHistory && !isHandlingPopState) {
         try { history.pushState({ screen: id }, "", `#${id}`); } catch {}
       }
@@ -2095,6 +2310,13 @@
       showScreen("pickerScreen");
     }
 
+    document.getElementById("openAdhkarBtn").onclick = () => showScreen("adhkarScreen");
+    document.getElementById("goReaderFromAdhkarBtn").onclick = () => showScreen("readerScreen");
+    document.getElementById("openSettingsFromAdhkarBtn").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
+    document.getElementById("morningTabBtn").onclick = () => { currentAdhkarPeriod = "morning"; renderAdhkarList(); };
+    document.getElementById("eveningTabBtn").onclick = () => { currentAdhkarPeriod = "evening"; renderAdhkarList(); };
+    document.getElementById("resetAdhkarBtn").onclick = resetCurrentAdhkarPeriod;
+
     themeModeBtn.onclick = toggleThemeMode;
     themeSettingBtn.onclick = toggleThemeMode;
     wakeLockBtn.onclick = toggleKeepScreenOn;
@@ -2308,6 +2530,7 @@
     document.getElementById("prevBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.max(0, currentIndex - 1), true); } };
     document.getElementById("nextBtn").onclick = () => { if (rangeAyahs.length) { ayahRepeatDone = 0; playVerse(Math.min(rangeAyahs.length - 1, currentIndex + 1), true); } };
 
+    loadAdhkarCounters();
     applyFontSize();
     applyThemeMode();
     updateWakeButtons();
