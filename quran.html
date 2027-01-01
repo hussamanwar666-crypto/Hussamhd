@@ -408,20 +408,6 @@
       color: #fffdf5;
     }
 
-    .adhkar-audio-banner {
-      text-align: center;
-      font-family: Tahoma, Arial, sans-serif;
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--gold-bright);
-      background: rgba(57, 4, 8, 0.85);
-      border: 1px solid var(--gold-soft);
-      border-radius: 10px;
-      padding: 7px 10px;
-    }
-
-    body.day-mode .adhkar-audio-banner { background: #fbf5e9; color: #5d060b; border-color: #7c0c14; }
-
     .dhikr-card {
       background: rgba(57, 4, 8, 0.92);
       border: 2px solid var(--gold);
@@ -435,7 +421,6 @@
 
     body.day-mode .dhikr-card { background: #fffdf8; color: #2b0205; border-color: #7c0c14; }
     .dhikr-card.done { opacity: 0.72; border-color: #2d7d35; }
-    .dhikr-card.playing { box-shadow: 0 0 0 2px var(--gold-bright), 0 8px 22px rgba(0, 0, 0, 0.35); }
 
     .dhikr-text { font-size: 25px; line-height: 2.05; font-weight: 700; text-align: center; color: var(--text-white); }
     body.day-mode .dhikr-text { color: #2b0205; }
@@ -444,25 +429,6 @@
     body.day-mode .dhikr-note { color: #5d060b; }
 
     .dhikr-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-
-    .dhikr-audio-btn {
-      background: linear-gradient(180deg, #5d060b, #2b0205);
-      color: var(--gold-bright);
-      border: 1.5px solid var(--gold);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-family: Tahoma, Arial, sans-serif;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .dhikr-audio-btn.playing {
-      background: linear-gradient(180deg, #8f0b13, #4b070c);
-      color: #fffaf5;
-      border-color: var(--gold-bright);
-    }
 
     .dhikr-count-btn {
       flex: 1;
@@ -642,9 +608,6 @@
         <button id="eveningTabBtn" class="adhkar-tab" type="button">🌙 أذكار المساء</button>
         <button id="resetAdhkarBtn" class="adhkar-tab" type="button" title="إعادة العداد">↺</button>
       </div>
-      <div id="adhkarAudioBanner" class="adhkar-audio-banner">
-        صوت الأذكار: ملفات MP3 المحلية أولاً، ثم قراءة نصية احتياطية (TTS) بدون أي خلط مع القرآن
-      </div>
       <div id="adhkarList" class="list-page" style="padding:0;margin:0;max-width:none;"></div>
     </div>
   </section>
@@ -720,7 +683,6 @@
   </div>
 
   <audio id="player" preload="auto" playsinline></audio>
-  <audio id="adhkarPlayer" preload="none" playsinline></audio>
 
   <script>
     (function initSplash() {
@@ -734,13 +696,6 @@
 
     const AUDIO_CACHE_NAME = "quran-audio-v1";
     const API_CACHE_NAME = "quran-api-v1";
-
-    // صوت الأذكار: ملفات MP3 المحلية فقط (بدون أي بدائل قرآنية لتجنب الخلط مع الفاتحة)
-    const ADHKAR_AUDIO_BASE = "./adhkar-audio/alafasy/";
-
-    function buildAdhkarFallbacks(_id) {
-      return [];
-    }
 
     const ASMA_AL_HUSNA = [
       "الله","الرحمن","الرحيم","الملك","القدوس","السلام","المؤمن","المهيمن","العزيز","الجبار",
@@ -770,132 +725,27 @@
 
     const ADHKAR_DATA = {
       morning: [
-        { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مسلم", audio: `${ADHKAR_AUDIO_BASE}m1.mp3`, fallbacks: buildAdhkarFallbacks("m1") },
-        { id: "m2", text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1, note: "الترمذي", audio: `${ADHKAR_AUDIO_BASE}m2.mp3`, fallbacks: buildAdhkarFallbacks("m2") },
-        { id: "m3", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.", count: 1, note: "سيد الاستغفار — البخاري", audio: `${ADHKAR_AUDIO_BASE}m3.mp3`, fallbacks: buildAdhkarFallbacks("m3") },
-        { id: "m4", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ العَفْوَ وَالعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي.", count: 1, note: "أبو داود وابن ماجه", audio: `${ADHKAR_AUDIO_BASE}m4.mp3`, fallbacks: buildAdhkarFallbacks("m4") },
-        { id: "m5", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ.", count: 3, note: "أبو داود والترمذي", audio: `${ADHKAR_AUDIO_BASE}m5.mp3`, fallbacks: buildAdhkarFallbacks("m5") },
-        { id: "m6", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3, note: "أبو داود والترمذي", audio: `${ADHKAR_AUDIO_BASE}m6.mp3`, fallbacks: buildAdhkarFallbacks("m6") },
-        { id: "m7", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مسلم", audio: `${ADHKAR_AUDIO_BASE}m7.mp3`, fallbacks: buildAdhkarFallbacks("m7") }
+        { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مسلم" },
+        { id: "m2", text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1, note: "الترمذي" },
+        { id: "m3", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.", count: 1, note: "سيد الاستغفار — البخاري" },
+        { id: "m4", text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ العَفْوَ وَالعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي.", count: 1, note: "أبو داود وابن ماجه" },
+        { id: "m5", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ.", count: 3, note: "أبو داود والترمذي" },
+        { id: "m6", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3, note: "أبو داود والترمذي" },
+        { id: "m7", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مسلم" }
       ],
       evening: [
-        { id: "e1", text: "أَمْسَيْنَا وَأَمْسَى المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مسلم", audio: `${ADHKAR_AUDIO_BASE}e1.mp3`, fallbacks: buildAdhkarFallbacks("e1") },
-        { id: "e2", text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ المَصِيرُ.", count: 1, note: "الترمذي", audio: `${ADHKAR_AUDIO_BASE}e2.mp3`, fallbacks: buildAdhkarFallbacks("e2") },
-        { id: "e3", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.", count: 1, note: "سيد الاستغفار — البخاري", audio: `${ADHKAR_AUDIO_BASE}e3.mp3`, fallbacks: buildAdhkarFallbacks("e3") },
-        { id: "e4", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, note: "مسلم", audio: `${ADHKAR_AUDIO_BASE}e4.mp3`, fallbacks: buildAdhkarFallbacks("e4") },
-        { id: "e5", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ.", count: 3, note: "أبو داود والترمذي", audio: `${ADHKAR_AUDIO_BASE}e5.mp3`, fallbacks: buildAdhkarFallbacks("e5") },
-        { id: "e6", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3, note: "أبو داود والترمذي", audio: `${ADHKAR_AUDIO_BASE}e6.mp3`, fallbacks: buildAdhkarFallbacks("e6") },
-        { id: "e7", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مسلم", audio: `${ADHKAR_AUDIO_BASE}e7.mp3`, fallbacks: buildAdhkarFallbacks("e7") }
+        { id: "e1", text: "أَمْسَيْنَا وَأَمْسَى المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مسلم" },
+        { id: "e2", text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ المَصِيرُ.", count: 1, note: "الترمذي" },
+        { id: "e3", text: "اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.", count: 1, note: "سيد الاستغفار — البخاري" },
+        { id: "e4", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, note: "مسلم" },
+        { id: "e5", text: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ.", count: 3, note: "أبو داود والترمذي" },
+        { id: "e6", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", count: 3, note: "أبو داود والترمذي" },
+        { id: "e7", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, note: "مسلم" }
       ]
     };
 
-    const adhkarPlayer = document.getElementById("adhkarPlayer");
-    const adhkarAudioBanner = document.getElementById("adhkarAudioBanner");
     let currentAdhkarPeriod = "morning";
     let adhkarRemaining = {};
-    let activeAdhkarAudioId = null;
-    let activeAdhkarItem = null;
-    let activeAdhkarMode = null; // "mp3" | "tts" | null
-
-    function supportsArabicTts() {
-      return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-    }
-
-    function stopTts() {
-      if (!supportsArabicTts()) return;
-      try { window.speechSynthesis.cancel(); } catch {}
-    }
-
-    function stopAdhkarAudio() {
-      adhkarPlayer.pause();
-      try { adhkarPlayer.currentTime = 0; } catch {}
-      stopTts();
-      activeAdhkarAudioId = null;
-      activeAdhkarItem = null;
-      activeAdhkarMode = null;
-      adhkarAudioBanner.textContent = "صوت الأذكار: ملفات MP3 المحلية أولاً، ثم قراءة نصية احتياطية (TTS) بدون أي خلط مع القرآن";
-      if (document.getElementById("adhkarScreen").classList.contains("active")) {
-        renderAdhkarList();
-      }
-    }
-
-    function speakDhikrFallbackTts(item, isAuto) {
-      if (!supportsArabicTts()) {
-        activeAdhkarAudioId = null;
-        activeAdhkarMode = null;
-        adhkarAudioBanner.textContent = `ملف ${item.audio} غير متوفر ولا يدعم المتصفح القراءة النصية`;
-        renderAdhkarList();
-        return;
-      }
-      stopTts();
-      const utter = new SpeechSynthesisUtterance(item.text);
-      utter.lang = "ar-SA";
-      utter.rate = 0.92;
-      activeAdhkarItem = item;
-      activeAdhkarAudioId = item.id;
-      activeAdhkarMode = "tts";
-      adhkarAudioBanner.textContent = `${isAuto ? "تشغيل تلقائي احتياطي" : "قراءة نصية احتياطية"} (${item.note}) — ارفع ${item.audio} لصوت العفاسي`;
-      renderAdhkarList();
-
-      utter.onend = () => {
-        if (activeAdhkarAudioId === item.id && activeAdhkarMode === "tts") stopAdhkarAudio();
-      };
-      utter.onerror = () => {
-        if (activeAdhkarAudioId === item.id && activeAdhkarMode === "tts") {
-          activeAdhkarAudioId = null;
-          activeAdhkarMode = null;
-          adhkarAudioBanner.textContent = `تعذّر تشغيل صوت الذكر — ارفع ملف MP3 إلى ${item.audio}`;
-          renderAdhkarList();
-        }
-      };
-
-      try {
-        window.speechSynthesis.speak(utter);
-      } catch {
-        activeAdhkarAudioId = null;
-        activeAdhkarMode = null;
-        adhkarAudioBanner.textContent = `تعذّر تشغيل صوت الذكر — ارفع ملف MP3 إلى ${item.audio}`;
-        renderAdhkarList();
-      }
-    }
-
-    function startAdhkarItem(item, isAuto) {
-      const qPlayer = document.getElementById("player");
-      if (qPlayer && !qPlayer.paused) qPlayer.pause();
-      stopTts();
-      activeAdhkarItem = item;
-      activeAdhkarAudioId = item.id;
-      activeAdhkarMode = "mp3";
-      adhkarAudioBanner.textContent = `${isAuto ? "تشغيل تلقائي" : "جاري التشغيل"} (${item.note} • MP3 محلي)...`;
-      renderAdhkarList();
-      adhkarPlayer.src = item.audio;
-      adhkarPlayer.play().catch(() => {
-        speakDhikrFallbackTts(item, isAuto);
-      });
-    }
-
-    function autoPlayFirstAdhkar() {
-      const items = ADHKAR_DATA[currentAdhkarPeriod] || [];
-      if (!items.length) return;
-      const first = items[0];
-      if (activeAdhkarAudioId === first.id && (!adhkarPlayer.paused || activeAdhkarMode === "tts")) return;
-      startAdhkarItem(first, true);
-    }
-
-    function toggleAdhkarAudio(item) {
-      const isPlayingThis = activeAdhkarAudioId === item.id && (!adhkarPlayer.paused || activeAdhkarMode === "tts");
-      if (isPlayingThis) {
-        stopAdhkarAudio();
-        return;
-      }
-      startAdhkarItem(item, false);
-    }
-
-    adhkarPlayer.addEventListener("ended", stopAdhkarAudio);
-    adhkarPlayer.addEventListener("error", () => {
-      if (!activeAdhkarItem) return;
-      speakDhikrFallbackTts(activeAdhkarItem, false);
-    });
 
     function loadAdhkarCounters() {
       try { adhkarRemaining = JSON.parse(localStorage.getItem("q_adhkar_rem") || "{}"); }
@@ -923,10 +773,9 @@
       items.forEach((item) => {
         if (typeof adhkarRemaining[item.id] !== "number") adhkarRemaining[item.id] = item.count;
         const rem = adhkarRemaining[item.id];
-        const isPlayingThis = activeAdhkarAudioId === item.id && (!adhkarPlayer.paused || activeAdhkarMode === "tts");
 
         const card = document.createElement("div");
-        card.className = "dhikr-card" + (rem <= 0 ? " done" : "") + (isPlayingThis ? " playing" : "");
+        card.className = "dhikr-card" + (rem <= 0 ? " done" : "");
 
         const textEl = document.createElement("div");
         textEl.className = "dhikr-text";
@@ -938,12 +787,6 @@
         const noteEl = document.createElement("div");
         noteEl.className = "dhikr-note";
         noteEl.textContent = `${item.note} • التكرار: ${item.count}`;
-
-        const audioBtn = document.createElement("button");
-        audioBtn.type = "button";
-        audioBtn.className = "dhikr-audio-btn" + (isPlayingThis ? " playing" : "");
-        audioBtn.textContent = isPlayingThis ? "■ إيقاف" : "▶ صوت الذكر";
-        audioBtn.onclick = () => toggleAdhkarAudio(item);
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -957,7 +800,7 @@
           }
         };
 
-        footer.append(noteEl, audioBtn, btn);
+        footer.append(noteEl, btn);
         card.append(textEl, footer);
         list.appendChild(card);
       });
@@ -1079,7 +922,7 @@
       "مكية","مكية","مكية","مكية","مكية","مكية","مدنية","مدنية","مدنية","مكية",
       "مكية","مكية","مكية","مكية","مدنية","مكية","مدنية","مدنية","مدنية","مدنية",
       "مدنية","مدنية","مدنية","مدنية","مدنية","مدنية","مكية","مكية","مكية","مكية",
-      "مكية","مكية","مدنية","مدنية","مكية","مدنية","مكية","مدنية","مكية","مكية",
+      "مكية","مكية","مدنية","مدنية","مكية","مكية","مكية","مدنية","مكية","مكية",
       "مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
       "مكية","مدنية","مكية","مدنية","مدنية","مدنية","مكية","مدنية","مدنية","مدنية",
       "مدنية","مدنية","مكية","مكية","مكية","مكية","مكية","مكية","مكية","مكية",
@@ -1559,7 +1402,7 @@
 
     function startAudioSource(url, seq, isFallback = false) {
       if (seq !== playRequestSeq) return;
-      stopAdhkarAudio(); segmentFinishedLock = false; activeLoadedSurahUrl = ""; activeSegmentEnd = null; activeSegmentDurationSec = 0;
+      segmentFinishedLock = false; activeLoadedSurahUrl = ""; activeSegmentEnd = null; activeSegmentDurationSec = 0;
       if (player.src !== url) { player.pause(); player.src = url; }
       applyPlaybackRate(); requestWakeLock();
       player.play().then(() => {
@@ -1652,7 +1495,7 @@
     }
 
     player.onplay = async () => {
-      stopAdhkarAudio(); stopSegmentWatcher(); applyPlaybackRate(); setPlayIcon(true); requestWakeLock();
+      stopSegmentWatcher(); applyPlaybackRate(); setPlayIcon(true); requestWakeLock();
       if (activeSegmentEnd !== null && !segmentFinishedLock) startSegmentWatcher();
       else if (!isMp3QuranReciter() && !playingBasmala && !segmentFinishedLock) startNormalVerseWatcher(playRequestSeq);
       if (!playingBasmala && rangeAyahs[currentIndex]) {
@@ -1698,11 +1541,11 @@
       showScreen("pickerScreen");
     }
 
-    document.getElementById("openAdhkarBtn").onclick = () => { showScreen("adhkarScreen"); autoPlayFirstAdhkar(); };
-    document.getElementById("goReaderFromAdhkarBtn").onclick = () => { stopAdhkarAudio(); showScreen("readerScreen"); };
-    document.getElementById("openSettingsFromAdhkarBtn").onclick = () => { stopAdhkarAudio(); refreshLabels(); showScreen("settingsScreen"); };
-    document.getElementById("morningTabBtn").onclick = () => { stopAdhkarAudio(); currentAdhkarPeriod = "morning"; renderAdhkarList(); autoPlayFirstAdhkar(); };
-    document.getElementById("eveningTabBtn").onclick = () => { stopAdhkarAudio(); currentAdhkarPeriod = "evening"; renderAdhkarList(); autoPlayFirstAdhkar(); };
+    document.getElementById("openAdhkarBtn").onclick = () => { showScreen("adhkarScreen"); };
+    document.getElementById("goReaderFromAdhkarBtn").onclick = () => { showScreen("readerScreen"); };
+    document.getElementById("openSettingsFromAdhkarBtn").onclick = () => { refreshLabels(); showScreen("settingsScreen"); };
+    document.getElementById("morningTabBtn").onclick = () => { currentAdhkarPeriod = "morning"; renderAdhkarList(); };
+    document.getElementById("eveningTabBtn").onclick = () => { currentAdhkarPeriod = "evening"; renderAdhkarList(); };
     document.getElementById("resetAdhkarBtn").onclick = resetCurrentAdhkarPeriod;
 
     themeModeBtn.onclick = toggleThemeMode; themeSettingBtn.onclick = toggleThemeMode;
@@ -1761,7 +1604,7 @@
     };
 
     document.getElementById("stopBtn").onclick = () => {
-      clearWait(); stopSegmentWatcher(); stopAdhkarAudio(); playRequestSeq += 1; playingBasmala = false; segmentFinishedLock = false;
+      clearWait(); stopSegmentWatcher(); playRequestSeq += 1; playingBasmala = false; segmentFinishedLock = false;
       activeFallbackList = []; activeFallbackIndex = 0; activeSegmentEnd = null; player.pause();
       try { player.currentTime = 0; } catch {}
       ayahRepeatDone = 0; rangeRepeatDone = 0; queuePos = -1; setPlayIcon(false); releaseWakeLock();
