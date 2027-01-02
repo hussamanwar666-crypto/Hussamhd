@@ -609,7 +609,7 @@
     function imgTag(app) {
       const fallback = app.name.trim().charAt(0) || "A";
       if (!app.iconImg) return fallback;
-      const src = encodeURI(app.iconImg);
+      const src = app.iconImg.includes("%") ? app.iconImg : encodeURI(app.iconImg);
       return `<img src="${src}" alt="${app.name}" loading="lazy" onerror="this.parentElement.textContent='${fallback}';" />`;
     }
 
